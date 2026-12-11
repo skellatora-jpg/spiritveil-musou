@@ -123,6 +123,8 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 				return false
 	var dmg: float = att.atk * float(m.get("dmg", 1.0)) * mult * randf_range(0.92, 1.08)
 	dmg *= B.dmg_mul(att, t, m)
+	if att.faction == "compact" and att != B.player and B.player and att.pos.distance_to(B.player.pos) < 12.0:
+		dmg *= 1.0 + B.pbonus("ally_atk")
 	var crit := false
 	var crit_ch: float = att.data.get("crit", 0.05) + (0.25 if t.frozen > 0.0 else 0.0)
 	if hero_att and randf() < crit_ch:
@@ -131,6 +133,8 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 	dmg *= 60.0 / (60.0 + t.def)
 	if not hero_att and t.kind in ["player", "hero"]:
 		dmg *= B.enemy_dmg_mul
+	if t.kind == "player":
+		dmg *= maxf(0.3, 1.0 + B.pbonus("dmg_taken"))
 	dmg = maxf(1.0, round(dmg))
 	t.hp -= dmg
 	t.flash_t = 0.09
@@ -186,7 +190,7 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 		B.fx.burst(hp3, Color(1, 0.9, 0.5) if crit else att.fx_col, 12 if crit else 6, 7.0)
 		if att.kind == "player":
 			B.add_combo()
-			att.musou = minf(att.musou_max, att.musou + float(m.get("musouGain", 1.2)))
+			att.musou = minf(att.musou_max, att.musou + float(m.get("musouGain", 1.2)) * (1.0 + B.pbonus("musou_gain")))
 			B.hitstop = maxf(B.hitstop, 0.06 if crit else 0.028)
 			if crit:
 				B.shake(0.15)

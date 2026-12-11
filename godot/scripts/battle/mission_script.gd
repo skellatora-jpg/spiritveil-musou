@@ -200,6 +200,8 @@ func exec(a: Dictionary) -> void:
 	if a.has("banner"):
 		var bn: Array = a.banner
 		B.hud.banner(bn[0], bn[1] if bn.size() > 1 else "", float(bn[2]) if bn.size() > 2 else 3.0)
+	if a.has("scene"):
+		B.play_scene(GameData.scene(a.scene))
 	if a.has("hint"):
 		B.hud.hint(a.hint)
 	if a.has("music"):

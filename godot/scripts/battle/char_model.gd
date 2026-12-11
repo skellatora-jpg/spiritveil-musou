@@ -5,6 +5,10 @@ extends Node3D
 ## adds an anime rim + outline on heroes, and attaches the weapon prop to the right hand.
 
 static var _prepared := {}      # glb path -> true once its animations are cleaned
+static var _ual := {}           # model id -> AnimationLibrary of retargeted Quaternius clips (or null)
+static var _slices := {}        # glb path -> {"lib": AnimationLibrary, "combo": [names], "special": [...], "musou": [...]}
+const SLICE_COUNT := {"combo": 6, "special": 4, "musou": 3}
+var _slice_info: Dictionary = {}
 static var _outline_mat: ShaderMaterial
 
 var anim: AnimationPlayer
@@ -37,6 +41,16 @@ func setup(id: String, height: float, opts := {}) -> void:
 	if not _prepared.has(path):
 		_prepared[path] = true
 		_strip_root_motion()
+	if not _ual.has(id):
+		_ual[id] = _load_ual(id)
+	if _ual[id] != null and not anim.has_animation_library("ual"):
+		anim.add_animation_library("ual", _ual[id])
+	if opts.get("hero", false) and anim.has_animation("combo"):
+		if not _slices.has(path):
+			_slices[path] = _build_slices()
+		_slice_info = _slices[path]
+		if not anim.has_animation_library("sv"):
+			anim.add_animation_library("sv", _slice_info.lib)
 	# Meshy humanoids come out 1.7 m tall; anything else is measured
 	var s := height / 1.7
 	if opts.get("normalize", false):
@@ -82,6 +96,149 @@ func _strip_root_motion() -> void:
 				for k in a.track_get_key_count(t):
 					var v: Vector3 = a.track_get_key_value(t, k)
 					a.track_set_key_value(t, k, Vector3(first.x, v.y, first.z))
+
+# ---------------------------------------------------------------- extra clips (cutscene acting)
+## tools/retarget_ual.py bakes the CC0 Universal Animation Library onto each character's own rig.
+## Here those keyframes become Animation resources on the same skeleton tracks the GLB uses.
+func _load_ual(id: String):
+	var base := "res://assets/anim/%s" % id
+	if not FileAccess.file_exists(base + ".json"):
+		return null
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+	var data := FileAccess.get_file_as_bytes(base + ".bin")
+	# find how this GLB's tracks address the skeleton, e.g. "Armature/Skeleton3D:mixamorig_Hips"
+	var prefix := ""
+	for an in anim.get_animation_list():
+		var a: Animation = anim.get_animation(an)
+		for t in a.get_track_count():
+			var pth := str(a.track_get_path(t))
+			if ":" in pth:
+				prefix = pth.split(":")[0]
+				break
+		if prefix != "":
+			break
+	if prefix == "":
+		return null
+	var lib := AnimationLibrary.new()
+	var bones: Array = meta.bones
+	var nb := bones.size()
+	var hips: String = meta.hips
+	var floats := data.to_float32_array()
+	for c in meta.clips:
+		var a := Animation.new()
+		var fps := float(c.fps)
+		var nf := int(c.frames)
+		a.length = maxf(0.05, (nf - 1) / fps)
+		a.loop_mode = Animation.LOOP_LINEAR if c.loop else Animation.LOOP_NONE
+		var tracks := []
+		for b in bones:
+			var tr := a.add_track(Animation.TYPE_ROTATION_3D)
+			a.track_set_path(tr, NodePath(prefix + ":" + str(b)))
+			tracks.append(tr)
+		var hp := a.add_track(Animation.TYPE_POSITION_3D)
+		a.track_set_path(hp, NodePath(prefix + ":" + hips))
+		var stride := nb * 4 + 3
+		var base_i := int(c.offset) / 4
+		for f in nf:
+			var o := base_i + f * stride
+			var tt := f / fps
+			for k in nb:
+				var q := Quaternion(floats[o + k * 4], floats[o + k * 4 + 1], floats[o + k * 4 + 2], floats[o + k * 4 + 3])
+				a.rotation_track_insert_key(tracks[k], tt, q)
+			var po := o + nb * 4
+			a.position_track_insert_key(hp, tt, Vector3(floats[po], floats[po + 1], floats[po + 2]))
+		lib.add_animation(str(c.name), a)
+	return lib
+
+# ---------------------------------------------------------------- combo slicing
+## Meshy gives one long combo clip. Cut it where the body actually pauses between swings, so each
+## hit is a whole motion, and keep the pieces as real animations so they cross-fade into each other.
+func _build_slices() -> Dictionary:
+	var lib := AnimationLibrary.new()
+	var out := {"lib": lib}
+	for src in SLICE_COUNT:
+		var clip := _resolve(src)
+		out[src] = []
+		if clip == "":
+			continue
+		var a: Animation = anim.get_animation(clip)
+		var cuts := _cut_points(a, SLICE_COUNT[src])
+		if OS.get_cmdline_user_args().has("--debug-models"):
+			print("[slices] %s %s len=%.2f cuts=%s" % [model_id, src, a.length, cuts])
+		for i in cuts.size() - 1:
+			var piece := _slice(a, cuts[i], cuts[i + 1])
+			var nm := "%s_%d" % [src, i]
+			lib.add_animation(nm, piece)
+			out[src].append(nm)
+	return out
+
+func _cut_points(a: Animation, n: int) -> Array:
+	var length := a.length
+	var fps := 30.0
+	var steps := int(length * fps)
+	var energy := PackedFloat32Array()
+	energy.resize(steps + 1)
+	for t in a.get_track_count():
+		if a.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var prev := a.rotation_track_interpolate(t, 0.0)
+		for i in range(1, steps + 1):
+			var q := a.rotation_track_interpolate(t, i / fps)
+			energy[i] += prev.angle_to(q)
+			prev = q
+	# smooth so a single twitchy frame can't win
+	var sm := PackedFloat32Array()
+	sm.resize(energy.size())
+	for i in energy.size():
+		var acc := 0.0
+		var c := 0
+		for k in range(i - 3, i + 4):
+			if k >= 0 and k < energy.size():
+				acc += energy[k]
+				c += 1
+		sm[i] = acc / maxf(1.0, c)
+	var cuts := [0.0]
+	for k in range(1, n):
+		var target := length * k / n
+		var win := length / n * 0.35
+		var best := target
+		var bv := INF
+		for i in range(int((target - win) * fps), int((target + win) * fps) + 1):
+			if i <= 0 or i >= sm.size():
+				continue
+			if sm[i] < bv:
+				bv = sm[i]
+				best = i / fps
+		cuts.append(maxf(best, cuts[-1] + 0.12))
+	cuts.append(length)
+	return cuts
+
+func _slice(a: Animation, t0: float, t1: float) -> Animation:
+	var b := Animation.new()
+	b.length = maxf(0.05, t1 - t0)
+	b.loop_mode = Animation.LOOP_NONE
+	for t in a.get_track_count():
+		var ty := a.track_get_type(t)
+		if not ty in [Animation.TYPE_ROTATION_3D, Animation.TYPE_POSITION_3D, Animation.TYPE_SCALE_3D]:
+			continue
+		var nt := b.add_track(ty)
+		b.track_set_path(nt, a.track_get_path(t))
+		b.track_set_interpolation_type(nt, a.track_get_interpolation_type(t))
+		var times := [t0]
+		for k in a.track_get_key_count(t):
+			var kt := a.track_get_key_time(t, k)
+			if kt > t0 + 0.001 and kt < t1 - 0.001:
+				times.append(kt)
+		times.append(t1)
+		for kt in times:
+			match ty:
+				Animation.TYPE_ROTATION_3D:
+					b.rotation_track_insert_key(nt, kt - t0, a.rotation_track_interpolate(t, kt))
+				Animation.TYPE_POSITION_3D:
+					b.position_track_insert_key(nt, kt - t0, a.position_track_interpolate(t, kt))
+				Animation.TYPE_SCALE_3D:
+					b.scale_track_insert_key(nt, kt - t0, a.scale_track_interpolate(t, kt))
+	return b
 
 func _anime_look(rim: Color) -> void:
 	if _outline_mat == null:
@@ -143,6 +300,8 @@ func play(n: String, dur := -1.0, blend := -1.0) -> void:
 		return
 	if idle_sub and current == clip + "_idle":
 		return
+	if current.begins_with("sv/") and blend < 0.0:
+		blend = 0.22      # settle out of an attack instead of snapping
 	current = clip + ("_idle" if idle_sub else "")
 	_seg_end = -1.0
 	var length := anim.get_animation(clip).length
@@ -150,6 +309,23 @@ func play(n: String, dur := -1.0, blend := -1.0) -> void:
 	if idle_sub:
 		speed = 0.18
 	anim.play(clip, blend, speed)
+
+## Play one piece of a sliced clip, cross-fading from whatever was playing. Returns how long it
+## will actually take, so the move's hit timing can follow the animation.
+func play_slice(src: String, idx: int, dur: float) -> float:
+	var names: Array = _slice_info.get(src, [])
+	if names.is_empty():
+		play_segment(src, idx, SLICE_COUNT.get(src, 6), dur)
+		return dur
+	var nm: String = "sv/" + names[idx % names.size()]
+	var length := anim.get_animation(nm).length
+	var speed := clampf(length / maxf(0.05, dur), 0.8, 2.3)
+	current = nm
+	_seg_end = -1.0
+	anim.play(nm, 0.09, speed)
+	if anim.current_animation == nm:
+		anim.seek(0.0, false)
+	return length / speed
 
 ## Play part of a clip (used to cut the long Meshy combo clip into a DW normal string).
 func play_segment(n: String, seg: int, segs: int, dur: float) -> void:

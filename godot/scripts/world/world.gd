@@ -590,7 +590,7 @@ func _grass_layer(n: int, spacing: float, hmul: float, density: float, htex: Tex
 	var half_n := n * 0.5
 	for j in n:
 		for i in n:
-			var t := Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3((i - half_n) * spacing, 0, (j - half_n) * spacing))
+			var t := Transform3D(Basis.IDENTITY, Vector3((i - half_n) * spacing, 0, (j - half_n) * spacing))
 			mm.set_instance_transform(j * n + i, t)
 	var g := MultiMeshInstance3D.new()
 	g.multimesh = mm

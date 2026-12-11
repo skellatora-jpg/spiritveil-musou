@@ -9,6 +9,7 @@ uniform sampler2D vat_nrm : filter_nearest;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 uniform int id_offset = 0;          // weapon surface vertices follow the body's in the texture
 uniform bool is_weapon = false;
+uniform float weapon_metal = 0.85;
 uniform vec4 weapon_col : source_color = vec4(0.78, 0.8, 0.85, 1.0);
 uniform vec4 glow_col : source_color = vec4(0.55, 0.7, 1.0, 1.0);
 
@@ -38,8 +39,8 @@ void vertex() {
 void fragment() {
 	vec3 base = is_weapon ? weapon_col.rgb : texture(albedo_tex, UV).rgb * v_tint.rgb;
 	ALBEDO = base;
-	METALLIC = is_weapon ? 0.85 : 0.1;
-	ROUGHNESS = is_weapon ? 0.3 : 0.75;
+	METALLIC = is_weapon ? weapon_metal : 0.1;
+	ROUGHNESS = is_weapon ? mix(0.8, 0.3, weapon_metal) : 0.75;
 	RIM = 0.4;
 	RIM_TINT = 0.4;
 	EMISSION = glow_col.rgb * v_emit * 0.6 * (is_weapon ? 2.0 : 1.0) + vec3(v_tint.a * 1.2);

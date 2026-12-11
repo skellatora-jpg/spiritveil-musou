@@ -1,0 +1,66 @@
+{
+ "verts": 6364,
+ "body_verts": 6340,
+ "frames": 269,
+ "clips": {
+  "attack": [
+   0,
+   57,
+   20.0,
+   false
+  ],
+  "dead": [
+   57,
+   60,
+   20.0,
+   false
+  ],
+  "hit": [
+   117,
+   34,
+   20.0,
+   false
+  ],
+  "idle": [
+   151,
+   33,
+   20.0,
+   true
+  ],
+  "knockdown": [
+   184,
+   51,
+   20.0,
+   false
+  ],
+  "run": [
+   235,
+   13,
+   20.0,
+   true
+  ],
+  "walk": [
+   248,
+   21,
+   20.0,
+   true
+  ]
+ },
+ "body_indices": 25155,
+ "weapon_indices": 108,
+ "weapon_kind": "sack",
+ "aabb": [
+  [
+   -0.9228515625,
+   -0.25439453125,
+   -2.5703125
+  ],
+  [
+   1.21484375,
+   2.5,
+   1.0283203125
+  ]
+ ],
+ "source": "footman.glb",
+ "fps": 20.0
+}

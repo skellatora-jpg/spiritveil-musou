@@ -10,6 +10,7 @@ var meta: Dictionary
 var mmi: MultiMeshInstance3D
 var B
 var ready_ok := false
+var kind := ""
 
 static var _shared: Dictionary = {}   # id -> {mesh, meta} so restarts don't reload
 
@@ -28,6 +29,7 @@ func setup(battle, id := "footman") -> void:
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = s.mesh
+	kind = id
 	mm.instance_count = MAX
 	mm.visible_instance_count = 0
 	mmi = MultiMeshInstance3D.new()
@@ -97,6 +99,13 @@ static func _load(dir: String) -> Dictionary:
 		var wm: ShaderMaterial = body.duplicate()
 		wm.set_shader_parameter("id_offset", nb)
 		wm.set_shader_parameter("is_weapon", true)
+		match str(meta.get("weapon_kind", "sword")):
+			"bow":
+				wm.set_shader_parameter("weapon_col", Color("#6b4528"))
+				wm.set_shader_parameter("weapon_metal", 0.0)
+			"sack":
+				wm.set_shader_parameter("weapon_col", Color("#a8916a"))
+				wm.set_shader_parameter("weapon_metal", 0.0)
 		mesh.surface_set_material(1, wm)
 	return {"mesh": mesh, "meta": meta}
 
@@ -107,6 +116,7 @@ func make_model(height: float, tint: Color, emission: float, weapon: bool) -> Cr
 	m.tint = tint
 	m.emission = emission
 	m.weapon = weapon
+	m.crowd_kind = kind
 	m.play("idle")
 	m.t = randf() * 2.0
 	return m
@@ -118,7 +128,7 @@ func _process(dt: float) -> void:
 	var n := 0
 	for u in B.units:
 		var m = u.model
-		if not (m is CrowdModel) or not m.visible:
+		if not (m is CrowdModel) or not m.visible or m.crowd_kind != kind:
 			continue
 		if n >= MAX:
 			break

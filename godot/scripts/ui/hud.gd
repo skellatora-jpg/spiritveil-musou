@@ -96,6 +96,56 @@ func _build_player_panel() -> void:
 	v.add_child(musou_bar)
 	art_lbl = _label(16, Color("#d8d0ff"), 4)
 	v.add_child(art_lbl)
+	party_box = HBoxContainer.new()
+	party_box.position = Vector2(480, 30)
+	party_box.add_theme_constant_override("separation", 10)
+	root.add_child(party_box)
+
+var party_box: HBoxContainer
+var _party_bars := []
+
+## The little row of other heroes under your portrait. Press Q to swap to the next one.
+func party_changed() -> void:
+	if party_box == null:
+		return
+	for c in party_box.get_children():
+		c.queue_free()
+	_party_bars.clear()
+	var p: Array = B.party()
+	if p.size() < 2:
+		return
+	for i in range(1, p.size()):
+		var u: Unit = p[i]
+		var cd: Dictionary = GameData.characters.get(u.char_id, {})
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		party_box.add_child(v)
+		var pic := Panel.new()
+		pic.custom_minimum_size = Vector2(52, 52)
+		pic.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.14, 0.8), 4, Color(1, 1, 1, 0.25)))
+		v.add_child(pic)
+		var path: String = str(cd.get("portrait")) if cd.get("portrait") != null else ""
+		if path != "" and ResourceLoader.exists("res://" + path):
+			var tr := TextureRect.new()
+			tr.texture = load("res://" + path)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			pic.add_child(tr)
+		else:
+			var ini := _label(22)
+			ini.text = str(cd.get("name", "?")).substr(0, 1)
+			ini.set_anchors_preset(Control.PRESET_CENTER)
+			ini.position = Vector2(18, 10)
+			pic.add_child(ini)
+		var b := _bar(Color("#4ad07a"), 6)
+		b.custom_minimum_size = Vector2(52, 6)
+		v.add_child(b)
+		_party_bars.append([u, b])
+	var k := _label(14, Color(1, 1, 1, 0.7), 4)
+	k.text = "Q to swap"
+	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	party_box.add_child(k)
 
 func _build_right() -> void:
 	minimap = Minimap.new()
@@ -260,6 +310,8 @@ func refresh_objectives() -> void:
 		l.text = mark + txt
 		obj_box.add_child(l)
 
+var end_hint := "Enter to play again, Esc for the title screen"
+
 func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	end_panel = PanelContainer.new()
 	end_panel.add_theme_stylebox_override("panel", _style(Color(0.04, 0.03, 0.07, 0.88), 14, Color(1, 1, 1, 0.2)))
@@ -280,13 +332,19 @@ func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(r)
 	for line in ["KOs: %d" % stats.kos, "Best combo: %d" % stats.max_combo, "Officers beaten: %d" % stats.officers,
-			"Bases taken: %d" % stats.bases, "Time: %d:%02d" % [int(stats.time) / 60, int(stats.time) % 60]]:
+			"Bases taken: %d" % stats.bases, "Time: %d:%02d" % [int(stats.time) / 60, int(stats.time) % 60],
+			"Shards: %d%s" % [int(stats.shards), "" if victory else " (half kept)"]]:
 		var l := _label(22, Color("#e0e0e8"), 4)
 		l.text = line
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
+	for rid in stats.get("relics", []):
+		var rl := _label(22, Color("#ffd38a"), 4)
+		rl.text = "Relic found: " + str(Progress.relic(rid).get("name", rid))
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(rl)
 	var hintl := _label(18, Color("#a8a8c0"), 4)
-	hintl.text = "Enter to play again, Esc for the title screen"
+	hintl.text = end_hint
 	hintl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hintl)
 
@@ -301,7 +359,15 @@ func _process(dt: float) -> void:
 	var mf: StyleBoxFlat = musou_bar.get_theme_stylebox("fill")
 	mf.bg_color = Color("#ffd04a").lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)) if p.musou >= p.musou_max else Color("#ff9a3a")
 	art_lbl.text = "Art ready (E)" if p.art <= 0.0 else "Art in %ds" % ceili(p.art)
-	ko_lbl.text = "%d KOs" % B.stats.kos
+	ko_lbl.text = "%d KOs   %d shards" % [B.stats.kos, int(B.stats.shards)]
+	var stale := false
+	for pb in _party_bars:
+		if not is_instance_valid(pb[0]) or pb[0].dead or pb[0] == p:
+			stale = true
+		else:
+			pb[1].value = pb[0].hp_pct()
+	if stale:
+		party_changed()
 	if _combo_t > 0.0:
 		_combo_t -= dt
 		combo_lbl.scale = combo_lbl.scale.lerp(Vector2.ONE, dt * 10.0)

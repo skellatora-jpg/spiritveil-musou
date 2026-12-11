@@ -258,7 +258,10 @@ M.append({
            obj('vile', 'Cut down Vilebloom', 'boss:vilebloom')),
         ev('keepLost', {'baseOwner': ['keep', 'haven']}, {'defeat': 'Bellfort Keep fell.'}),
         ev('keepLost2', {'baseOwner': ['keep', 'rot']}, {'defeat': 'The Rot took Bellfort Keep.'}),
-        win('vilebloom', 'Sere still stands.', say('kaede', "It's over. For tonight it's over.", 'calm')),
+        ev('vileGo', {'bossHp': ['vilebloom', 0.4]},
+           say('Vilebloom', "Keep your stones, Bloomblade. The roots are already under them. I'll be waiting underneath.", 'calm'),
+           say('kaede', "It's over. For tonight it's over.", 'calm'),
+           {'retreatTag': 'boss:vilebloom'}, {'complete': 'vile'}, {'victory': 'Sere still stands. Something is still growing under it.'}),
     ],
 })
 
@@ -538,5 +541,6 @@ def clean(o):
     return o
 
 
-json.dump({'MISSIONS': clean(M)}, open(OUT, 'w'), indent=1)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'campaign_more.py')).read())
+json.dump({'MISSIONS': clean(M), 'ORDER': ORDER, 'VOLUMES': VOLUMES}, open(OUT, 'w'), indent=1)
 print('wrote', len(M), 'missions to', OUT)

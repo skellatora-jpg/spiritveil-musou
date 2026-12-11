@@ -1,0 +1,34 @@
+{
+ "relics": [
+  {"id": "mossbitTooth", "name": "Mossbit's Tooth", "rarity": 1, "desc": "Mossbit lost it in a fight with a boot. Hits land a little harder.", "fx": {"atk_mul": 0.08}},
+  {"id": "honestNail", "name": "An Honest Nail", "rarity": 1, "desc": "Brom swears it held a roof up for ninety years. You take less damage.", "fx": {"dmg_taken": -0.08}},
+  {"id": "pilgrimBread", "name": "Pilgrim Bread", "rarity": 1, "desc": "Hard enough to stop an arrow. More health.", "fx": {"hp_mul": 0.1}},
+  {"id": "petalCharm", "name": "Pressed Sere Petal", "rarity": 1, "desc": "Kept between two pages of a prayer book nobody reads anymore. Better crits.", "fx": {"crit_add": 0.05}},
+  {"id": "bellClapper", "name": "Bell of Sere Clapper", "rarity": 2, "desc": "The bell still rings without it. Musou fills faster.", "fx": {"musou_gain": 0.25}},
+  {"id": "frozenLedger", "name": "Frozen Ledger Page", "rarity": 2, "desc": "One of the names the toll tried to take. Arts come back sooner.", "fx": {"art_cd": -0.2}},
+  {"id": "highlandBoots", "name": "Highland Boots", "rarity": 1, "desc": "Already broken in by someone with very long legs. Move faster.", "fx": {"spd_mul": 0.08}},
+  {"id": "webSilk", "name": "Web-Court Silk", "rarity": 2, "desc": "Nymra gave it as a joke. Heal a bit every time an officer drops.", "fx": {"officer_heal": 0.12}},
+  {"id": "emberCoal", "name": "Ember Debt Coal", "rarity": 2, "desc": "Still warm. Start every battle with half a musou bar.", "fx": {"start_musou": 0.5}},
+  {"id": "buttonJar", "name": "Pip's Lucky Button", "rarity": 1, "desc": "Pip has a hundred of these. You find more shards.", "fx": {"shard_mul": 0.3}},
+  {"id": "reefPearl", "name": "Crown-reef Pearl", "rarity": 2, "desc": "Hold it to your ear and somebody is remembering something nice. Slow health regen.", "fx": {"regen": 0.004}},
+  {"id": "forgeRivet", "name": "Soul-engine Rivet", "rarity": 2, "desc": "Pulled out of the Warden while it was still talking. Tougher all round.", "fx": {"def_mul": 0.15, "hp_mul": 0.05}},
+  {"id": "voteStone", "name": "Chip of a Voting Stone", "rarity": 2, "desc": "Fanghold counted every hand. Allies near you hit harder.", "fx": {"ally_atk": 0.2}},
+  {"id": "lensShard", "name": "Dark Lens Shard", "rarity": 3, "desc": "It stopped watching. Big crits and harder hits.", "fx": {"crit_add": 0.08, "atk_mul": 0.08}},
+  {"id": "zephyrCoin", "name": "Zephyrion's Receipt", "rarity": 3, "desc": "For a tomorrow you didn't buy. Shards and musou both come quicker.", "fx": {"shard_mul": 0.4, "musou_gain": 0.15}},
+  {"id": "unblinkingEye", "name": "A Closed Eye", "rarity": 3, "desc": "Aureon's, after. Everything about you is a bit better.", "fx": {"atk_mul": 0.06, "hp_mul": 0.06, "def_mul": 0.06, "spd_mul": 0.04}}
+ ],
+ "boons": [
+  {"id": "b_rage", "name": "Storm Temper", "desc": "Hits land 15% harder.", "fx": {"atk_mul": 0.15}},
+  {"id": "b_wall", "name": "Stone Skin", "desc": "Take 15% less damage.", "fx": {"dmg_taken": -0.15}},
+  {"id": "b_life", "name": "Second Wind", "desc": "20% more health.", "fx": {"hp_mul": 0.2}},
+  {"id": "b_edge", "name": "Keen Edge", "desc": "Crit chance up by 8.", "fx": {"crit_add": 0.08}},
+  {"id": "b_fury", "name": "Open Sky", "desc": "Musou fills 40% faster.", "fx": {"musou_gain": 0.4}},
+  {"id": "b_quick", "name": "Fleet Foot", "desc": "Move 12% faster.", "fx": {"spd_mul": 0.12}},
+  {"id": "b_arts", "name": "Practised Hands", "desc": "Arts recharge 30% sooner.", "fx": {"art_cd": -0.3}},
+  {"id": "b_greed", "name": "Pockets", "desc": "Half again as many shards.", "fx": {"shard_mul": 0.5}},
+  {"id": "b_mend", "name": "Field Dressing", "desc": "Slowly heal over time.", "fx": {"regen": 0.006}},
+  {"id": "b_hunt", "name": "Officer Hunter", "desc": "Heal 20% whenever an officer drops.", "fx": {"officer_heal": 0.2}},
+  {"id": "b_ready", "name": "Ready Stance", "desc": "Start each battle with a full musou bar.", "fx": {"start_musou": 1.0}},
+  {"id": "b_rally", "name": "Rally", "desc": "Allies near you hit 30% harder.", "fx": {"ally_atk": 0.3}}
+ ]
+}

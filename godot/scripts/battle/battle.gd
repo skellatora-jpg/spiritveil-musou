@@ -46,13 +46,20 @@ var enemy_dmg_mul := 1.0
 var enemy_hp_mul := 1.0
 var over := false
 var autoplay := false
+var crowd_variants := {}
 var photo := ""
-var stats := {"kos": 0, "max_combo": 0, "officers": 0, "bases": 0, "civ_lost": 0, "dmg_taken": 0.0, "time": 0.0}
+var stats := {"kos": 0, "max_combo": 0, "officers": 0, "bases": 0, "civ_lost": 0, "dmg_taken": 0.0, "time": 0.0, "shards": 0.0, "relics": []}
+var run_boons: Array = []
+var cine := false            # a scripted scene is running: gameplay holds still
+var cine_cam := {}
+var _end_pending := false
+var _bonus_cache := {}
 var _scheduled: Array = []
 var _sfx: SFX
 var _footman_pool: Array = []
 
-func setup(m: Dictionary, hero: String) -> void:
+func setup(m: Dictionary, hero: String, boons: Array = []) -> void:
+	run_boons = boons
 	mission = m
 	char_id = hero
 	cdef = GameData.characters.get(hero, {})
@@ -66,6 +73,11 @@ func _ready() -> void:
 	crowd = Crowd.new()
 	add_child(crowd)
 	crowd.setup(self)
+	for k in ["footman_bow", "footman_sack"]:
+		var c := Crowd.new()
+		add_child(c)
+		c.setup(self, k)
+		crowd_variants[k] = c
 	_sfx = SFX.new()
 	add_child(_sfx)
 	cam = Camera3D.new()
@@ -87,10 +99,89 @@ func _ready() -> void:
 	hud.set_hero(cdef)
 	if mission.has("start_title"):
 		hud.banner(mission.title, "")
+	if not GameData.scene(mission.get("intro", [])).is_empty():
+		_intro.call_deferred()
+
+func _intro() -> void:
+	await play_scene(GameData.scene(mission.intro))
+	hud.banner(mission.get("title", ""), mission.get("chapter", ""), 3.0)
+
+## Runs a cutscene over the battlefield and returns its done signal.
+func play_scene(cmds: Array) -> Signal:
+	var cs := Cutscene.new()
+	cs.B = self
+	cs.auto = autoplay and not OS.get_cmdline_user_args().has("--scene-auto")
+	cs.auto_text = 1.2 if (GameData.settings.get("auto_text", false) or OS.get_cmdline_user_args().has("--scene-auto")) else 0.0
+	add_child(cs)
+	hud.visible = false
+	cs.done.connect(func(): hud.visible = true)
+	cs.play(cmds)
+	return cs.done
+
+func cine_walk(u: Unit, p: Vector2, style := "walk") -> void:
+	u.data["cine_to"] = p
+	u.data["cine_style"] = style
+
+func _cine_update(dt: float) -> void:
+	for u in units:
+		if u.dead or not u.data.has("cine_to"):
+			continue
+		var to: Vector2 = u.data.cine_to
+		var d = to - u.pos
+		if d.length() < 0.4:
+			u.data.erase("cine_to")
+			u.model.play("idle")
+			continue
+		u.face = atan2(d.x, d.y)
+		var style: String = u.data.get("cine_style", "walk")
+		var spd: float = {"walk": 3.2, "walk_calm": 2.6, "walk_formal": 2.2, "jog": 4.5, "run": 7.5, "sprint": 8.5, "sneak": 1.8, "carry": 2.2, "shamble": 1.6}.get(style, 3.2)
+		u.pos += d.normalized() * minf(d.length(), spd * dt)
+		u.y = world.height_at(u.pos.x, u.pos.y)
+		u.model.play("ual/" + style if u.model.has_method("has_clip") and u.model.has_clip("ual/" + style) else ("run" if style in ["run", "sprint", "jog"] else "walk"))
+	for u in units:
+		if not u.dead:
+			u.position = Vector3(u.pos.x, u.y, u.pos.y)
+			u.rotation.y = u.face
+	if not cine_cam.is_empty():
+		cine_cam.t += dt
+		var k := clampf(cine_cam.t / maxf(0.01, cine_cam.dur), 0.0, 1.0)
+		k = k * k * (3.0 - 2.0 * k)
+		var p: Vector3 = (cine_cam.pos as Vector3).lerp(cine_cam.to, k)
+		var l: Vector3 = (cine_cam.look as Vector3).lerp(cine_cam.lookTo, k)
+		cam.global_position = p
+		if p.distance_to(l) > 0.01:
+			cam.look_at(l, Vector3.UP)
+		world.follow(p)
 
 # ---------------------------------------------------------------- spawning
 func _hero_stats(c: Dictionary) -> Dictionary:
 	return c.get("stats", {"hp": 1000, "atk": 60, "def": 20, "spd": 8, "musou": 100})
+
+## Relics, run boons and hero level for whoever you're playing as.
+func bonus_for(cid: String) -> Dictionary:
+	if not _bonus_cache.has(cid):
+		_bonus_cache[cid] = Progress.bonuses(cid, run_boons)
+	return _bonus_cache[cid]
+
+func pbonus(key: String) -> float:
+	return float(bonus_for(char_id).get(key, 0.0)) if player else 0.0
+
+func _player_stats(cid: String) -> Dictionary:
+	var st: Dictionary = _hero_stats(GameData.characters.get(cid, {})).duplicate()
+	var b := bonus_for(cid)
+	st.hp = round(float(st.hp) * (1.0 + float(b.get("hp_mul", 0.0))))
+	st.atk = float(st.atk) * (1.0 + float(b.get("atk_mul", 0.0)))
+	st.def = float(st.def) * (1.0 + float(b.get("def_mul", 0.0)))
+	st.spd = float(st.spd) * (1.0 + float(b.get("spd_mul", 0.0)))
+	return st
+
+func _apply_extras(u: Unit, cid: String) -> void:
+	var b := bonus_for(cid)
+	u.data["crit"] = float(u.data.get("crit", 0.05)) + float(b.get("crit_add", 0.0))
+	u.art_max *= maxf(0.3, 1.0 + float(b.get("art_cd", 0.0)))
+
+func add_shards(n: float) -> void:
+	stats.shards += n * (1.0 + pbonus("shard_mul"))
 
 func _make_unit(kind: String, faction: String, p: Vector2) -> Unit:
 	var u := Unit.new()
@@ -125,7 +216,7 @@ func _fit_weapon(m: CharModel, w: Node3D) -> void:
 func _spawn_player() -> void:
 	var s: Array = mission.get("start", [0, 0])
 	player = _make_unit("player", "compact", Vector2(s[0], s[1]))
-	var st := _hero_stats(cdef)
+	var st := _player_stats(char_id)
 	player.unit_name = cdef.get("name", "")
 	player.max_hp = st.hp
 	player.hp = st.hp
@@ -141,6 +232,8 @@ func _spawn_player() -> void:
 	player.data["super_armor"] = cdef.get("passive", {}).get("id", "") == "direPact"
 	player.data["unbreakable_guard"] = cdef.get("passive", {}).get("id", "") == "honestJoinery"
 	player.art_max = Specials.ARTS.get(cdef.get("art", ""), {"cd": 14.0}).cd
+	_apply_extras(player, char_id)
+	player.musou = player.musou_max * minf(1.0, pbonus("start_musou"))
 	_attach_hero_model(player, char_id)
 	cam_yaw = player.face
 	cam_pos = player.pos3() - Vector3(sin(cam_yaw), 0, cos(cam_yaw)) * cam_dist + Vector3(0, cam_h, 0)
@@ -149,7 +242,7 @@ const TROOP_LOOK := {
 	# tint, tint strength, emission, scale, weapon
 	"veil": [Color("#dfe8f4"), 0.75, Color("#8ab0ff"), 1.0, "sabre_short"],
 	"compact": [Color("#a8c4ff"), 0.35, Color.BLACK, 1.0, "spear_short"],
-	"civ": [Color("#c8a888"), 0.5, Color.BLACK, 0.95, ""],
+	"civ": [Color("#8a6a4a"), 0.85, Color.BLACK, 0.95, ""],
 	"haven": [Color("#fff0c8"), 0.45, Color.BLACK, 1.0, "spear_short"],
 	"rot": [Color("#9a6ab0"), 0.7, Color("#8aff5a"), 1.0, "sabre_short"],
 	"traitor": [Color("#5a5048"), 0.6, Color.BLACK, 1.0, "sabre_short"],
@@ -169,7 +262,14 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 	if role == "archer":
 		wtype = "bow"
 	if crowd_ok and crowd.ready_ok:
-		var cm = crowd.make_model(h, Color.WHITE.lerp(tint, look[1]), 0.6 if faction == "veil" else 0.0, wtype != "")
+		var cr: Crowd = crowd
+		var show_w := wtype != ""
+		if role == "archer" and crowd_variants.get("footman_bow", crowd).ready_ok:
+			cr = crowd_variants.footman_bow
+		elif u.kind == "civ" and crowd_variants.get("footman_sack", crowd).ready_ok:
+			cr = crowd_variants.footman_sack
+			show_w = true
+		var cm = cr.make_model(h, Color.WHITE.lerp(tint, look[1]), 0.6 if faction == "veil" else 0.0, show_w)
 		u.add_child(cm)
 		u.model = cm
 		return
@@ -246,8 +346,8 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 			return null      # you're already on the field
 	var u := _make_unit(kind, faction, p)
 	var hp_mul := 1.0 if faction == "compact" else enemy_hp_mul
-	u.unit_name = O.get("name", id)
-	u.title = O.get("title", "")
+	u.unit_name = o.get("name", O.get("name", id))
+	u.title = o.get("title", O.get("title", ""))
 	u.max_hp = round(float(O.get("hp", 800)) * hp_mul * float(o.get("hpMul", 1.0)))
 	u.hp = u.max_hp
 	u.atk = float(O.get("atk", 14)) * (3.2 if faction == "compact" else 1.0)
@@ -270,6 +370,9 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		u.ai["route"] = r
 	if char_ref != "" and GameData.MODEL_FOR.has(char_ref):
 		var c: Dictionary = GameData.characters[char_ref]
+		u.char_id = char_ref
+		if faction == "compact":
+			hud.party_changed.call_deferred()
 		u.data["moveset"] = c.get("moves", {})
 		u.fx_col = GameData.color(c.get("fxCol", "#ffffff"))
 		_attach_hero_model(u, char_ref, true)
@@ -293,15 +396,65 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		hud.toast(u.unit_name + " is here", "enemy")
 	return u
 
-const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan"}
-const BOSS_TINT := {"saintElian": Color("#fff2c8"), "vornen": Color("#4a4050")}
+const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan",
+	"valerius": "brom", "paragon": "brom", "seraphTwin": "rovan", "nymra": "rhyza", "zephyrion": "elias", "aureon": "elias"}
+const BOSS_TINT := {"saintElian": Color("#fff2c8"), "vornen": Color("#4a4050"), "valerius": Color("#e8e4da"),
+	"paragon": Color("#f0d890"), "seraphTwin": Color("#f4f8ff"), "nymra": Color("#3a2050"), "zephyrion": Color("#9aa8d8"), "aureon": Color("#fffaf0")}
+const BOSS_WINGS := {"seraphTwin": Color("#f4f8ff"), "aureon": Color("#fff6dc")}
+const BOSS_HALO := {"aureon": Color("#ffe9a0"), "saintElian": Color("#ffe9a0"), "paragon": Color("#ffd35a")}
+
+## Feathered wings (and a halo) bolted onto a borrowed hero rig, so the angels don't look like our own people.
+func _boss_trim(m: Node3D, id: String) -> void:
+	if BOSS_WINGS.has(id):
+		var col: Color = BOSS_WINGS[id]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 0.5
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for side in [-1, 1]:
+			var wing := Node3D.new()
+			wing.position = Vector3(0.12 * side, 1.35, -0.16)
+			wing.rotation = Vector3(0.25, 0.35 * side, 0)
+			m.add_child(wing)
+			for f in 7:
+				var fe := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				var ln := 0.55 + f * 0.11
+				bm.size = Vector3(ln, 0.1, 0.02)
+				fe.mesh = bm
+				fe.material_override = mat
+				var a := -0.2 + f * 0.17
+				fe.position = Vector3(side * (0.25 + f * 0.09), 0.25 - f * 0.05, 0)
+				fe.rotation.z = side * (a - 0.4)
+				wing.add_child(fe)
+			var tw := create_tween().set_loops()
+			tw.tween_property(wing, "rotation:y", 0.55 * side, 1.4).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(wing, "rotation:y", 0.25 * side, 1.4).set_trans(Tween.TRANS_SINE)
+	if BOSS_HALO.has(id):
+		var col2: Color = BOSS_HALO[id]
+		var h := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.17
+		tm.outer_radius = 0.2
+		h.mesh = tm
+		var hm := StandardMaterial3D.new()
+		hm.albedo_color = col2
+		hm.emission_enabled = true
+		hm.emission = col2
+		hm.emission_energy_multiplier = 3.0
+		h.material_override = hm
+		h.position = Vector3(0, 1.92, -0.08)
+		h.rotation.x = 0.3
+		m.add_child(h)
 const BOSS_MODEL_HEIGHT := {"revenantAlpha": 3.0}   # metres, ears to paws
 
 func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	var D: Dictionary = GameData.bosses.get(id, {})
 	var u := _make_unit("boss", D.get("faction", "veil"), p)
-	u.unit_name = D.get("name", id)
-	u.title = D.get("title", "")
+	u.unit_name = o.get("name", D.get("name", id))
+	u.title = o.get("title", D.get("title", ""))
 	u.max_hp = round(float(D.get("hp", 5000)) * enemy_hp_mul * float(o.get("hpMul", 1.0)))
 	u.hp = u.max_hp
 	u.atk = float(D.get("atk", 16))
@@ -313,8 +466,8 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	u.radius = 0.7 * sc
 	var look: Dictionary = D.get("look", {})
 	u.fx_col = GameData.color(look.get("body2", look.get("eyeCol", "#ffffff")), Color(0.8, 0.9, 1))
-	# Bosses with their own Meshy model use it; the rest borrow a scaled, spectral troop rig for now.
-	var m := CharModel.new()
+	# Bosses with their own Meshy model use it; hero rigs stand in for people, and the rest are built here.
+	var m = CharModel.new()
 	u.add_child(m)
 	var model_id: String = BOSS_MODELS.get(id, "")
 	if model_id != "" and GameData.characters.has(model_id):
@@ -325,8 +478,17 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 		if BOSS_TINT.has(id):
 			u.model.set_tint(BOSS_TINT[id], 0.45)
 		m = u.model
+		_boss_trim(m, id)
 	elif model_id != "":
 		m.setup(model_id, float(BOSS_MODEL_HEIGHT.get(id, 2.0)), {"normalize": true, "hero": true})
+	elif look.get("kind", "") in ["crystal", "plant"]:
+		m.queue_free()
+		if look.kind == "plant":
+			m = PropModel.bloom(GameData.color(look.get("body", "#7a1a3a")), GameData.color(look.get("body2", "#2a3a1a")),
+				GameData.color(look.get("petal", "#a0183a")), GameData.color(look.get("maw", "#c4ff4a")), sc / 2.2)
+		else:
+			m = PropModel.relic(GameData.color(look.get("body", "#eaf4ff")), GameData.color(look.get("body2", "#ffe9a8")), sc * 0.75, id == "forgeWarden")
+		u.add_child(m)
 	else:
 		m.setup("footman", 1.75 * sc, {"tint": GameData.color(look.get("body", "#6a7a8a")), "tint_strength": 0.8, "emission": Color("#8ab0ff")})
 		m._anime_look(Color.WHITE)
@@ -363,7 +525,7 @@ func _spawn_keeper(b: Dictionary) -> void:
 	k.kind = "officer"
 	k.unit_name = ("Allied " if b.owner == "compact" else "") + "Base Captain"
 	k.title = b.name
-	k.max_hp = round((900.0 if b.owner == "compact" else 650.0) * (1.0 if b.owner == "compact" else enemy_hp_mul))
+	k.max_hp = round((900.0 if b.owner == "compact" else 650.0) * (1.0 if b.owner == "compact" else enemy_hp_mul) * float(b.get("keeperHp", 1.0)))
 	k.hp = k.max_hp
 	k.atk *= 1.3
 	k.keeper_of = b
@@ -557,15 +719,60 @@ func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
 	if u.model == null:
 		return
 	var dur: float = m.get("dur", 0.5)
-	if u.kind in ["player", "hero"]:
+	if u.kind in ["player", "hero"] and u.model.has_method("play_slice"):
+		# normals walk the combo clip; charge attacks branch into the special and musou clips,
+		# so each C-move has its own body language
+		var real: float
+		var st: Dictionary = _hero_string(u.char_id if u.char_id != "" else "x")
 		if src == "normal":
-			u.model.play_segment("combo", idx, 6, dur)
+			var p: Array = st.normal[idx % st.normal.size()]
+			real = u.model.play_slice(p[0], p[1], dur * (1.0 if p[0] == "combo" else 1.15))
 		elif src == "charge":
-			u.model.play_segment("special", idx, 6, dur * 1.3)
+			var q: Array = st.charge[idx % st.charge.size()]
+			real = u.model.play_slice(q[0], q[1], dur * 1.2)
 		else:
-			u.model.play_segment("combo", randi() % 6, 6, dur)
+			real = u.model.play_slice("combo", randi() % 6, dur)
+		# let the hit timing follow the animation a little, so swings connect when they look like they do
+		if absf(real - dur) > 0.04 and u.move == m:
+			var mm: Dictionary = m.duplicate()
+			mm["dur"] = lerpf(dur, real, 0.6)
+			u.move = mm
 	else:
 		u.model.play("attack", dur * 1.15)
+
+## Every hero shares Meshy's combo clip, so each one gets their own order of pieces drawn from
+## all three clips: same hero, same string every time (so it can be learned), different between heroes.
+var _strings := {}
+func _hero_string(cid: String) -> Dictionary:
+	if _strings.has(cid):
+		return _strings[cid]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(cid)
+	var pool := []
+	for i in 6:
+		pool.append(["combo", i])
+	for i in 4:
+		pool.append(["special", i])
+	# opener and finisher stay recognisable: a quick cut to start, a heavy piece to end on
+	var body := pool.slice(1, 9)
+	body.shuffle()
+	var normal := [["combo", rng.randi() % 2]]
+	for k in body:
+		if normal.size() >= 5:
+			break
+		if not k in normal:
+			normal.append(k)
+	normal.append(["musou", rng.randi() % 2])
+	var charge := []
+	var sp := [["special", 0], ["special", 1], ["special", 2], ["special", 3], ["musou", 0], ["musou", 1], ["musou", 2]]
+	for i in sp.size():
+		var j := rng.randi() % sp.size()
+		var tmp = sp[i]
+		sp[i] = sp[j]
+		sp[j] = tmp
+	charge = sp.slice(0, 6)
+	_strings[cid] = {"normal": normal, "charge": charge}
+	return _strings[cid]
 
 func play_react(u: Unit, st: String) -> void:
 	if u.model == null:
@@ -606,6 +813,8 @@ func kill(t: Unit, att) -> void:
 		if att.kind == "player" and att.char_id == "elias":
 			for a in allies_near(att, 8.0):
 				Combat.heal(self, a, a.max_hp * 0.005)
+		if stats.kos % 20 == 0:
+			add_shards(1)
 		if stats.kos % 100 == 0:
 			hud.banner("%d KOs" % stats.kos, "", 1.6)
 			sfx("capture", 0.7, null)
@@ -613,6 +822,11 @@ func kill(t: Unit, att) -> void:
 		if t.faction != "compact":
 			stats.officers += 1
 			hud.toast(t.unit_name + " is down", "good")
+			add_shards(4)
+			if pbonus("officer_heal") > 0.0:
+				Combat.heal(self, player, player.max_hp * pbonus("officer_heal"))
+			if randf() < 0.04:
+				_find_relic()
 			sfx("capture", 0.8, null)
 			for u in units:
 				if u.leader == t and not u.dead:
@@ -629,6 +843,9 @@ func kill(t: Unit, att) -> void:
 	if t.kind == "boss":
 		mission_script.fire("bossDefeated:" + t.boss_id)
 		active_boss = null
+		add_shards(25)
+		if randf() < 0.6:
+			_find_relic(2 if t.boss_id in ["aureon", "lensPrime", "zephyrion", "nymra"] else 1)
 		hud.banner(t.unit_name + " defeated", t.title, 3.0)
 		Music.stinger("victory_sting")
 		Music.set_state("battle")
@@ -658,6 +875,7 @@ func _capture_base(b: Dictionary, by: String) -> void:
 	if old != b.owner:
 		if b.owner == "compact":
 			stats.bases += 1
+			add_shards(3)
 			hud.toast(b.name + " is ours", "good")
 			hud.banner("Base captured", b.name, 2.0)
 			sfx("capture", 1.0, null)
@@ -752,10 +970,28 @@ func _target_of(item: String):
 			return u.pos
 	return null
 
-func end(victory: bool, reason: String) -> void:
-	if over:
+func _find_relic(min_rarity := 1) -> void:
+	var id = Progress.roll_relic(min_rarity)
+	if id == "" or id in stats.relics:
 		return
+	stats.relics.append(id)
+	var r = Progress.relic(id)
+	hud.banner("Relic found", r.get("name", ""), 2.5)
+	sfx("capture", 1.0, null)
+
+func end(victory: bool, reason: String) -> void:
+	if over or _end_pending:
+		return
+	if victory and not GameData.scene(mission.get("outro", [])).is_empty():
+		_end_pending = true
+		await get_tree().create_timer(1.2).timeout
+		await play_scene(GameData.scene(mission.outro))
 	over = true
+	if victory:
+		add_shards(10)
+	else:
+		stats.shards *= 0.5
+	stats.shards = floor(stats.shards)
 	stats.time = time
 	Music.set_state("victory" if victory else "defeat")
 	hud.show_end(victory, reason, stats)
@@ -763,6 +999,12 @@ func end(victory: bool, reason: String) -> void:
 
 # ---------------------------------------------------------------- main loop
 func _physics_process(dt_raw: float) -> void:
+	if cine:
+		_cine_update(dt_raw)
+		for u in units:
+			if not u.dead and u.model and not u.data.has("cine_to") and not u.data.has("cine_anim") and u.state != "dead":
+				u.model.play("idle")
+		return
 	if over:
 		if Input.is_action_just_pressed("advance"):
 			leave.emit(true)
@@ -783,6 +1025,8 @@ func _physics_process(dt_raw: float) -> void:
 			f.call()
 	var _pt := Time.get_ticks_usec()
 	_rebuild_grid()
+	if not player.dead and pbonus("regen") > 0.0 and player.hp < player.max_hp:
+		player.hp = minf(player.max_hp, player.hp + player.max_hp * pbonus("regen") * dt)
 	mission_script.update(dt)
 	if autoplay:
 		_autopilot(dt)
@@ -1018,10 +1262,92 @@ var _mouse_look_t := 0.0
 func _input_dir() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
+## Heroes on your side that you could swap into right now.
+func party() -> Array:
+	var out := [player]
+	for u in units:
+		if u != player and not u.dead and u.kind == "hero" and u.faction == "compact" and u.char_id != "":
+			out.append(u)
+	return out
+
+var _switch_cd := 0.0
+
+## Tag out: you take over another hero on the field, and the one you were playing fights on as an ally.
+func switch_hero(step := 1) -> bool:
+	if _switch_cd > 0.0 or over or player.dead or player.state in ["musou", "down"]:
+		return false
+	var p := party()
+	if p.size() < 2:
+		return false
+	p.sort_custom(func(a, b): return a.char_id < b.char_id)
+	var nu: Unit = p[posmod(p.find(player) + step, p.size())]
+	var old := player
+	var ost := _hero_stats(cdef)
+	# the old hero goes back to fighting on their own
+	var o_pct := old.hp_pct()
+	var ai_stats: Array = old.data.get("ai_stats", [])
+	if ai_stats.is_empty():
+		ai_stats = [ost.hp, ost.atk * 0.9, ost.def, 6.6]
+	old.kind = "hero"
+	old.max_hp = ai_stats[0]
+	old.hp = maxf(1.0, old.max_hp * o_pct)
+	old.atk = ai_stats[1]
+	old.def = ai_stats[2]
+	old.spd = ai_stats[3]
+	old.guard_rate = 0.25
+	old.data["moveset"] = cdef.get("moves", {})
+	old.ai = {"t": 0.0, "target": null, "cd": 0.5, "token": false, "token_t": 0.0, "strafe": 1, "mi": 0, "aggro": 24.0}
+	old.state = "idle" if old.state in ["atk", "dodge", "guard"] else old.state
+	old.move = null
+	if old.nameplate == null:
+		_attach_nameplate(old)
+	old.nameplate.visible = true
+	# the new one gets your hands on them
+	var n_pct := nu.hp_pct()
+	nu.data["ai_stats"] = [nu.max_hp, nu.atk, nu.def, nu.spd]
+	char_id = nu.char_id
+	cdef = GameData.characters.get(char_id, {})
+	var st := _player_stats(char_id)
+	nu.kind = "player"
+	nu.max_hp = st.hp
+	nu.hp = maxf(1.0, st.hp * n_pct)
+	nu.atk = st.atk
+	nu.def = st.def
+	nu.spd = st.spd
+	nu.musou_max = st.get("musou", 100)
+	nu.musou = minf(nu.musou, nu.musou_max)
+	nu.unit_name = cdef.get("name", nu.unit_name)
+	nu.data["crit"] = 0.15 if cdef.get("passive", {}).get("id", "") == "petalOath" else 0.05
+	nu.data["super_armor"] = cdef.get("passive", {}).get("id", "") == "direPact"
+	nu.data["unbreakable_guard"] = cdef.get("passive", {}).get("id", "") == "honestJoinery"
+	nu.art_max = Specials.ARTS.get(cdef.get("art", ""), {"cd": 14.0}).cd
+	_apply_extras(nu, char_id)
+	nu.combo = 0
+	nu.move = null
+	if nu.state in ["atk", "guard"]:
+		nu.state = "idle"
+	if nu.nameplate:
+		nu.nameplate.visible = false
+	nu.inv = maxf(nu.inv, 0.6)
+	player = nu
+	cam_yaw = nu.face
+	hud.set_hero(cdef)
+	hud.party_changed()
+	hud.toast(nu.unit_name + " takes over", "good")
+	if autoplay:
+		print("[test] switched to ", char_id)
+	fx.ring(nu.pos3(), 4.0, nu.fx_col)
+	sfx("capture", 0.6, null)
+	_switch_cd = 1.5
+	return true
+
 func _player_control(dt: float) -> void:
 	var u := player
 	if u.dead:
 		return
+	_switch_cd -= dt
+	if Input.is_action_just_pressed("switch_hero"):
+		switch_hero(1)
 	var inp := _input_dir()
 	cam_yaw += Input.get_axis("cam_left", "cam_right") * dt * 2.4
 	# camera-relative movement on the ground plane
@@ -1157,14 +1483,104 @@ func _autopilot(dt: float) -> void:
 	if u.data.get("pilot_side", 0.0) > 0.0:
 		u.data.pilot_side -= dt
 		w = w.rotated(PI * 0.5) if int(time) % 2 == 0 else w.rotated(-PI * 0.5)
+	_switch_cd -= dt
+	if OS.get_environment("SV_TEST_SWITCH") != "" and fmod(time, 40.0) < dt and time > 5.0:
+		if switch_hero(1):
+			return
 	var mus := u.musou >= u.musou_max and near != null
 	var chg := atk and u.combo >= 4 and randf() < 0.3
 	_drive_player(dt, w, atk and not chg, chg, false, false, mus, atk and u.art <= 0.0 and randf() < 0.02)
 	if w.length() > 0.1:
 		cam_yaw += angle_difference(cam_yaw, atan2(w.x, w.y)) * minf(1.0, dt * 1.5)
 
+# ---------------------------------------------------------------- wall routing
+var _wall_rects: Array = []       # closed walls as Rect2, grown a little
+var _wall_clusters: Array = []    # Rect2 around each group of touching walls
+var _wall_sig := ""
+
+func _refresh_walls() -> void:
+	var sig := ""
+	for w in world.walls:
+		sig += "1" if (w.get("gate", false) and w.get("open_t", 0.0) > 0.6) else "0"
+	if sig == _wall_sig and not _wall_rects.is_empty():
+		return
+	_wall_sig = sig
+	_wall_rects.clear()
+	for w in world.walls:
+		if w.get("gate", false) and w.get("open_t", 0.0) > 0.6:
+			continue
+		_wall_rects.append(Rect2(Vector2(w.x - w.w * 0.5, w.z - w.d * 0.5), Vector2(w.w, w.d)).grow(0.8))
+	# merge walls that touch into one block, so going round one end doesn't walk into the next wall
+	_wall_clusters.clear()
+	var used := []
+	used.resize(_wall_rects.size())
+	used.fill(false)
+	for i in _wall_rects.size():
+		if used[i]:
+			continue
+		var c: Rect2 = _wall_rects[i]
+		used[i] = true
+		var grew := true
+		while grew:
+			grew = false
+			for k in _wall_rects.size():
+				if not used[k] and c.grow(1.5).intersects(_wall_rects[k]):
+					c = c.merge(_wall_rects[k])
+					used[k] = true
+					grew = true
+		_wall_clusters.append(c)
+
+func _seg_blocked(a: Vector2, b: Vector2) -> bool:
+	for r in _wall_rects:
+		if r.has_point(b):
+			return true
+		var c := [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]
+		for i in 4:
+			if Geometry2D.segment_intersects_segment(a, b, c[i], c[(i + 1) % 4]) != null:
+				return true
+	return false
+
+## Where to walk right now to get to `to` without face-planting into a wall.
+func route(from: Vector2, to: Vector2) -> Vector2:
+	if world.walls.is_empty():
+		return to
+	_refresh_walls()
+	if not _seg_blocked(from, to):
+		return to
+	var best = null
+	var bc := 1e9
+	for cl in _wall_clusters:
+		var r: Rect2 = cl.grow(2.5)
+		for c in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
+			if from.distance_to(c) < 2.0 or _seg_blocked(from, c):
+				continue
+			var cost: float = from.distance_to(c) + c.distance_to(to) + (400.0 if _seg_blocked(c, to) else 0.0)
+			if cost < bc:
+				bc = cost
+				best = c
+	return best if best != null else to
+
+## AI units cache their detour for a moment so hundreds of them don't all re-plan every frame.
+func route_for(u: Unit, to: Vector2) -> Vector2:
+	if world.walls.is_empty():
+		return to
+	var until: float = u.ai.get("wp_until", -1.0)
+	var wto = u.ai.get("wp_to", null)
+	if time < until and wto != null and (wto as Vector2).distance_to(to) < 5.0:
+		var wp: Vector2 = u.ai.wp
+		if u.pos.distance_to(wp) > 1.5:
+			return wp
+	var r := route(u.pos, to)
+	u.ai["wp"] = r
+	u.ai["wp_to"] = to
+	u.ai["wp_until"] = time + 0.5 + randf() * 0.3
+	return r
+
 ## If a closed wall is in the way, head for the nearest open gate (or the wall's end) first.
 func _route_around_walls(from: Vector2, to: Vector2) -> Vector2:
+	var rr := route(from, to)
+	if rr != to:
+		return rr
 	for w in world.walls:
 		if w.get("gate", false) and w.get("open_t", 0.0) > 0.6:
 			continue
@@ -1209,6 +1625,11 @@ func _photo_camera() -> bool:
 		"boss":
 			cam.global_position = u.pos3() - f * 4.0 + Vector3(-3.5, 3.2, 0)
 			cam.look_at(u.pos3() + f * 7.0 + Vector3(0, 1.4, 0))
+		"portrait":
+			var side := Vector3(cos(u.face), 0, -sin(u.face))
+			cam.global_position = u.pos3() + f * 1.15 + side * 0.35 + Vector3(0, 1.62, 0)
+			cam.look_at(u.pos3() + Vector3(0, 1.52, 0))
+			cam.fov = 38.0
 		"wide":
 			cam.global_position = u.pos3() + Vector3(30, 28, -40)
 			cam.look_at(u.pos3() + Vector3(0, 0, -40))

@@ -1,0 +1,6448 @@
+{
+ "SCENES": {
+  "m1_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/map_nareth.jpg",
+    "zoom": [
+     1.25,
+     1.0
+    ],
+    "pan": [
+     0.04,
+     -0.03
+    ],
+    "dur": 26
+   },
+   {
+    "title": "SPIRITVEIL",
+    "sub": "Volume I: Petals at the Broken Gate",
+    "dur": 4.0
+   },
+   {
+    "narrate": "Under the world of Nareth there is a thin place called the Spiritveil. The dead go there. So do their memories, their grudges, their unfinished business."
+   },
+   {
+    "narrate": "Three laws hold it together, and every child in the Thornward March can say them. Nothing crosses unchanged. A vow opens what strength cannot. The dead remember the living."
+   },
+   {
+    "narrate": "For nine hundred years the Radiant Synod of Haven has guarded the Veil from its white city on the Sunspire. Their angel, Aureon, never closes his eyes. People call him the Unblinking Saint."
+   },
+   {
+    "narrate": "Haven says it keeps the dead safe in the Luminous Archive. Haven says a lot of things."
+   },
+   {
+    "bg": "assets/art/sunknights.jpg",
+    "zoom": [
+     1.05,
+     1.15
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 12
+   },
+   {
+    "narrate": "Lately the storms have been getting worse. Veilstorms tear open over the grave-hills and the dead walk out of them. Haven's answer is more tithes, more Saints, and more people who come home from the Archive smiling and empty."
+   },
+   {
+    "bg": "assets/art/kaede.jpg",
+    "zoom": [
+     1.0,
+     1.1
+    ],
+    "pan": [
+     0.0,
+     -0.02
+    ],
+    "dur": 14
+   },
+   {
+    "narrate": "Kaede Vale guards the old fort at Bellfort of Sere. She swore the Petal Oath when she was young: I vow to cut the bindings. I vow to free the path."
+   },
+   {
+    "narrate": "Her mother vanished helping people get out of Haven's heaven. Kaede still wears her pink ribbons. She tells people it's for luck."
+   },
+   {
+    "say": [
+     "kaede",
+     "It isn't for luck. It's so somebody remembers what she looked like.",
+     "calm"
+    ]
+   },
+   {
+    "narrate": "Tonight the sky over Sere has gone white."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/cover_vol1.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "White Splinter",
+    "sub": "Bellfort of Sere",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The storm came down over the grave-hills without any thunder at all. Just light, and then the dead."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     8.0,
+     78.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Gerrick",
+     "Ward-guard! The south gate! They're coming out of the hills, the whole slope is moving!",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Get the families into the keep, Gerrick. Ring the bell if you have to. I'll hold the gate.",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "Gerrick",
+     "On your own?",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Not for long, I hope.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m1_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "That's the last of them. For now.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "You fight like someone who's been doing this alone for too long.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And you are?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Rovan Direfang. Exiled. Hungry. And the storm isn't finished with this place.",
+     "calm"
+    ]
+   }
+  ],
+  "v1bell_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/kaede.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Bell That Remembers",
+    "sub": "Bellfort of Sere, three days later",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Three days on, Sere was a ruin with its gate hanging off one hinge and spirit-grass glowing in the cracks."
+   },
+   {
+    "narrate": "Somebody had already moved in. She smelled of smoke and she was stacking the dead like firewood."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "You're staring. I'm not robbing them. Dead men don't need their boots and I don't need the lecture.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "You're a Purgator. I can see the sigils.",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Was a Purgator. Now I'm just a woman with a match. Rhyza. And you're the Bloomblade, so we can skip the bit where we pretend not to know each other.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "The dead won't lie down. Something in that tower keeps calling them.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "That something is a bell. And Haven wants it quiet very badly. Which makes me want it loud.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1bell_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Huh. It actually worked. They're lying down.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "The bellringer said it rings so the dead know they were counted. I think that's all they wanted.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Must be nice. I've never been counted for anything good.",
+     "calm"
+    ]
+   }
+  ],
+  "m2_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rovan.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Direfang at the Milestone",
+    "sub": "The Direfen Highlands",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Rovan Direfang was thrown out of the Highlands for refusing to let Haven dig up his ancestors. His cousin Vornen took the hall and the mines with it."
+   },
+   {
+    "narrate": "Now the grave-iron of the Fanghold Cairns is being sold off by the cartload."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Hrafn, Skoll, Hati. Stay close. They're not pets, Bloomblade, so don't try to scratch their ears.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "I wasn't going to.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Everyone does. The wolves are witnesses. They remember every promise my clan ever broke.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And the caravan?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "The caravan is my grandfather's bones melted into ingots. I want it back.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m2_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "He'll know it was me. Good. Let Vornen lose some sleep.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "You must be the exile. I was told you'd be taller.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "And who are you supposed to be?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Gwynir Sablehorn. Winter Witness. I'm here because a lot of people are about to forget things they shouldn't.",
+     "calm"
+    ]
+   }
+  ],
+  "v1witness_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/gwynir.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Winter Witness",
+    "sub": "Oakhaven",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Oakhaven was still standing. Its people weren't, not really. Haven's tithe-men had been through and taken their reasons."
+   },
+   {
+    "narrate": "Old Harl the cooper sat in the mud all day and couldn't say why he'd ever made barrels."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     -14.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "I look at them and see empty jars. Somebody's been unscrewing the lids.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "It's worse at night. The cold tells me. Something comes and writes down whatever they have left.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "You talk like the Reach. All ice and footnotes.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Mossbit says your crocodile is looking at him.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Choirboy looks at everybody, love. It's how he says hello.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1witness_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "It was keeping a ledger. Names, and what each one cared about most.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Then those names are going in my book instead. They're safer with a witch.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "I'll go with them. Whoever's collecting this, I want to see where it ends up.",
+     "calm"
+    ]
+   }
+  ],
+  "m3_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/gwynir.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Road Tax of Saints",
+    "sub": "The Pilgrim Road",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Haven had built a toll on the Pilgrim Road. You could pay it in coin, or in memories. Most people had no coin."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     -145.9,
+     135.6,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Thirty-six refugees. I've invoked the Frontier Defense Act. As of now they're my escort.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "And the Act says?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "That a ward-guard can requisition anyone she likes for the defence of the road. It doesn't say I have to give them back.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "That's a very creative reading.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "I had a good teacher. She lied to Saints for a living.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m3_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "They remember their kids. All of them. Count again if you don't believe me.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Elian looked at you like you'd hit him.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "I think he really believes it's mercy. That's what scares me about him.",
+     "calm"
+    ]
+   }
+  ],
+  "v1teeth_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/mothknives.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "A Contract with Teeth",
+    "sub": "The Oresunder River",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The bridge over the Oresunder had three arches left and none of them touched the far side. The river was grey and cold and full of faces."
+   },
+   {
+    "narrate": "On the far bank, under a banner of a moth on a serrated blade, someone had set up a table made from an old door."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     -134.0,
+     0.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Mercenaries. We don't need them.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "We need the ferry. They have the ferry.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "Ooh. That armour. Good for stopping spears. Bad for formal dinners. Six out of ten.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Did that goblin just appraise me?",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "Appraisal is an art. Evaluation is maths. I did both.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1teeth_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Right. Tess Rooke, Mothknife Company. That was the toll. The favour comes later.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "What kind of favour?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "The kind with teeth. Don't worry, sweetheart, we always read the fine print.",
+     "calm"
+    ]
+   }
+  ],
+  "v1arches_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/mothknives.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Seven Arches and One Lie",
+    "sub": "The Sable Republic",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Seven-Arch Exchange is a city built on arguments. Every arch was put up in a different century by people who didn't trust the last lot."
+   },
+   {
+    "narrate": "Under the Fourth Arch, behind a dye-works and a fake merchant house, Haven keeps names."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Vesper-light",
+     "Names are the only currency that doesn't spend, Bloomblade. Haven has three hundred of mine. Well. Of mine and other people's.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Fighting inside the Exchange is an act of war.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Only if somebody can prove who started it. I've done this before. Badly, but I've done it.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Hoods up. The Peace-Keepers are paid by the hour and they hate overtime.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1arches_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Vesper-light",
+     "My middle name was Anselm. Isn't that terrible? I love it.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "There were ledgers in there with my handwriting in them, Kaede. From before.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then we take them with us. And one day you get to read them out loud.",
+     "calm"
+    ]
+   }
+  ],
+  "v1lantern_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/maura.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Maura of the Third Lantern",
+    "sub": "The Mire of Vey",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Mire of Vey breathes out fog in the morning and breathes it back in at night. Locals say if you see the first lantern, turn back."
+   },
+   {
+    "narrate": "If you see the third, Maura Mournreed is taking visitors."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Don't go by Mournreed anymore. Too much paperwork. Just Maura.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "We need what's in the Drowned Archive.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Everybody needs what's in the Drowned Archive. That's why it's drowned. There's a Saint poking about down there with a censer the size of my head.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "Is the crocodile wearing a bell?",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Choirboy likes to be heard coming. It's polite.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1lantern_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "He's glowing, isn't he. He ate the whole censer.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "He's burping lavender!",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "Well, he'll be easy to find in the dark. Come on. My sister wants to meet the girl with the ribbons.",
+     "calm"
+    ]
+   }
+  ],
+  "m4_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/nymra.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Web Court",
+    "sub": "The Mire of Vey",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Under the First Breath, a willow wide enough to hold up the sky, a silk chute drops into a city hanging over nothing."
+   },
+   {
+    "narrate": "The Web-Court of Queen Nymra Vesper trades in Last Words. She has been watching the party since Sere."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Something followed us down the causeway. Something very bright.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Seraphim. Haven doesn't send those for refugees. They're here for us.",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Then we hold the causeway, and hope the spiders hate them more than they hate us.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m4_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "Eight futures, little witness. In most of them you burn. Carry my egg through the war and place it where the new world starts.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And if we don't?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "Then my lens blinds you, and the Mire keeps your souls. I'm told it's very peaceful.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Fine. I'll carry the damn thing myself.",
+     "angry"
+    ]
+   }
+  ],
+  "v1ember_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rhyza.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Emberveil Unmasked",
+    "sub": "The Purgation Road",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Rhyza Emberveil used to load Archive-vessels onto wagons. She knows what's in them. Mothers' voices, children's songs, the last thing someone thought before the light took it."
+   },
+   {
+    "narrate": "One night she took a village apart for Haven because they told her it was sick. It wasn't. She has been paying for it ever since. She calls it her Ember Debt."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     -135.5,
+     116.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Three wagons. Four squads. One gold carriage with a Saint in it.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "cast"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I'm not asking anyone to come. I'm not asking anyone for anything. I just want to watch it burn.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1ember_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "You could have died.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I've been dead for years, Bloomblade. Tonight I just felt a bit more alive about it.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Next time, tell me first.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Next time? Careful. That sounds like you're planning on keeping me.",
+     "calm"
+    ]
+   }
+  ],
+  "m5_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/vilebloom.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Bellfort Under Bloom",
+    "sub": "The Thornward March",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The air in the Thornward March turned sweet and wet. The grave-hills grew a magenta moss that throbbed like a heartbeat."
+   },
+   {
+    "narrate": "Vilebloom, the Thorned Saint, was planting her garden. Bellfort of Sere was the first thing in her way."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     101.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "If we lose the keep, we lose the region. The keep first.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "The people are in the streets, Rovan. We didn't come back to save a pile of stones for Haven's tax men.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Spoken like a true Bloomblade. All heart, no head. ...She's right, though.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "The ground is listening. Whatever you decide, decide quietly.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m5_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "You okay, Vale?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "I've been better. You?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I've been worse. She's not finished. That wasn't a siege, Kaede. It was a planting.",
+     "calm"
+    ]
+   }
+  ],
+  "v1roots_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/vilebloom.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Saint in the Roots",
+    "sub": "Beneath the Chapel",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The altar of Bellfort's chapel was solid gold and shaped like a rising sun. Haven never did like to waste a good look on just one purpose."
+   },
+   {
+    "narrate": "Kaede put her hand on it and said the second law out loud, and it opened."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "cast"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "A vow opens what strength cannot.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I've always wanted to see the plumbing of a miracle. Shall we?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Soul-mass. They're moving it in bulk. This isn't a node. It's a refinery.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "cast"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then we shut it down.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1roots_mother": [
+   {
+    "camOn": "player",
+    "dist": 2.6,
+    "h": 1.5,
+    "yaw": 0.2,
+    "orbit": 10,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "anim": [
+     "player",
+     "interact"
+    ]
+   },
+   {
+    "narrate": "On the courier's desk there is a ledger in handwriting Kaede knows from the back of her only photograph. Next to it, a brass box with glowing glass tubes, tied with a pink ribbon."
+   },
+   {
+    "narrate": "The label says: For Kaede. When the gate finally breaks."
+   },
+   {
+    "anim": [
+     "player",
+     "kneel"
+    ]
+   },
+   {
+    "say": [
+     "Aina Vale",
+     "This is Aina Vale. Resistance courier seven oh four. If you're hearing this, Bellfort has fallen, and the staging has ended.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "Aina Vale",
+     "Kaede, my love, I'm so sorry for the lie. You were never a ward-guard's daughter. You weren't born in the March.",
+     "worried"
+    ]
+   },
+   {
+    "say": [
+     "Aina Vale",
+     "We found you in a breach near the radio towers. A Petal-marked child from the other side. The Synod wanted you for the Archive, so we built you a whole life to hide in.",
+     "worried"
+    ]
+   },
+   {
+    "say": [
+     "Aina Vale",
+     "Live, Kaede. Don't be a tool. Don't be a martyr. Just... live.",
+     "calm"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "say": [
+     "rhyza",
+     "Kaede. Look at me. The script just ran out of pages and the stage is on fire. Choose who you are right now.",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "get_up"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "...Tess. Read me the contract for this fort.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Protect the integrity of the fort's core assets until they can be safely decommissioned.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then I think it's time we negotiated a breach of contract.",
+     "angry"
+    ]
+   }
+  ],
+  "v1roots_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "I vowed to remember them. They aren't fuel. They're people.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "maura",
+     "You've gone and made yourself a landmark, dearie. The dead will be looking for you now.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "And Haven will be looking for the girl who knows where their plumbing is.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Good. Let them look.",
+     "calm"
+    ]
+   }
+  ],
+  "v1road_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/cover_vol1.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Road Remains",
+    "sub": "The Thornward March",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Bellfort was gone. What was left of it smelled of smoke and lilies. Behind the survivors, Haven. In front of them, a Veilstorm full of the dead."
+   },
+   {
+    "narrate": "Somewhere in the storm, the dead had been waiting a long time for somebody to talk to."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Child",
+     "Is it going to hurt?",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "It'll be loud. Loud isn't the same as hurt. Hold Mossbit, he's warm.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Tess, get everyone ready to move. We're going through.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "That's suicide.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "It's a road. We're the Waykeepers. We carry the names of the dead and the hopes of the living.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v1road_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Child",
+     "Is this heaven?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "No, little one. This is the road.",
+     "calm"
+    ]
+   },
+   {
+    "bg": "assets/art/earthfall_radio.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 12
+   },
+   {
+    "narrate": "Somewhere far away, on the other side, a radio crackled in a room nobody in Nareth had ever seen."
+   },
+   {
+    "narrate": "Frequency check. We're tracking a resonance spike in the Thornward sector. The signal is stabilising. Kaede Vale. Repeat. Kaede Vale."
+   },
+   {
+    "narrate": "End of Volume One."
+   },
+   {
+    "bgOff": true
+   }
+  ],
+  "v2compact_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/cover_vol2.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Free Roads Compact",
+    "sub": "Volume II: Crown of the Mirror Tide",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Bellfort's ruins became a city of grey canvas. Four thousand people with nowhere else to go, and every one of them with an opinion about salt."
+   },
+   {
+    "narrate": "Kaede wasn't a ward-guard any more. She was something new, and nobody had a word for it yet."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     34.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Until there's a law, there's only leverage.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then we write one. Tonight.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "A contract is better than a miracle. Miracles come from Haven.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "And while you write it, my southern curtain wall is going to fall down. I've got rusty nails and a crew who think a plumb-line is a fruit.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v2compact_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Four thousand signatures. We're a people now. On paper.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Paper is how it starts. Ask any empire.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Grand. Now somebody come and look at this mine report from Karthan. It's not right. Nothing about it is right.",
+     "worried"
+    ]
+   }
+  ],
+  "m6_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/brom.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Gravenchant Underload",
+    "sub": "The Karthan City-Leagues",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The iron forests of Karthan don't rust. They bleed. The needle-trees weep a sap that smells of pennies and ozone."
+   },
+   {
+    "narrate": "Brom Gravenchant was a judge in Karthan once. He came home to find the mines were no longer digging ore. They were digging the Choir."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Look at that bridge. It's not holding itself up. It's being bullied into the air by a miracle.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Elias is here. The paramedic.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "With a clipboard. He says the workers are contributing. He didn't say they were the fuel.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "He might not know.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Then we'll show him. With the regulator gear, a Writ of Fundamental Breach, and if that fails, a hammer.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m6_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Silent. Hear that? That's a mountain that's stopped screaming.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "I thought I was saving them. I swear I did.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Save them later. Right now, start by not lying to yourself.",
+     "calm"
+    ]
+   }
+  ],
+  "m7_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rovan.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Fanghold Vote",
+    "sub": "The Fanghold Cairns",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Lichen-Glass Bridge hangs four hundred feet over the Wolfwood. Rovan took the high road because the low road was all Haven checkpoints."
+   },
+   {
+    "narrate": "At the Fanghold Cairns, the clans were going to vote. Haven had brought bread. Rovan had brought witnesses."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     -135.9,
+     115.6,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I like my air with more oxygen and less verticality.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "If we arrive asking permission, the Sunspire's already won.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Look at those tailings. Haven calls it divine progress. I call it bad masonry and worse ethics.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Vornen's waiting at the stones. He'll want to make it personal. Let him.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m7_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Clan elder",
+     "You called the witnesses. Be our king, Rovan. Lead us to the Sunspire.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "No. A king is just another extraction engine. You don't need a king. You need a Compact.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "You rejected a kingdom.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "I rejected a prison. Different thing. Worse food.",
+     "calm"
+    ]
+   }
+  ],
+  "v2terms_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/mothknives.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Mothknife Terms of Survival",
+    "sub": "The Seven-Arch Exchange",
+    "dur": 3.2
+   },
+   {
+    "narrate": "In the Golden Quill tavern, Tess Rooke was reading the biggest contract her company had ever been offered. It was thick enough to stop a crossbow bolt."
+   },
+   {
+    "narrate": "Outside, a Synod procession was coming down the Exchange with cages on its carts."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     114.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "It's too much paper, Tess. Any contract this thick is hiding a clause where we die in some very inconvenient way.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "There's a clause giving us exclusive rights to any buttons found in the ruins of the Old Gate.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "That's Pip's doing.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Tess. Look out of the window. They're hauling people.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v2terms_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Section four, paragraph twelve. Signed.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "And the button clause?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "And the button clause, Pip.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Elias was on the balcony the whole time. Watching. He didn't stop them, and he didn't stop us.",
+     "calm"
+    ]
+   }
+  ],
+  "m8_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/orphion.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Crown Reef Rising",
+    "sub": "The Slime Sea",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Slime Sea doesn't ripple. It pulses. Honey-thick currents carry the whispers of the dead all the way to the Crown-reef."
+   },
+   {
+    "narrate": "The party crossed it on a stolen ferry, with a defrocked Saint sitting at the back."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "This ferry has less structural dignity than an oversized sneeze.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Does it float, Brom?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Technically.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "Where I come from we had stories about places like this. Liminal spaces. Philly had a few.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Nobody knows what a Philly is, Elias.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m8_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "You survived the Reservoir. Most people try to keep their memories to themselves and the pressure breaks them.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "That was intrusive.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "That was honest. Now we negotiate. I hope you like clauses.",
+     "calm"
+    ]
+   }
+  ],
+  "v2tide_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/orphion.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Mirror Tide Contract",
+    "sub": "The Crown-reef",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Lobby of Liquid Litigation served refreshments that tasted like a rainy Tuesday in a bakery."
+   },
+   {
+    "narrate": "Orphion IX, Sovereign of the Mirror Tide, Keeper of the Unspoken Currents, He Who Does Not Need to Blink, wanted a treaty. A very long one."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     124.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "Each of you will place one significant memory into a jar. It's a simple procedure.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Kill me now.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Patience, Rhyza. This is how wars are won.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "Something's wrong with the light in here. That's Archive light. I'd know it anywhere.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v2tide_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "We recognise you, Bloomblade. Not as a beggar. As a peer.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Partners.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "The Sanctifier was using my formulas. My dosages. I wrote that.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Then write something better.",
+     "calm"
+    ]
+   }
+  ],
+  "m9_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/zephyrion.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Zephyrion Sells a Tomorrow",
+    "sub": "The Caldera Road",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Three days of clean grain. A bridge held by tithe-guards. A Mire that was flooding. They needed a miracle, or at least a very good lie."
+   },
+   {
+    "narrate": "A man in an iridescent coat was already sitting on their crates."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     124.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "zephyrion",
+     "Miracles are expensive. Lies are just tomorrows that haven't happened yet.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "How long have you been sitting there?",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "zephyrion",
+     "Long enough to know your grain is mouldy and your options are uninspired. I have a map of the futures where you win. Four of them.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "And the price?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "zephyrion",
+     "I want you to see what the perfect plan costs.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m9_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "zephyrion",
+     "Every mercy has a price in geography. You saved the boy. The easy road is gone.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then it's a contract, and you're paying your end of it.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "He's not an ally, Kaede. He's a shepherd.",
+     "calm"
+    ]
+   }
+  ],
+  "v2doors_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/sunknights.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "A War of Open Doors",
+    "sub": "The Sable Republic",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Haven's miracles didn't come with trumpets this time. They came with the smell of baking bread and a mile of wagons full of grain and clean water."
+   },
+   {
+    "narrate": "Oakhaven had already signed. Nobody had fired a shot."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     115.9,
+     115.6,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "It's not a blessing, ma'am. It's a contract.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Elias is good at what he does. That's the problem.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Bread and a contract to a starving man isn't a choice. It's coercion with a nice smell.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "The Old Road's south-bank supports are held up by habit and nothing else.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v2doors_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Head count's good. Mostly. Edda's still humming the dirge.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "edda",
+     "It's good for the nerves.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Nymra's lens is getting heavier. I think she wants me to use it.",
+     "worried"
+    ]
+   }
+  ],
+  "v2summit_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/vilebloom.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Vilebloom in the Citadel",
+    "sub": "The Peace Summit",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Kaede looked into Nymra's eightfold lens to find out who would betray them. It showed her eight futures. In the eighth, she saw the end, and they had invited it in."
+   },
+   {
+    "narrate": "The pavilion stood between Bellfort's ruins and the grave-hills. Neutral ground, they called it."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     114.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "When you look into eight futures, you leave yourself behind in the ninth. Be careful, Kaede.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "No coal, no iron, and this pavilion is a stress test waiting to happen.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "What I'm offering is the end of the long night. Just listen.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "I'd rather die screaming than live in your silence.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v2summit_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "She destroyed the only chance for a bloodless transition. Now there's only surgery.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "There was never going to be a bloodless one, Elias. You just wanted to be the one holding the knife.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "...Maybe I did.",
+     "calm"
+    ]
+   }
+  ],
+  "m10_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/earthfall_radio.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Earthfall Lens",
+    "sub": "The Auralis Basin",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Auralis Basin is salt flats and silence, and mirrors as big as cathedrals. In the middle sits the Earthfall Lens, like a collapsed star."
+   },
+   {
+    "narrate": "It is the place where the two worlds breathe into each other. The old books called it the Reciprocal Breath."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     164.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "The salt isn't tears. It's the residue of a contract that was burned instead of signed.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "See? Even the furball thinks that's nonsense.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Elias will be at the Lens. Aureon's watching through him.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Then we hit every anchor at once and don't give him time to blink.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m10_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Paragraph four, subsection B. Atmospheric anomalies of angelic origin. Hazard pay triples.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "The weight... the Archive is landing on my Tide. It is a gravity of grief.",
+     "worried"
+    ]
+   },
+   {
+    "bg": "assets/art/aureon.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 12
+   },
+   {
+    "narrate": "The Luminous Archive came down out of the sky like a slow white fortress, and Aureon stepped out of the light. He did not look like a monster."
+   },
+   {
+    "narrate": "He offered them the Painless Peace. When they refused, he showed them what it meant. Oakhaven went still. Alive, breathing, smiling. Finished."
+   },
+   {
+    "narrate": "I will give you three days, the angel said. The choice, ironically, is yours."
+   },
+   {
+    "narrate": "End of Volume Two."
+   },
+   {
+    "bgOff": true
+   }
+  ],
+  "v3forget_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/cover_vol3.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Cities That Forget",
+    "sub": "Volume III: The Last Open Sky",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Great Stillness didn't arrive like a storm. It came in like fog, smelling of ozone and pressed flowers."
+   },
+   {
+    "narrate": "First people forgot what they owed. Then the arguments. Then the people they loved. The names went last."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     -134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Stilled merchant",
+     "It's so peaceful here. I had a headache this morning, and now I don't. Isn't that a miracle?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "It's a lie.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "Stilled merchant",
+     "Is it? If I don't feel the pain, does it matter if the cause is still there?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "It matters. Rhyza, get the boats. I'll start writing names.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3forget_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Woman on the boat",
+     "Please. I can't find the word for myself.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "It's Liss. Your name is Liss. I wrote it down when you told me this morning.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "Woman on the boat",
+     "...Liss. Yes. Thank you.",
+     "calm"
+    ]
+   }
+  ],
+  "v3barricade_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/mothknives.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Quiet Barricade",
+    "sub": "The Thornward March",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The mud of the March had declared war on the Mothknife Company, and it was winning. Four hundred civilians. One bridge. Bog-onions for dinner again."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "Bog-onions are, at best, fibrous disappointments.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "pip",
+     "Something's singing on the ridge. It's not a bird. It's the Choir.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "Gully",
+     "It's a marsh-warbler, ma'am. Listen. That's a real one. The music up there's the lie.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "The Stillness hates complexity. So we stay complicated. Move.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3barricade_gully": [
+   {
+    "camOn": "player",
+    "dist": 3.4,
+    "h": 1.7,
+    "yaw": 1.2,
+    "orbit": 20,
+    "dur": 14,
+    "lookH": 1.2
+   },
+   {
+    "say": [
+     "pip",
+     "Captain! They're herding the stragglers into the white!",
+     "worried"
+    ]
+   },
+   {
+    "say": [
+     "Gully",
+     "I've got the toolbox, Cap'n. And a spare bootlace.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Gully, no!",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "narrate": "Old Gully went back for a man who had stopped walking. He shouted at him the whole way. He got him moving. Then he sat down on a rock, and didn't get up."
+   },
+   {
+    "say": [
+     "pip",
+     "Gully? Don't let it take him!",
+     "worried"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "It can't take him, Pip. He was already gone. The Saint can't still a heart that's already stopped.",
+     "calm"
+    ]
+   }
+  ],
+  "v3barricade_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "edda",
+     "He died for a loose stone.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "It wasn't just the stone, Edda. He was tired. He'd been tired for a long time.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Write his name on the first page, Kaede. Gully. Just Gully. He'd hate anything longer.",
+     "calm"
+    ]
+   }
+  ],
+  "v3eggs_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/nymra.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Debt of Eight Eggs",
+    "sub": "The Nine-Mouthed Fen",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Above the cypress canopy the sky had gone flat and white, the colour of a cataract. Even the frogs had stopped."
+   },
+   {
+    "narrate": "Queen Nymra rose out of the black water herself, which she had never done in front of anyone."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     -66.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "It's like a warm blanket that's trying to smother you. Even my fire feels like it's being asked to apologise.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "My reliquary is under siege, Bloomblade. The Saint of the Measured Hand.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Elias.",
+     "tense"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "He does not wait for morality to catch up with his duty. You might.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3eggs_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "You kept your word. Here is mine. The first covenant was not a wall. It was a trade.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Memory for stability. Both worlds agreed. Haven turned it into a harvest.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And Elias?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "nymra",
+     "Walked into my Fen without his staff. He asked for you by name. I haven't eaten him. Yet.",
+     "calm"
+    ]
+   }
+  ],
+  "v3rekindle_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/brom.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Gravenchant Rekindled",
+    "sub": "The Iron Forest",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Iron Forest is not trees. It's pipes and pillars grown out of the mountain by a process the City-Leagues forgot how to do centuries ago."
+   },
+   {
+    "narrate": "The Primary Forge had been beating wrong for three days. Ever since the Stillness reached the Deeps."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Nymra sent me a dream. Silk-wrapped, very rude. My ancestors built Root-Forges to keep the living and the dead arguing with each other.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "Horgar",
+     "Those are myths, Brom.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Nothing crosses unchanged, Horgar. If we open the regulators, we force the breath back in.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And if you're wrong?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Then I'll be the first dwarf ever drowned in his own argument. Fitting, really.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3rekindle_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Horgar",
+     "I can hear it. The union hall's shouting again. They're shouting about overtime!",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "brom",
+     "Best sound in the world. Now let's go and wake up everyone else.",
+     "calm"
+    ]
+   }
+  ],
+  "v3pack_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rovan.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Pack Without a King",
+    "sub": "The Direfen Highlands",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The Highlands were being washed out. The blue-black crags had gone soft and pastel, like a painting left in the sun."
+   },
+   {
+    "narrate": "The wolf-spirit in Rovan's bones was whimpering. It couldn't find a scent. The world was losing its smell."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Elara",
+     "He says we don't have to remember the hunger any more. He says names are just walls we build to keep each other out.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Do you remember your brother's name, Elara?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "Elara",
+     "I... it'll come to me.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "It will. I promise.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3pack_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Lord Harl",
+     "The wolves don't vote, Rovan!",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "We're not just wolves any more. If we try to be, we'll die like animals. I'll lead. I won't rule.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "That might be the most Direfen thing anyone has ever said.",
+     "calm"
+    ]
+   }
+  ],
+  "v3names_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/gwynir.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Glasswinter Names",
+    "sub": "The Glasswinter Reach",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The silence of the Reach wasn't a forest holding its breath. It was a library after the last candle went out."
+   },
+   {
+    "narrate": "Under the aurora, the ice hums. Gwynir calls it veilglass. Mossbit calls it shiny."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Mossbit",
+     "We aren't eating the mules, are we? They have very expressive eyebrows.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "We aren't eating the mules, Mossbit.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Nymra's gifts always come with a hook. I'm starting to think we're the ones being served.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Everyone gets a say in the world after this. Even people who haven't been born yet.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Mossbit",
+     "Especially the rabbits?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Especially the rabbits.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3names_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "The Moonbone Key. A memory made solid in bone. It opens the way down to the Choir Below.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "Mossbit",
+     "It's mine. I found it. I want it on a string.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Fine. A string. But you're not wearing it into the Archive.",
+     "calm"
+    ]
+   }
+  ],
+  "m11_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/sunknights.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Sunspire Siege",
+    "sub": "Haven",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The golden wheat below the Red-Glass Ridge didn't sway. A field that had been told to be perfect, and obeyed."
+   },
+   {
+    "narrate": "Behind Rovan came everyone. Direfen shield-packs, Sable silks, Karthan rail-tanks hissing steam, and a sea of violet slime that refused to be called a resource."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     184.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "We don't have time for a proper siege. If we wait, the Stillness reaches the camp.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then we break the consensus. Remind them the world's supposed to be loud.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "milt",
+     "Reality Stew! It smells like a tavern floor after a riot. It's a memory in a bowl.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "orphion",
+     "By accessing the Mirror Tide you have agreed to publicly acknowledge the Slime Sea as a cultural superpower!",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m11_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Elara",
+     "Leo? Leo! I remember the calf. I remember the calf, Kael, make them stop!",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Cry now. It's allowed. We have a lot of names to remember.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "The gates are open. Kaede, Rhyza's gone ahead on her own. The Iron Sept.",
+     "tense"
+    ]
+   }
+  ],
+  "v3purge_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rhyza.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Last Purgation",
+    "sub": "The Auralis Basin",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The sky over the Basin was a ceiling of beaten gold. No wind. No birds. Rhyza walked across the salt on purpose, crooked, leaving black footprints."
+   },
+   {
+    "narrate": "In this world of the Great Stillness, anger was the only thing that still felt like oxygen."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     134.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Hey. Do you even know who I am? I'm the monster.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "Stilled acolyte",
+     "No consent, no consequence. There's nothing to forgive here.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "There's everything to forgive here. That's the point.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3purge_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "Commander Vane",
+     "Why didn't you kill me?",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "Because the dead need witnesses more than they need revenge. Kaede taught me that. Don't tell her.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Too late.",
+     "calm"
+    ]
+   }
+  ],
+  "v3ascent_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/rovan.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "The Last Open Sky",
+    "sub": "The Sunspire",
+    "dur": 3.2
+   },
+   {
+    "narrate": "The sky above the Sunspire had become polished opal. A baker stood in the street with flour on his hands, watching a light that promised him he'd never worry about the price of grain again."
+   },
+   {
+    "narrate": "Kaede, Rhyza and Gwynir went up into the Archive. Rovan stayed on the road."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     -34.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Gwynir, you get to the names. Rhyza, you get to the fire. Kaede, you get to him.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "And you?",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "I'll hold the road. Somebody has to make sure there's a way home.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "v3ascent_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 30,
+    "dur": 14,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "tess",
+     "Mothknives! Get them moving! There's a world out there that needs eating and I'm not letting an angel tell me I'm full!",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "rovan",
+     "Go on, Kaede. Finish it.",
+     "calm"
+    ]
+   }
+  ],
+  "m12_in": [
+   {
+    "fade": "in"
+   },
+   {
+    "bg": "assets/art/aureon.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 10
+   },
+   {
+    "title": "Aureon Unblinking",
+    "sub": "The Luminous Archive",
+    "dur": 3.2
+   },
+   {
+    "narrate": "Inside the Archive the silence was not empty. It was subtracted. Every echo had been surgically taken out."
+   },
+   {
+    "narrate": "Millions of souls drifted in the amber well like diamond teardrops, each one a little loop of a happy moment with the beginning and end cut off."
+   },
+   {
+    "bgOff": true
+   },
+   {
+    "camOn": "player",
+    "dist": 5.0,
+    "h": 2.2,
+    "yaw": 2.6,
+    "orbit": 40,
+    "dur": 16,
+    "lookH": 1.2
+   },
+   {
+    "walk": [
+     "player",
+     0.0,
+     144.0,
+     "walk_calm"
+    ]
+   },
+   {
+    "wait": 1.2
+   },
+   {
+    "camOn": "player",
+    "dist": 3.0,
+    "h": 1.65,
+    "yaw": 0.45,
+    "orbit": 14,
+    "dur": 14,
+    "lookH": 1.35
+   },
+   {
+    "anim": [
+     "player",
+     "talk"
+    ]
+   },
+   {
+    "say": [
+     "elias",
+     "I helped build the catalogues for this sector. We called it narrative optimisation.",
+     "worried"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "arms_folded"
+    ]
+   },
+   {
+    "say": [
+     "gwynir",
+     "Torin of the Fanghold. I knew Torin. He was the loudest man in the Fanghold. This summary doesn't even mention his voice.",
+     "angry"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "no"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "We're not here to optimise anything. We're here to bring back the noise.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "yes"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "And if anybody starts singing hymns they didn't learn in the seminary, Milt hits them with the ladle.",
+     "calm"
+    ]
+   },
+   {
+    "anim": [
+     "player",
+     "sword_combo"
+    ]
+   },
+   {
+    "wait": 1.0
+   }
+  ],
+  "m12_out": [
+   {
+    "camOn": "player",
+    "dist": 3.6,
+    "h": 1.8,
+    "yaw": 0.9,
+    "orbit": 36,
+    "dur": 20,
+    "lookH": 1.3
+   },
+   {
+    "anim": [
+     "player",
+     "call_out"
+    ]
+   },
+   {
+    "wait": 1.0
+   },
+   {
+    "say": [
+     "Aureon",
+     "I was created to protect. I was the solution.",
+     "worried"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "Then you forgot the first law. Nothing crosses unchanged. Not even you.",
+     "calm"
+    ]
+   },
+   {
+    "flash": "#ffffff"
+   },
+   {
+    "shake": 0.6
+   },
+   {
+    "bg": "assets/art/map_nareth.jpg",
+    "zoom": [
+     1.0,
+     1.2
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 40
+   },
+   {
+    "narrate": "The silence didn't break all at once. It cracked, like ice in a thaw, with a sound like a thousand heavy books closing."
+   },
+   {
+    "narrate": "Then the wind came back. Real wind, smelling of wet stone and woodsmoke. Then the crows. Then people."
+   },
+   {
+    "say": [
+     "rhyza",
+     "It's so loud. I forgot how loud the world is.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "That's the sound of people having to make their own mistakes again. It's a terrible sound. I missed it.",
+     "calm"
+    ]
+   },
+   {
+    "narrate": "Gwynir began giving back the names. There were millions. She said she'd be at it until the next age, and that it was the best work she had ever had."
+   },
+   {
+    "narrate": "Orphion got his seat at the table. A very dry table. Rovan got his federation, which he says is a disaster every single day. But they're talking."
+   },
+   {
+    "bg": "assets/art/kaede.jpg",
+    "zoom": [
+     1.1,
+     1.0
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 24
+   },
+   {
+    "narrate": "Years later, on a road through the grave-hills that doesn't ask for passwords any more, two women are walking."
+   },
+   {
+    "say": [
+     "rhyza",
+     "You never did tell me what's in that silk bundle.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "kaede",
+     "A reminder. Even the best solutions come with a price.",
+     "calm"
+    ]
+   },
+   {
+    "say": [
+     "rhyza",
+     "As long as it's not cheese. A good cheese is hard to find these days.",
+     "calm"
+    ]
+   },
+   {
+    "narrate": "The road did not end where the map said it should. It just went on."
+   },
+   {
+    "title": "THE ROAD REMAINS",
+    "sub": "Thank you for playing Spiritveil",
+    "dur": 6.0
+   },
+   {
+    "bgOff": true
+   }
+  ]
+ }
+}

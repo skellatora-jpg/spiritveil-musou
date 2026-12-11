@@ -28,42 +28,68 @@ func _ready() -> void:
 	else:
 		_show_title()
 
-func _show_title() -> void:
+var in_run := false
+
+func _show_title(page := "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if battle:
 		battle.queue_free()
 		battle = null
 	title = TitleScreen.new()
 	add_child(title)
+	if page == "run":
+		title.open_run.call_deferred()
 	title.start.connect(func(mid, hero):
+		var run := title.mode == "run"
 		title.queue_free()
 		title = null
-		_start_battle(mid, hero))
+		_start_battle(mid, hero, run))
 
-func _start_battle(mid: String, hero: String) -> void:
+func _start_battle(mid: String, hero: String, run := false) -> void:
 	var m := GameData.mission(mid)
 	if hero == "":
 		hero = m.get("party", {}).get("required", ["kaede"])[0]
 	_last = [mid, hero]
+	in_run = run
 	battle = Battle.new()
-	battle.setup(m, hero)
+	var boons: Array = Progress.run().get("boons", []) if run else []
+	battle.setup(m, hero, boons)
+	if run:
+		battle.enemy_hp_mul = 1.0 + 0.2 * float(Progress.run().get("stage", 0))
 	battle.autoplay = args.has("autoplay")
 	battle.photo = args.get("photo", "")
 	add_child(battle)
 	battle.finished.connect(_on_finished)
+	if run:
+		battle.hud.end_hint = "Enter or Esc to carry on"
 	battle.leave.connect(func(again: bool):
-		if again:
+		if in_run:
+			_show_title("run")
+		elif again:
 			battle.queue_free()
 			battle = null
 			_start_battle.call_deferred(_last[0], _last[1])
 		else:
 			_show_title())
+	if args.has("scene-test"):
+		var sp: Vector2 = battle.player.pos
+		var test_scene := [
+			{"camOn": "player", "dist": 3.2, "h": 1.7, "yaw": 0, "orbit": 25, "dur": 14, "lookH": 1.2},
+			{"anim": ["player", "talk"]}, {"wait": 2.0},
+			{"anim": ["player", "arms_folded"]}, {"wait": 2.0},
+			{"anim": ["player", "no"]}, {"wait": 2.0},
+			{"anim": ["player", "kneel"]}, {"wait": 2.0},
+			{"anim": ["player", "cast"]}, {"wait": 1.5},
+			{"anim": ["player", "sword_combo"]}, {"wait": 2.5},
+			{"walk": ["player", sp.x + 6, sp.y + 6, "walk_formal"]}, {"wait": 2.0},
+		]
+		(func(): battle.play_scene(test_scene)).call_deferred()
 	if args.has("boss-test"):
-		var bt := battle.spawn_boss(args["boss-test"], battle.player.pos + Vector2(0, 10))
+		var bt = battle.spawn_boss(args["boss-test"], battle.player.pos + Vector2(0, 10))
 		bt.data["test_patterns"] = true
 	if battle.photo == "boss":
 		var f := Vector2(sin(battle.player.face), cos(battle.player.face))
-		var b := battle.spawn_boss(args.get("boss", "revenantAlpha"), battle.player.pos + f * 9.0)
+		var b = battle.spawn_boss(args.get("boss", "revenantAlpha"), battle.player.pos + f * 9.0)
 		b.face = battle.player.face + PI
 	if battle.photo == "crowd":
 		for i in 60:
@@ -73,12 +99,42 @@ func _start_battle(mid: String, hero: String) -> void:
 var _frames := 0
 
 func _on_finished(victory: bool) -> void:
-	if victory and not battle.autoplay:
-		TitleScreen.mark_cleared(_last[0])
+	if not battle.autoplay:
+		_bank(victory)
 	print("[test] battle finished victory=%s stats=%s" % [victory, battle.stats])
 	if args.has("quit-after"):
 		_report()
 		get_tree().quit()
+
+## Shards and relics go into the save; runs move on a stage or end.
+func _bank(victory: bool) -> void:
+	var st: Dictionary = battle.stats
+	Progress.add_shards(int(st.shards))
+	for rid in st.relics:
+		Progress.give_relic(rid)
+	if not in_run:
+		if victory:
+			Progress.mark_cleared(_last[0])
+		return
+	var r := Progress.run()
+	if r.is_empty():
+		return
+	if not victory:
+		Progress.set_v("last_run", {"result": "fell", "stage": int(r.stage) + 1})
+		Progress.set_run({})
+		return
+	r.stage = int(r.stage) + 1
+	if r.stage >= Progress.RUN_STAGES:
+		# a full clear pays out: bonus shards and a relic you don't have yet
+		Progress.add_shards(60)
+		var rid := Progress.roll_relic(2)
+		if rid != "":
+			Progress.give_relic(rid)
+			battle.hud.toast("Run cleared. Relic: " + str(Progress.relic(rid).get("name", "")), "good")
+		Progress.set_v("last_run", {"result": "cleared it", "stage": Progress.RUN_STAGES})
+		Progress.set_run({})
+		return
+	Progress.offer_boons(r)
 
 func _report() -> void:
 	var alive := {}
@@ -107,6 +163,10 @@ func _process(dt: float) -> void:
 			title.mode = "free"
 			title._open_select()
 			title._pick(args.get("pick", "rovan"))
+		if _frames == 2 and args.get("menu-page", "") == "camp":
+			title._open_camp()
+		if _frames == 2 and args.get("menu-page", "") == "run":
+			title.open_run()
 		if _frames == 2 and args.get("menu-page", "") == "campaign":
 			title.mode = "story"
 			title._open_campaign()

@@ -5,7 +5,11 @@ extends RefCounted
 
 const MAX_TOKENS := 4
 
+static var Bref = null
+
 static func steer(u: Unit, target: Vector2, mul := 1.0, stop := 0.6) -> float:
+	if Bref != null and u.kind != "civ" and u.pos.distance_squared_to(target) > 9.0:
+		target = Bref.route_for(u, target)
 	var d := target - u.pos
 	var dist := d.length()
 	if dist < stop:
@@ -36,6 +40,7 @@ static func release_token(B, u: Unit) -> void:
 		B.tokens -= 1
 
 static func update(B, u: Unit, dt: float) -> void:
+	Bref = B
 	u.des = Vector2.ZERO
 	u.face_to = null
 	if u.busy() or u.dead:

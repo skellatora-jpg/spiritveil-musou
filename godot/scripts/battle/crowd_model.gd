@@ -6,6 +6,7 @@ extends Node3D
 const CLIP_FOR := {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "dodge": "hit",
 	"dead": "dead", "down": "knockdown", "attack": "attack", "special": "attack", "combo": "attack", "musou": "attack", "cast": "attack"}
 
+var crowd_kind := "footman"
 var clips: Dictionary
 var clip := ""
 var t := 0.0

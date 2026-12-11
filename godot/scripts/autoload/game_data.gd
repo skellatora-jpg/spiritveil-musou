@@ -50,7 +50,39 @@ func _load_all() -> void:
 	moods = v.get("MOODS", {})
 	biomes = _json("res://data/biomes.json").get("BIOMES", {})
 	missions = _json("res://data/missions.json").get("MISSIONS", [])
-	missions.append_array(_json("res://data/campaign.json").get("MISSIONS", []))
+	var camp := _json("res://data/campaign.json")
+	missions.append_array(camp.get("MISSIONS", []))
+	volumes = camp.get("VOLUMES", [])
+	if FileAccess.file_exists("res://data/story.json"):
+		scenes = _json("res://data/story.json").get("SCENES", {})
+	# The campaign order lives in one list so missions can be slotted in between the old ones.
+	var order: Array = camp.get("ORDER", [])
+	var flat := []
+	for vol in order:
+		flat.append_array(vol)
+	for mm in missions:
+		var md: Dictionary = mm
+		var i := flat.find(md.id)
+		if i >= 0:
+			md["num"] = i + 1
+			md["unlocks"] = [flat[i + 1]] if i + 1 < flat.size() else []
+			for vi in order.size():
+				if md.id in order[vi]:
+					md["vol"] = vi + 1
+		if scenes.has(md.id + "_in"):
+			md["intro"] = md.id + "_in"
+		if scenes.has(md.id + "_out"):
+			md["outro"] = md.id + "_out"
+	missions.sort_custom(func(a, b): return int(a.get("num", 0)) < int(b.get("num", 0)))
+
+var scenes: Dictionary = {}
+var volumes: Array = []
+
+## A scene can be written inline as a list of commands or named and kept in story.json.
+func scene(ref) -> Array:
+	if ref is Array:
+		return ref
+	return scenes.get(str(ref), [])
 
 func mission(id: String) -> Dictionary:
 	for m in missions:
@@ -105,5 +137,6 @@ func _setup_input() -> void:
 	_key("musou", [KEY_L], MOUSE_BUTTON_MIDDLE, JOY_BUTTON_B)
 	_key("art", [KEY_E], -1, JOY_BUTTON_RIGHT_SHOULDER)
 	_key("lock", [KEY_TAB], -1, JOY_BUTTON_RIGHT_STICK)
+	_key("switch_hero", [KEY_Q], -1, JOY_BUTTON_DPAD_RIGHT)
 	_key("pause", [KEY_ESCAPE], -1, JOY_BUTTON_START)
 	_key("advance", [KEY_ENTER], -1, JOY_BUTTON_A)

@@ -95,6 +95,38 @@ def sword_mesh():
     return np.array(v, np.float32), np.array(f, np.uint32)
 
 
+def _boxes(parts):
+    v = []; f = []
+    for (cx, cy, cz, sx, sy, sz) in parts:
+        base = len(v)
+        for dy in (-0.5, 0.5):
+            for dx in (-0.5, 0.5):
+                for dz in (-0.5, 0.5):
+                    v.append((cx + dx * sx, cy + dy * sy, cz + dz * sz))
+        for a, b2, c, d in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            f.append((base + a, base + b2, base + c)); f.append((base + a, base + c, base + d))
+    return np.array(v, np.float32), np.array(f, np.uint32)
+
+
+def bow_mesh():
+    """A recurve-ish bow held at the middle: limbs curve back along -Z, string in front. Grip at origin, +Y up the limb."""
+    parts = [(0, 0, 0, 0.04, 0.14, 0.045)]
+    n = 7
+    for side in (-1, 1):
+        for i in range(n):
+            t0 = (i + 0.5) / n
+            y = side * (0.07 + t0 * 0.6)
+            z = -0.16 * (t0 ** 1.6)
+            parts.append((0, y, z, 0.03, 0.6 / n + 0.02, 0.035 * (1.0 - 0.5 * t0)))
+    parts.append((0, 0, 0.05, 0.006, 1.34, 0.006))   # the string
+    return _boxes(parts)
+
+
+def sack_mesh():
+    """A cloth bundle hanging from the fist, gripped at the knot."""
+    return _boxes([(0, -0.02, 0, 0.05, 0.08, 0.05), (0, -0.2, 0, 0.26, 0.26, 0.2), (0, -0.33, 0, 0.2, 0.06, 0.16)])
+
+
 def main():
     src, out = sys.argv[1], sys.argv[2]
     fps = 20.0
@@ -125,7 +157,7 @@ def main():
     hand = next(i for i, n in enumerate(nodes) if n.get('name', '').endswith('RightHand'))
 
     # weapon geometry, rigid on the right hand
-    wv, wf = sword_mesh() if weapon == 'sword' else (np.zeros((0, 3), np.float32), np.zeros((0, 3), np.uint32))
+    wv, wf = {'sword': sword_mesh, 'bow': bow_mesh, 'sack': sack_mesh}.get(weapon, lambda: (np.zeros((0, 3), np.float32), np.zeros((0, 3), np.uint32)))()
 
     def world_mats(pose):
         cache = {}
@@ -189,7 +221,7 @@ def main():
         fh.write((wf.reshape(-1) + nb).astype(np.uint32).tobytes())
     lo = pos.reshape(-1, 3).astype(np.float32).min(0); hi = pos.reshape(-1, 3).astype(np.float32).max(0)
     meta = {'verts': int(pos.shape[1]), 'body_verts': int(nb), 'frames': int(row), 'clips': clips,
-            'body_indices': int(len(IDX)), 'weapon_indices': int(wf.size), 'aabb': [lo.tolist(), hi.tolist()],
+            'body_indices': int(len(IDX)), 'weapon_indices': int(wf.size), 'weapon_kind': weapon, 'aabb': [lo.tolist(), hi.tolist()],
             'source': os.path.basename(src), 'fps': fps}
     json.dump(meta, open(os.path.join(out, 'vat.json'), 'w'), indent=1)
     # body texture

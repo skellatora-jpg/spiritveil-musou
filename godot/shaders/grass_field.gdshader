@@ -37,7 +37,13 @@ float height(vec2 uv) {
 
 void vertex() {
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	vec2 jitter = vec2(hash(origin.xz), hash(origin.zx + 3.1)) - 0.5;
+	// Key everything off the integer grid cell, not the float position: the patch snaps around the
+	// camera, so a blade at a given spot must look identical whichever instance happens to draw it.
+	vec2 cell = round(origin.xz / spacing);
+	vec2 key = mod(cell, 4096.0) * 0.0137 + floor(cell / 4096.0) * 0.731;
+	origin.xz = cell * spacing;
+	vec2 jitter = vec2(hash(key), hash(key.yx + 3.1)) - 0.5;
+	float ang = hash(key + 17.3) * 6.2831;
 	origin.xz += jitter * spacing * 2.2;
 	vec2 uv = origin.xz / map_size + 0.5;
 	float h = height(uv);
@@ -46,24 +52,26 @@ void vertex() {
 	float hx = height(uv + vec2(e, 0.0)) - height(uv - vec2(e, 0.0));
 	float hz = height(uv + vec2(0.0, e)) - height(uv - vec2(0.0, e));
 	float slope = length(vec2(hx, hz)) / (2.0 * map_size / 192.0);
-	vec3 node = (MODEL_MATRIX[3]).xyz;
-	float d = length(origin.xz - node.xz);
+	float d = length(origin.xz - NODE_POSITION_WORLD.xz);
 	float keep = (1.0 - smoothstep(0.35, 0.6, m.r)) * (1.0 - smoothstep(0.7, 1.1, slope)) * (1.0 - smoothstep(radius * 0.7, radius, d));
-	keep *= step(1.0 - density, hash(origin.xz * 1.7));    // gaps so it isn't a carpet
+	keep *= step(1.0 - density, hash(key * 1.7 + 0.37));    // gaps so it isn't a carpet
 	// patchy meadow: low-frequency clumping so the field has tufts and bare spots
 	float patch = sin(origin.x * 0.21 + sin(origin.z * 0.17) * 2.0) * sin(origin.z * 0.23 + sin(origin.x * 0.13) * 2.0);
 	keep *= smoothstep(-0.75, -0.2, patch);
-	float s = keep * mix(0.55, 1.45, hash(origin.xz + 9.0)) * mix(1.0, 0.55, m.g) * height_mul;
+	float s = keep * mix(0.55, 1.45, hash(key + 9.0)) * mix(1.0, 0.55, m.g) * height_mul;
 	v_h = UV.y;
 	v_rot = m.b;
-	v_var = hash(origin.xz + 5.0);
+	v_var = hash(key + 5.0);
 	vec3 p = VERTEX * s;
+	p.xz = mat2(vec2(cos(ang), sin(ang)), vec2(-sin(ang), cos(ang))) * p.xz;
 	float sway = sin(TIME * 1.8 + origin.x * 0.35 + origin.z * 0.27) + 0.35 * sin(TIME * 3.3 + origin.x * 1.1);
 	p.x += sway * wind * UV.y * UV.y;
 	p.z += sway * wind * 0.5 * UV.y * UV.y;
-	p.xz += jitter * spacing * 2.2 / max(s, 0.001);
+	// VERTEX is in the instance's local space: move from the instance's own spot to the keyed one
+	vec3 inst = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	p.xz += origin.xz - inst.xz;
 	VERTEX = p;
-	VERTEX.y += h - origin.y + (MODEL_MATRIX[3].y);
+	VERTEX.y += h - inst.y;
 }
 
 void fragment() {

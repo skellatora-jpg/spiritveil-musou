@@ -1,0 +1,469 @@
+{
+"bones": [
+"mixamorig_Hips",
+"mixamorig_Spine",
+"mixamorig_LeftUpLeg",
+"mixamorig_RightUpLeg",
+"mixamorig_Spine1",
+"mixamorig_LeftLeg",
+"mixamorig_RightLeg",
+"mixamorig_Spine2",
+"mixamorig_LeftFoot",
+"mixamorig_RightFoot",
+"mixamorig_Neck",
+"mixamorig_LeftShoulder",
+"mixamorig_RightShoulder",
+"mixamorig_LeftToeBase",
+"mixamorig_RightToeBase",
+"mixamorig_Head",
+"mixamorig_LeftArm",
+"mixamorig_RightArm",
+"mixamorig_LeftForeArm",
+"mixamorig_RightForeArm",
+"mixamorig_LeftHand",
+"mixamorig_RightHand"
+],
+"hips": "mixamorig_Hips",
+"clips": [
+{
+"name": "sneak",
+"src": "Crouch_Fwd_Loop",
+"frames": 61,
+"fps": 30,
+"loop": true,
+"offset": 0
+},
+{
+"name": "crouch",
+"src": "Crouch_Idle_Loop",
+"frames": 89,
+"fps": 30,
+"loop": true,
+"offset": 22204
+},
+{
+"name": "dance",
+"src": "Dance_Loop",
+"frames": 31,
+"fps": 30,
+"loop": true,
+"offset": 54600
+},
+{
+"name": "die",
+"src": "Death01",
+"frames": 73,
+"fps": 30,
+"loop": false,
+"offset": 65884
+},
+{
+"name": "kneel",
+"src": "Fixing_Kneeling",
+"frames": 157,
+"fps": 30,
+"loop": false,
+"offset": 92456
+},
+{
+"name": "hurt",
+"src": "Hit_Chest",
+"frames": 11,
+"fps": 30,
+"loop": false,
+"offset": 149604
+},
+{
+"name": "hurt_head",
+"src": "Hit_Head",
+"frames": 14,
+"fps": 30,
+"loop": false,
+"offset": 153608
+},
+{
+"name": "talk",
+"src": "Idle_Talking_Loop",
+"frames": 89,
+"fps": 30,
+"loop": true,
+"offset": 158704
+},
+{
+"name": "hold_torch",
+"src": "Idle_Torch_Loop",
+"frames": 39,
+"fps": 30,
+"loop": true,
+"offset": 191100
+},
+{
+"name": "interact",
+"src": "Interact",
+"frames": 61,
+"fps": 30,
+"loop": false,
+"offset": 205296
+},
+{
+"name": "jog",
+"src": "Jog_Fwd_Loop",
+"frames": 29,
+"fps": 30,
+"loop": true,
+"offset": 227500
+},
+{
+"name": "jump_land",
+"src": "Jump_Land",
+"frames": 39,
+"fps": 30,
+"loop": false,
+"offset": 238056
+},
+{
+"name": "jump_air",
+"src": "Jump_Loop",
+"frames": 76,
+"fps": 30,
+"loop": true,
+"offset": 252252
+},
+{
+"name": "jump_start",
+"src": "Jump_Start",
+"frames": 41,
+"fps": 30,
+"loop": false,
+"offset": 279916
+},
+{
+"name": "pickup",
+"src": "PickUp_Table",
+"frames": 26,
+"fps": 30,
+"loop": false,
+"offset": 294840
+},
+{
+"name": "punch",
+"src": "Punch_Cross",
+"frames": 31,
+"fps": 30,
+"loop": false,
+"offset": 304304
+},
+{
+"name": "jab",
+"src": "Punch_Jab",
+"frames": 27,
+"fps": 30,
+"loop": false,
+"offset": 315588
+},
+{
+"name": "push",
+"src": "Push_Loop",
+"frames": 81,
+"fps": 30,
+"loop": true,
+"offset": 325416
+},
+{
+"name": "roll",
+"src": "Roll",
+"frames": 45,
+"fps": 30,
+"loop": false,
+"offset": 354900
+},
+{
+"name": "sit_down",
+"src": "Sitting_Enter",
+"frames": 40,
+"fps": 30,
+"loop": false,
+"offset": 371280
+},
+{
+"name": "stand_up",
+"src": "Sitting_Exit",
+"frames": 32,
+"fps": 30,
+"loop": false,
+"offset": 385840
+},
+{
+"name": "sit",
+"src": "Sitting_Idle_Loop",
+"frames": 51,
+"fps": 30,
+"loop": true,
+"offset": 397488
+},
+{
+"name": "sit_talk",
+"src": "Sitting_Talking_Loop",
+"frames": 89,
+"fps": 30,
+"loop": true,
+"offset": 416052
+},
+{
+"name": "cast_start",
+"src": "Spell_Simple_Enter",
+"frames": 17,
+"fps": 30,
+"loop": false,
+"offset": 448448
+},
+{
+"name": "cast_hold",
+"src": "Spell_Simple_Idle_Loop",
+"frames": 64,
+"fps": 30,
+"loop": true,
+"offset": 454636
+},
+{
+"name": "cast",
+"src": "Spell_Simple_Shoot",
+"frames": 16,
+"fps": 30,
+"loop": false,
+"offset": 477932
+},
+{
+"name": "sprint",
+"src": "Sprint_Loop",
+"frames": 21,
+"fps": 30,
+"loop": true,
+"offset": 483756
+},
+{
+"name": "sword_cut",
+"src": "Sword_Attack",
+"frames": 47,
+"fps": 30,
+"loop": false,
+"offset": 491400
+},
+{
+"name": "sword_ready",
+"src": "Sword_Idle",
+"frames": 51,
+"fps": 30,
+"loop": false,
+"offset": 508508
+},
+{
+"name": "walk_formal",
+"src": "Walk_Formal_Loop",
+"frames": 41,
+"fps": 30,
+"loop": true,
+"offset": 527072
+},
+{
+"name": "walk_calm",
+"src": "Walk_Loop",
+"frames": 41,
+"fps": 30,
+"loop": true,
+"offset": 541996
+},
+{
+"name": "open_chest",
+"src": "Chest_Open",
+"frames": 42,
+"fps": 30,
+"loop": false,
+"offset": 556920
+},
+{
+"name": "drink",
+"src": "Consume",
+"frames": 41,
+"fps": 30,
+"loop": false,
+"offset": 572208
+},
+{
+"name": "knocked_back",
+"src": "Hit_Knockback",
+"frames": 26,
+"fps": 30,
+"loop": false,
+"offset": 587132
+},
+{
+"name": "arms_folded",
+"src": "Idle_FoldArms_Loop",
+"frames": 76,
+"fps": 30,
+"loop": true,
+"offset": 596596
+},
+{
+"name": "hold_lantern",
+"src": "Idle_Lantern_Loop",
+"frames": 76,
+"fps": 30,
+"loop": true,
+"offset": 624260
+},
+{
+"name": "no",
+"src": "Idle_No_Loop",
+"frames": 76,
+"fps": 30,
+"loop": true,
+"offset": 651924
+},
+{
+"name": "call_out",
+"src": "Idle_Rail_Call",
+"frames": 76,
+"fps": 30,
+"loop": false,
+"offset": 679588
+},
+{
+"name": "guard_idle",
+"src": "Idle_Shield_Loop",
+"frames": 76,
+"fps": 30,
+"loop": true,
+"offset": 707252
+},
+{
+"name": "get_up",
+"src": "LayToIdle",
+"frames": 47,
+"fps": 30,
+"loop": false,
+"offset": 734916
+},
+{
+"name": "hook",
+"src": "Melee_Hook",
+"frames": 15,
+"fps": 30,
+"loop": false,
+"offset": 752024
+},
+{
+"name": "leap_land",
+"src": "NinjaJump_Land",
+"frames": 39,
+"fps": 30,
+"loop": false,
+"offset": 757484
+},
+{
+"name": "leap_start",
+"src": "NinjaJump_Start",
+"frames": 30,
+"fps": 30,
+"loop": false,
+"offset": 771680
+},
+{
+"name": "throw",
+"src": "OverhandThrow",
+"frames": 41,
+"fps": 30,
+"loop": false,
+"offset": 782600
+},
+{
+"name": "shield_bash",
+"src": "Shield_OneShot",
+"frames": 26,
+"fps": 30,
+"loop": false,
+"offset": 797524
+},
+{
+"name": "block",
+"src": "Sword_Block",
+"frames": 38,
+"fps": 30,
+"loop": false,
+"offset": 806988
+},
+{
+"name": "sword_a",
+"src": "Sword_Regular_A",
+"frames": 14,
+"fps": 30,
+"loop": false,
+"offset": 820820
+},
+{
+"name": "sword_b",
+"src": "Sword_Regular_B",
+"frames": 17,
+"fps": 30,
+"loop": false,
+"offset": 825916
+},
+{
+"name": "sword_c",
+"src": "Sword_Regular_C",
+"frames": 61,
+"fps": 30,
+"loop": false,
+"offset": 832104
+},
+{
+"name": "sword_combo",
+"src": "Sword_Regular_Combo",
+"frames": 91,
+"fps": 30,
+"loop": false,
+"offset": 854308
+},
+{
+"name": "carry",
+"src": "Walk_Carry_Loop",
+"frames": 61,
+"fps": 30,
+"loop": true,
+"offset": 887432
+},
+{
+"name": "yes",
+"src": "Yes",
+"frames": 76,
+"fps": 30,
+"loop": false,
+"offset": 909636
+},
+{
+"name": "shamble_idle",
+"src": "Zombie_Idle_Loop",
+"frames": 41,
+"fps": 30,
+"loop": true,
+"offset": 937300
+},
+{
+"name": "claw",
+"src": "Zombie_Scratch",
+"frames": 55,
+"fps": 30,
+"loop": false,
+"offset": 952224
+},
+{
+"name": "shamble",
+"src": "Zombie_Walk_Fwd_Loop",
+"frames": 41,
+"fps": 30,
+"loop": true,
+"offset": 972244
+}
+]
+}
