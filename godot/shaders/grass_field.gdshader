@@ -4,7 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap;
 
-uniform sampler2D heightmap : filter_linear;   // raw heights (RF), same grid as the terrain
+uniform sampler2D heightmap : filter_nearest;  // raw heights (RF), same grid as the terrain; filtered by hand below (WebGL cannot filter float textures)
 uniform sampler2D splat : filter_linear;       // r = path, g = forest floor, b = veil rot
 uniform float map_size = 380.0;
 uniform float radius = 34.0;
@@ -22,16 +22,29 @@ varying float v_var;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
+float height(vec2 uv) {
+	vec2 sz = vec2(textureSize(heightmap, 0));
+	vec2 f = uv * sz - 0.5;
+	ivec2 i = ivec2(floor(f));
+	vec2 t = fract(f);
+	ivec2 m = ivec2(sz) - 1;
+	float a = texelFetch(heightmap, clamp(i, ivec2(0), m), 0).r;
+	float b = texelFetch(heightmap, clamp(i + ivec2(1, 0), ivec2(0), m), 0).r;
+	float c = texelFetch(heightmap, clamp(i + ivec2(0, 1), ivec2(0), m), 0).r;
+	float d = texelFetch(heightmap, clamp(i + ivec2(1, 1), ivec2(0), m), 0).r;
+	return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+}
+
 void vertex() {
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec2 jitter = vec2(hash(origin.xz), hash(origin.zx + 3.1)) - 0.5;
 	origin.xz += jitter * spacing * 2.2;
 	vec2 uv = origin.xz / map_size + 0.5;
-	float h = texture(heightmap, uv).r;
+	float h = height(uv);
 	vec4 m = texture(splat, uv);
 	float e = 1.5 / 192.0;
-	float hx = texture(heightmap, uv + vec2(e, 0.0)).r - texture(heightmap, uv - vec2(e, 0.0)).r;
-	float hz = texture(heightmap, uv + vec2(0.0, e)).r - texture(heightmap, uv - vec2(0.0, e)).r;
+	float hx = height(uv + vec2(e, 0.0)) - height(uv - vec2(e, 0.0));
+	float hz = height(uv + vec2(0.0, e)) - height(uv - vec2(0.0, e));
 	float slope = length(vec2(hx, hz)) / (2.0 * map_size / 192.0);
 	vec3 node = (MODEL_MATRIX[3]).xyz;
 	float d = length(origin.xz - node.xz);

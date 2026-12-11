@@ -9,3 +9,5 @@ godot/.godot/
 godot/assets/characters/*/*_Image_*.png
 godot/assets/characters/*/*_Image_*.png.import
 godot/assets/music/_demucs/
+
+build/
