@@ -23,6 +23,16 @@ func _init(battle, evs: Array) -> void:
 
 func fire(sig: String) -> void:
 	signals[sig] = true
+	# a beaten boss or officer closes any objective that was pointing at it
+	var tgt := ""
+	if sig.begins_with("bossDefeated:"):
+		tgt = "boss:" + sig.substr(13)
+	if tgt != "":
+		for o in B.objectives:
+			if o.get("target", null) is String and o.target == tgt and not o.get("done", false):
+				o["done"] = true
+				B.hud.toast("Done: " + o.text, "good")
+				signals["objectiveDone:" + o.id] = true
 
 func update(dt: float) -> void:
 	t += dt
@@ -180,6 +190,9 @@ func exec(a: Dictionary) -> void:
 		var b = B.base_by_id(a.setBase[0])
 		if b:
 			B.world.set_base_owner(b, a.setBase[1])
+			fire("baseOwner:%s:%s" % [b.id, a.setBase[1]])
+			if a.setBase[1] == "compact":
+				B.hud.toast(b.name + " is with us", "good")
 	if a.has("basePush"):
 		var b2 = B.base_by_id(a.basePush[0])
 		if b2:

@@ -154,3 +154,16 @@ Weapons aren't part of the character meshes, by design; they attach to the right
 | Revenant Alpha wolf | model 01a2639e-1830-7335-bd27-2cd1b48af6e7 · textured 01a263a4-a8e2-7018-a08c-cae7de0eec8d · rigged (quadruped) 01a263a7-873e-751b-b50c-d3bc0e5d969a · pounce 01a263a7-cf08-72d0-a005-2f40d532db40 · howl 01a263a7-d15a-71d3-9c8f-3a5bd9dae2cf · death 01a263a7-d408-7314-a001-6e49b9da538f |
 
 Meshy credits left: 1.
+
+
+## Session 3: full campaign and Windows installer
+
+- Missions 2 to 12 are written in `tools/make_campaign.py`, which outputs `godot/data/campaign.json`. GameData adds them after m1. Edit the Python and re-run it. Don't hand-edit the JSON.
+- Every mission wins under `--autoplay`. Run with `--fixed-fps 60` and it plays several times faster than real time, e.g. `godot --headless --fixed-fps 60 --path godot -- --autoplay --mission=m5 --quit-after=700`.
+- The title screen has Campaign (unlocks in order) and Free Battle (any mission you've unlocked or cleared). Progress is saved to `user://save.cfg`. Settings has "Unlock all missions" for testing.
+- If a mission lists a required hero, story mode locks you to them. Free Battle lets you pick anyone.
+- When a boss dies, any objective aimed at `boss:<id>` completes on its own. An objective target can also be a list such as `['base:a', 'base:b']`.
+- Autopilot now goes after ward-bearers and crystals, and defends a hold point instead of standing still on it.
+- The new music cues (common_explore/battle/boss plus a few special tracks) are in `music_cues.json`. Generate them with `tools/make_music.py` (ACE-Step) on a PC that has a GPU.
+- Windows build steps: in `godot/`, run `godot --headless --export-release "Windows" ../build/windows/Spiritveil.exe`. Then in `installer/`, run `makensis -DVERSION=x -DSRC=../build/windows spiritveil.nsi`. The build is over GitHub's 100 MB file limit, so `build/` stays out of git. This session can't create GitHub Releases. To publish them, the owner has to set up a release workflow themselves.
+- Still to do: party switching, more crowd types (archers, refugees), boss models for the rest, an Elias portrait, and the roguelite collector layer.

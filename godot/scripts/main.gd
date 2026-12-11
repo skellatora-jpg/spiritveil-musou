@@ -73,6 +73,8 @@ func _start_battle(mid: String, hero: String) -> void:
 var _frames := 0
 
 func _on_finished(victory: bool) -> void:
+	if victory and not battle.autoplay:
+		TitleScreen.mark_cleared(_last[0])
 	print("[test] battle finished victory=%s stats=%s" % [victory, battle.stats])
 	if args.has("quit-after"):
 		_report()
@@ -105,6 +107,9 @@ func _process(dt: float) -> void:
 			title.mode = "free"
 			title._open_select()
 			title._pick(args.get("pick", "rovan"))
+		if _frames == 2 and args.get("menu-page", "") == "campaign":
+			title.mode = "story"
+			title._open_campaign()
 		if _frames == 6:
 			get_viewport().get_texture().get_image().save_jpg(args["menu-shot"], 0.9)
 			get_tree().quit()

@@ -82,7 +82,7 @@ func _ready() -> void:
 		if b.owner != "neutral":
 			_spawn_keeper(b)
 	mission_script = MissionScript.new(self, mission.get("script", []))
-	Music.set_theme(mission.get("id", "m1"))
+	Music.set_theme(mission.get("music", mission.get("id", "m1")))
 	Music.set_state("explore")
 	hud.set_hero(cdef)
 	if mission.has("start_title"):
@@ -150,7 +150,11 @@ const TROOP_LOOK := {
 	"veil": [Color("#dfe8f4"), 0.75, Color("#8ab0ff"), 1.0, "sabre_short"],
 	"compact": [Color("#a8c4ff"), 0.35, Color.BLACK, 1.0, "spear_short"],
 	"civ": [Color("#c8a888"), 0.5, Color.BLACK, 0.95, ""],
-	"haven": [Color("#ffe6a0"), 0.3, Color.BLACK, 1.0, "spear_short"],
+	"haven": [Color("#fff0c8"), 0.45, Color.BLACK, 1.0, "spear_short"],
+	"rot": [Color("#9a6ab0"), 0.7, Color("#8aff5a"), 1.0, "sabre_short"],
+	"traitor": [Color("#5a5048"), 0.6, Color.BLACK, 1.0, "sabre_short"],
+	"web": [Color("#8a5ab8"), 0.7, Color("#c58aff"), 0.9, ""],
+	"unmoored": [Color("#eef0ff"), 0.8, Color("#d0d8ff"), 1.0, "sabre_short"],
 }
 
 func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, crowd_ok := true) -> void:
@@ -238,6 +242,8 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 	var char_ref: String = O.get("charRef", "")
 	if char_ref != "":
 		kind = "hero"
+		if player and char_ref == player.char_id:
+			return null      # you're already on the field
 	var u := _make_unit(kind, faction, p)
 	var hp_mul := 1.0 if faction == "compact" else enemy_hp_mul
 	u.unit_name = O.get("name", id)
@@ -287,7 +293,8 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		hud.toast(u.unit_name + " is here", "enemy")
 	return u
 
-const BOSS_MODELS := {"revenantAlpha": "alpha"}
+const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan"}
+const BOSS_TINT := {"saintElian": Color("#fff2c8"), "vornen": Color("#4a4050")}
 const BOSS_MODEL_HEIGHT := {"revenantAlpha": 3.0}   # metres, ears to paws
 
 func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
@@ -310,7 +317,15 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	var m := CharModel.new()
 	u.add_child(m)
 	var model_id: String = BOSS_MODELS.get(id, "")
-	if model_id != "":
+	if model_id != "" and GameData.characters.has(model_id):
+		# a hero model playing someone else (Elias as Saint Elian, Rovan's rig for his brother)
+		m.queue_free()
+		_attach_hero_model(u, model_id)
+		u.model.scale *= sc / 1.15
+		if BOSS_TINT.has(id):
+			u.model.set_tint(BOSS_TINT[id], 0.45)
+		m = u.model
+	elif model_id != "":
 		m.setup(model_id, float(BOSS_MODEL_HEIGHT.get(id, 2.0)), {"normalize": true, "hero": true})
 	else:
 		m.setup("footman", 1.75 * sc, {"tint": GameData.color(look.get("body", "#6a7a8a")), "tint_strength": 0.8, "emission": Color("#8ab0ff")})
@@ -519,6 +534,11 @@ func bark(who: String, text: String, voice := "", mood := "battle") -> void:
 	var c: Dictionary = GameData.characters.get(who, {})
 	var nm: String = c.get("name", who)
 	var portrait: String = str(c.get("portrait")) if c.get("portrait") != null else ""
+	if portrait == "":
+		# NPCs and bosses: use their painting from assets/art if there is one
+		var guess := "assets/art/%s.jpg" % who.to_lower().replace(" ", "_")
+		if ResourceLoader.exists("res://" + guess):
+			portrait = guess
 	var col := GameData.color(c.get("color", "#ffe0c0"), Color("#ffe0c0"))
 	hud.bark(nm, text, portrait, col)
 	Voice.speak(voice if voice != "" else who, text, mood)
@@ -688,6 +708,13 @@ func objective_target():
 		if o.get("done", false) or o.get("failed", false):
 			continue
 		var t = o.get("target", null)
+		if t is Array and t.size() > 0 and t[0] is String:
+			# a list of places: the first base we don't own yet, or the first tag with someone alive
+			for item in t:
+				var p = _target_of(item)
+				if p != null:
+					return p
+			continue
 		if t is Array:
 			return Vector2(t[0], t[1])
 		if t is String:
@@ -712,6 +739,17 @@ func objective_target():
 					best = u.pos
 			if best != null:
 				return best
+	return null
+
+func _target_of(item: String):
+	if item.begins_with("base:"):
+		var b = base_by_id(item.substr(5))
+		if b and b.owner != "compact":
+			return Vector2(b.x, b.z)
+		return null
+	for u in tagged(item):
+		if not u.dead:
+			return u.pos
 	return null
 
 func end(victory: bool, reason: String) -> void:
@@ -1084,9 +1122,18 @@ func _autopilot(dt: float) -> void:
 	if u.dead:
 		return
 	var goal = objective_target()
+	# a warded boss can't be hurt, so go after whatever is holding the ward up
+	if active_boss and is_instance_valid(active_boss) and active_boss.data.get("warded", false):
+		for s2 in active_boss.data.get("shield_adds", []):
+			if is_instance_valid(s2) and not s2.dead:
+				goal = s2.pos
+				break
 	if goal != null:
 		goal = _route_around_walls(u.pos, goal)
-	var near = nearest_hostile(u, 9.0, true)
+	# when parked on the objective (holding a spot), defend the area instead of standing still
+	var near = nearest_hostile(u, 24.0 if goal != null and u.pos.distance_to(goal) < 12.0 else 9.0, true)
+	if near and near == active_boss and near.data.get("warded", false) and goal != null and u.pos.distance_to(goal) > 3.0:
+		near = null
 	var w := Vector2.ZERO
 	var atk := false
 	if near:

@@ -16,6 +16,35 @@ var _detail_bio: Label
 var _detail_art: TextureRect
 var _cards := {}
 var _start_btn: Button
+var mission_id := "m1"
+var _campaign_grid: GridContainer
+
+const SAVE := "user://save.cfg"
+
+static func cleared() -> Array:
+	var cf := ConfigFile.new()
+	if cf.load(SAVE) != OK:
+		return []
+	return cf.get_value("progress", "cleared", [])
+
+static func mark_cleared(id: String) -> void:
+	var cf := ConfigFile.new()
+	cf.load(SAVE)
+	var c: Array = cf.get_value("progress", "cleared", [])
+	if not id in c:
+		c.append(id)
+	cf.set_value("progress", "cleared", c)
+	cf.save(SAVE)
+
+static func unlocked(id: String) -> bool:
+	if id == "m1" or GameData.settings.get("unlock_all", false):
+		return true
+	var num := int(GameData.mission(id).get("num", 0))
+	for cid in cleared():
+		var c: Dictionary = GameData.mission(cid)
+		if id in c.get("unlocks", []) or int(c.get("num", -1)) == num - 1:
+			return true
+	return false
 
 func _ready() -> void:
 	root = Control.new()
@@ -34,6 +63,7 @@ func _ready() -> void:
 	pages["title"] = _title_page()
 	pages["select"] = _select_page()
 	pages["settings"] = _settings_page()
+	pages["campaign"] = _campaign_page()
 	_show("title")
 	Music.set_theme("common")
 	Music.set_state("menu")
@@ -88,13 +118,12 @@ func _title_page() -> Control:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 40)
 	v.add_child(gap)
-	var m: Dictionary = GameData.mission("m1")
-	v.add_child(_button("Story: " + str(m.get("title", "White Splinter")), func():
+	v.add_child(_button("Campaign", func():
 		mode = "story"
-		_open_select()))
+		_open_campaign()))
 	v.add_child(_button("Free Battle", func():
 		mode = "free"
-		_open_select()))
+		_open_campaign()))
 	v.add_child(_button("Settings", func(): _show("settings")))
 	v.add_child(_button("Quit", func(): get_tree().quit()))
 	var foot := _label("Based on the Spiritveil novels by Stephen M Marsh", 18, Color(1, 1, 1, 0.6))
@@ -103,6 +132,83 @@ func _title_page() -> Control:
 	root.add_child(foot)
 	pages["foot"] = foot
 	return v
+
+# ---------------------------------------------------------------- campaign
+func _campaign_page() -> Control:
+	var page := Control.new()
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.add_child(page)
+	var head := _label("Campaign", 46, Color("#fff0f6"))
+	head.position = Vector2(110, 50)
+	page.add_child(head)
+	page.set_meta("head", head)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(110, 130)
+	scroll.size = Vector2(1700, 820)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	_campaign_grid = GridContainer.new()
+	_campaign_grid.columns = 4
+	_campaign_grid.add_theme_constant_override("h_separation", 16)
+	_campaign_grid.add_theme_constant_override("v_separation", 16)
+	scroll.add_child(_campaign_grid)
+	var back := _button("Back", func(): _show("title"))
+	back.custom_minimum_size = Vector2(200, 54)
+	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	back.position = Vector2(110, -90)
+	page.add_child(back)
+	return page
+
+func _open_campaign() -> void:
+	var head: Label = pages.campaign.get_meta("head")
+	head.text = "Campaign" if mode == "story" else "Free Battle: pick a battlefield"
+	for c in _campaign_grid.get_children():
+		c.queue_free()
+	var done := cleared()
+	for m in GameData.missions:
+		var id: String = m.id
+		var open := unlocked(id) if mode == "story" else (unlocked(id) or id in done)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(400, 190)
+		b.disabled = not open
+		b.clip_text = true
+		var n := StyleBoxFlat.new()
+		n.bg_color = Color(0.06, 0.05, 0.1, 0.82)
+		n.border_color = Color(1, 1, 1, 0.15)
+		n.set_border_width_all(2)
+		n.set_corner_radius_all(8)
+		var h: StyleBoxFlat = n.duplicate()
+		h.border_color = Color("#ff8ac4")
+		h.set_border_width_all(3)
+		b.add_theme_stylebox_override("normal", n)
+		b.add_theme_stylebox_override("disabled", n)
+		b.add_theme_stylebox_override("hover", h)
+		b.add_theme_stylebox_override("focus", h)
+		b.add_theme_stylebox_override("pressed", h)
+		var v := VBoxContainer.new()
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.offset_left = 14
+		v.offset_top = 10
+		v.offset_right = -14
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(v)
+		var num := _label("%d. %s%s" % [int(m.num), m.title, "  (cleared)" if id in done else ""], 22, Color.WHITE if open else Color(1, 1, 1, 0.35))
+		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(num)
+		var ch := _label(str(m.get("chapter", "")), 15, Color(1, 0.8, 0.9, 0.8 if open else 0.3))
+		ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(ch)
+		var d := _label(str(m.get("desc", "")) if open else "Locked. Clear the mission before this one.", 16, Color(0.9, 0.9, 0.95, 0.9 if open else 0.35))
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(370, 0)
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(d)
+		b.pressed.connect(func():
+			mission_id = id
+			_open_select())
+		_campaign_grid.add_child(b)
+	_show("campaign")
 
 # ---------------------------------------------------------------- hero select
 func _select_page() -> Control:
@@ -185,7 +291,7 @@ func _select_page() -> Control:
 	_start_btn = _button("Into battle", func(): _go())
 	_start_btn.custom_minimum_size = Vector2(290, 58)
 	row.add_child(_start_btn)
-	var back := _button("Back", func(): _show("title"))
+	var back := _button("Back", func(): _open_campaign())
 	back.custom_minimum_size = Vector2(160, 58)
 	row.add_child(back)
 	return page
@@ -219,10 +325,10 @@ func _portrait(c: Dictionary, size: Vector2) -> Control:
 
 func _open_select() -> void:
 	var head: Label = pages.select.get_meta("head")
-	var m: Dictionary = GameData.mission("m1")
+	var m: Dictionary = GameData.mission(mission_id)
 	var req: Array = m.get("party", {}).get("required", [])
-	if mode == "story" and req.size() > 0:
-		head.text = "%s starts this one" % GameData.characters.get(req[0], {}).get("name", "")
+	if mode == "story" and req.size() > 0 and req[0] in ROSTER:
+		head.text = "%s leads this one" % GameData.characters.get(req[0], {}).get("name", "")
 		for id in _cards:
 			_cards[id].disabled = id != req[0]
 		_pick(req[0])
@@ -251,7 +357,7 @@ func _pick(id: String) -> void:
 	_detail_art.texture = load("res://" + p) if p != "" and ResourceLoader.exists("res://" + p) else null
 
 func _go() -> void:
-	start.emit("m1", picked)
+	start.emit(mission_id, picked)
 
 # ---------------------------------------------------------------- settings
 func _settings_page() -> Control:
@@ -295,6 +401,11 @@ func _settings_page() -> Control:
 	voice.toggled.connect(func(on): Voice.enabled = on; GameData.settings["voice"] = on; _save_settings())
 	v.add_child(_row("Spoken lines (uses your system voices)", voice))
 	v.set_meta("voice", voice)
+	var ua := CheckButton.new()
+	ua.add_theme_font_size_override("font_size", 22)
+	ua.toggled.connect(func(on): GameData.settings["unlock_all"] = on; _save_settings())
+	v.add_child(_row("Unlock all missions (for testing)", ua))
+	v.set_meta("unlock", ua)
 	v.add_child(_button("Back", func(): _show("title")))
 	return v
 
@@ -327,3 +438,4 @@ func _load_settings() -> void:
 	(s.get_meta("dmg") as CheckButton).button_pressed = GameData.settings.dmg_numbers
 	Voice.enabled = GameData.settings.get("voice", true)
 	(s.get_meta("voice") as CheckButton).button_pressed = Voice.enabled
+	(s.get_meta("unlock") as CheckButton).button_pressed = GameData.settings.get("unlock_all", false)

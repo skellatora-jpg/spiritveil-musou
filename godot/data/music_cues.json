@@ -61,6 +61,78 @@
    "prompt": "Boss battle against a giant spectral wolf made of white splinters. Heavy drop-tuned guitars, pounding toms and timpani, dissonant brass stabs, choir chanting in the background, eerie high strings like wind through broken glass. Aggressive, 160 bpm, builds to a huge chorus.",
    "bpm": 160,
    "key": "C# minor"
+  },
+  {
+   "name": "common_explore",
+   "seconds": 120,
+   "split": false,
+   "bpm": 80,
+   "key": "E minor",
+   "prompt": "Quiet march across open country before a battle. Low strings, a solo fiddle, soft frame drum, distant horns. Watchful and determined, slow build, no big climax."
+  },
+  {
+   "name": "common_battle",
+   "seconds": 150,
+   "split": true,
+   "bpm": 148,
+   "key": "E minor",
+   "prompt": "Main battle theme for an army-scale fight. Driving rock guitars and double kick drums under a big string and brass melody, taiko hits on the downbeats, a fiddle hook. Heroic and relentless."
+  },
+  {
+   "name": "common_boss",
+   "seconds": 150,
+   "split": true,
+   "bpm": 158,
+   "key": "F minor",
+   "prompt": "Duel against a powerful enemy commander. Heavy guitars, pounding toms, choir stabs, brass counter-melody, tense string ostinato. Builds to a huge chorus."
+  },
+  {
+   "name": "m4_battle",
+   "seconds": 140,
+   "split": true,
+   "bpm": 140,
+   "key": "B minor",
+   "prompt": "Battle in a misty swamp. Plucked harp and pizzicato strings like spider legs over rock drums and low brass, eerie woodwinds, a whispering choir. Strange and dangerous."
+  },
+  {
+   "name": "m5_battle",
+   "seconds": 150,
+   "split": true,
+   "bpm": 150,
+   "key": "D minor",
+   "prompt": "Desperate siege defence of a small walled town between two armies. War bells, rock guitars, big drums, strings in urgent runs, a hopeful brass line breaking through."
+  },
+  {
+   "name": "m6_battle",
+   "seconds": 140,
+   "split": true,
+   "bpm": 144,
+   "key": "G minor",
+   "prompt": "Battle deep inside an industrial underground forge. Clanging metal percussion, anvils, distorted guitars, low brass, steam hiss textures, a stubborn heroic theme."
+  },
+  {
+   "name": "m8_battle",
+   "seconds": 140,
+   "split": true,
+   "bpm": 146,
+   "key": "A major",
+   "prompt": "Bright, slightly playful battle at a glittering sea reef. Marimba and steel drum colour over rock drums and soaring strings, brass fanfares. Heroic and warm."
+  },
+  {
+   "name": "m11_battle",
+   "seconds": 160,
+   "split": true,
+   "bpm": 152,
+   "key": "C minor",
+   "prompt": "Grand siege of a shining holy city. Massive orchestra, choir, cathedral organ, rock guitars and war drums. Epic, the biggest battle of the story."
+  },
+  {
+   "name": "m12_boss",
+   "seconds": 180,
+   "split": true,
+   "bpm": 136,
+   "key": "D minor",
+   "prompt": "Final boss against a radiant angel who wants to erase all suffering. Starts with a cold, beautiful choir and organ, then breaks into full orchestra, rock band and choir together. Tragic and triumphant, huge final climax."
   }
  ]
 }

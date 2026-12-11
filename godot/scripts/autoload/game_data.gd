@@ -50,6 +50,7 @@ func _load_all() -> void:
 	moods = v.get("MOODS", {})
 	biomes = _json("res://data/biomes.json").get("BIOMES", {})
 	missions = _json("res://data/missions.json").get("MISSIONS", [])
+	missions.append_array(_json("res://data/campaign.json").get("MISSIONS", []))
 
 func mission(id: String) -> Dictionary:
 	for m in missions:

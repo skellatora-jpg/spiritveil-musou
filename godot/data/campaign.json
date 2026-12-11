@@ -1,0 +1,4223 @@
+{
+ "MISSIONS": [
+  {
+   "id": "m2",
+   "vol": 1,
+   "num": 2,
+   "title": "Direfang at the Milestone",
+   "chapter": "Vol. I, Ch. 3-4",
+   "biome": "highlands",
+   "size": 360,
+   "art": "assets/art/rovan.jpg",
+   "desc": "Vornen's raiders have taken the grave-iron caravan at the Milestone. Rovan wants it back, and he wants it back before his brother's name gets on it.",
+   "party": {
+    "required": [
+     "rovan"
+    ],
+    "max": 2
+   },
+   "unlocks": [
+    "m3"
+   ],
+   "recLv": 3,
+   "start": [
+    0,
+    150
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "traitor": [
+     "graveRaider",
+     "graveRaider",
+     "raiderArcher",
+     "corruptWolf"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      150
+     ],
+     [
+      0,
+      60
+     ],
+     [
+      -20,
+      0
+     ],
+     [
+      0,
+      -60
+     ],
+     [
+      0,
+      -140
+     ]
+    ],
+    [
+     [
+      -20,
+      0
+     ],
+     [
+      -110,
+      10
+     ]
+    ],
+    [
+     [
+      -20,
+      0
+     ],
+     [
+      90,
+      -20
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": 40,
+     "z": -150,
+     "s": 0.8
+    }
+   ],
+   "bases": [
+    {
+     "id": "camp",
+     "name": "Compact Camp",
+     "x": 0,
+     "z": 145,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "highlander",
+      "compactMilitia"
+     ]
+    },
+    {
+     "id": "ford",
+     "name": "Milestone Ford",
+     "x": -20,
+     "z": 40,
+     "owner": "traitor",
+     "max": 10,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "westCairn",
+     "name": "West Cairn",
+     "x": -110,
+     "z": 10,
+     "owner": "traitor",
+     "max": 8,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "eastCairn",
+     "name": "East Cairn",
+     "x": 90,
+     "z": -20,
+     "owner": "traitor",
+     "max": 8,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "caravan",
+     "name": "The Caravan",
+     "x": 0,
+     "z": -60,
+     "owner": "traitor",
+     "max": 12,
+     "rate": 8,
+     "r": 12
+    },
+    {
+     "id": "chiefCamp",
+     "name": "Chief's Camp",
+     "x": 0,
+     "z": -140,
+     "owner": "traitor",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "noSpawn": false
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "DIREFANG AT THE MILESTONE",
+        "The Direfen Highlands"
+       ]
+      },
+      {
+       "say": [
+        "rovan",
+        "That's grave-iron on those wagons. My clan's iron. Vornen's been selling it by the cartload.",
+        "angry"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Then we take the ford first. They can't move wagons through a fight.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyKaede",
+        "x": 6,
+        "z": 140,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         120
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "ford",
+        "text": "Take Milestone Ford",
+        "main": true,
+        "target": "base:ford"
+       }
+      },
+      {
+       "hint": "Beat a base's captain to take the base. Taken bases send soldiers forward for you."
+      }
+     ]
+    },
+    {
+     "id": "ford",
+     "when": {
+      "baseOwner": [
+       "ford",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "ford"
+      },
+      {
+       "say": [
+        "rovan",
+        "Good. Now the cairns. They signal the caravan from up there.",
+        "calm"
+       ]
+      },
+      {
+       "objective": {
+        "id": "cairns",
+        "text": "Take both cairns",
+        "main": true,
+        "target": [
+         "base:westCairn",
+         "base:eastCairn"
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "caravan",
+        "text": "Retake the grave-iron caravan",
+        "main": true,
+        "target": "base:caravan"
+       }
+      }
+     ]
+    },
+    {
+     "id": "cairnW",
+     "when": {
+      "baseOwner": [
+       "westCairn",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "kaede",
+        "West cairn is ours.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cairns",
+     "when": {
+      "all": [
+       "baseOwner:westCairn:compact",
+       "baseOwner:eastCairn:compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "cairns"
+      },
+      {
+       "say": [
+        "rovan",
+        "No more signals. They're blind down there.",
+        "calm"
+       ]
+      },
+      {
+       "basePush": [
+        "ford",
+        0,
+        -60
+       ]
+      }
+     ]
+    },
+    {
+     "id": "chief",
+     "when": {
+      "baseOwner": [
+       "caravan",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "caravan"
+      },
+      {
+       "say": [
+        "Raider Chief",
+        "You want the iron, Direfang? Come and pull it off my chain.",
+        "angry"
+       ]
+      },
+      {
+       "say": [
+        "rovan",
+        "Gladly.",
+        "angry"
+       ]
+      },
+      {
+       "objective": {
+        "id": "boss",
+        "text": "Defeat the Raider Chief",
+        "main": true,
+        "target": "officer:raiderChief"
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "raiderChief",
+        "x": 0,
+        "z": -135,
+        "troops": 12,
+        "announce": true,
+        "faction": "traitor",
+        "troop": "graveRaider",
+        "tag": "chief",
+        "hpMul": 3.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "pressure",
+     "when": {
+      "time": 90
+     },
+     "do": [
+      {
+       "spawnTroops": {
+        "troop": "corruptWolf",
+        "n": 8,
+        "x": -110,
+        "z": -60,
+        "faction": "traitor",
+        "spread": 6,
+        "goal": [
+         0,
+         40
+        ]
+       }
+      },
+      {
+       "say": [
+        "kaede",
+        "Wolves on the west road! They look wrong, Rovan.",
+        "worried"
+       ]
+      },
+      {
+       "say": [
+        "rovan",
+        "Vornen's been feeding them his pact. Cut them down, they're not wolves anymore.",
+        "angry"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "officerDefeated:raiderChief"
+     },
+     "do": [
+      {
+       "say": [
+        "rovan",
+        "That's one of his. He'll know we're coming now. Good.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The caravan is back in Compact hands."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "vol": 1,
+   "num": 3,
+   "title": "The Road Tax of Saints",
+   "chapter": "Vol. I, Ch. 5-6",
+   "biome": "basin",
+   "size": 380,
+   "art": "assets/art/gwynir.jpg",
+   "desc": "Haven has put a toll on the Pilgrim Road, and the toll is memory. Get the refugees through, and don't let the Saint touch them.",
+   "party": {
+    "required": [
+     "kaede"
+    ],
+    "max": 3
+   },
+   "unlocks": [
+    "m4"
+   ],
+   "recLv": 5,
+   "start": [
+    -150,
+    140
+   ],
+   "startFace": 2.4,
+   "defaultTroops": {
+    "haven": [
+     "havenFootman",
+     "purgationInfantry",
+     "havenArcher"
+    ]
+   },
+   "paths": [
+    [
+     [
+      -150,
+      140
+     ],
+     [
+      -80,
+      80
+     ],
+     [
+      0,
+      40
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      50,
+      0
+     ],
+     [
+      120,
+      -100
+     ],
+     [
+      150,
+      -150
+     ]
+    ],
+    [
+     [
+      0,
+      40
+     ],
+     [
+      -60,
+      -60
+     ]
+    ]
+   ],
+   "walls": [
+    {
+     "id": "tollN",
+     "x": 30,
+     "z": 26,
+     "w": 3,
+     "d": 38,
+     "h": 8
+    },
+    {
+     "id": "tollS",
+     "x": 30,
+     "z": -26,
+     "w": 3,
+     "d": 38,
+     "h": 8
+    },
+    {
+     "id": "tollGate",
+     "name": "The Toll Gate",
+     "x": 30,
+     "z": 0,
+     "w": 3,
+     "d": 14,
+     "h": 8,
+     "gate": true,
+     "open": false
+    }
+   ],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": 70,
+     "z": 30,
+     "s": 1.1
+    }
+   ],
+   "bases": [
+    {
+     "id": "start",
+     "name": "Pilgrim Camp",
+     "x": -150,
+     "z": 140,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "shrine",
+     "name": "Wayside Shrine",
+     "x": -60,
+     "z": -60,
+     "owner": "haven",
+     "max": 8,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "toll",
+     "name": "Toll House",
+     "x": 80,
+     "z": -40,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "chapel",
+     "name": "Saint's Chapel",
+     "x": 150,
+     "z": -150,
+     "owner": "haven",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "noSpawn": true
+    }
+   ],
+   "escortGoal": [
+    150,
+    -150,
+    18
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "THE ROAD TAX OF SAINTS",
+        "The Pilgrim Road"
+       ]
+      },
+      {
+       "say": [
+        "Pilgrim",
+        "They're taking names at the toll. People go in and come out smiling. They don't remember their kids.",
+        "worried"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Nobody pays that toll today. Stay close to me and keep walking.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": -140,
+        "z": 130,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         -80,
+         80
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": -155,
+        "z": 125,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         -90,
+         90
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "escort",
+        "text": "Get the pilgrims past the toll",
+        "main": true,
+        "target": "pilgrims",
+        "prog": "arrived:pilgrims:10"
+       }
+      },
+      {
+       "spawnTroops": {
+        "troop": "refugee",
+        "n": 12,
+        "x": -150,
+        "z": 130,
+        "faction": "compact",
+        "spread": 5,
+        "tag": "pilgrims",
+        "needEscort": true,
+        "route": [
+         [
+          -80,
+          80
+         ],
+         [
+          0,
+          40
+         ],
+         [
+          10,
+          0
+         ],
+         [
+          50,
+          0
+         ],
+         [
+          120,
+          -100
+         ],
+         [
+          150,
+          -150
+         ]
+        ]
+       }
+      },
+      {
+       "hint": "Pilgrims only move when you're close. The toll gate opens when you beat the toll captain."
+      }
+     ]
+    },
+    {
+     "id": "lieut",
+     "when": {
+      "reach": [
+       0,
+       40,
+       30
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "Valerius",
+        "Turn back. The Synod offers peace at the end of this road. You are refusing it for them.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "They can refuse it themselves. That's the whole point.",
+        "angry"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "havenLieutenant",
+        "x": 14,
+        "z": 4,
+        "troops": 10,
+        "announce": true,
+        "faction": "haven",
+        "troop": "purgationInfantry",
+        "tag": "tollCaptain"
+       }
+      },
+      {
+       "objective": {
+        "id": "toll",
+        "text": "Beat the toll captain to open the gate",
+        "main": true,
+        "target": "tollCaptain"
+       }
+      }
+     ]
+    },
+    {
+     "id": "gate",
+     "when": {
+      "signal": "officerDefeated:havenLieutenant"
+     },
+     "do": [
+      {
+       "complete": "toll"
+      },
+      {
+       "openGate": "tollGate"
+      },
+      {
+       "say": [
+        "gwynir",
+        "Gate is open. I saw what they were writing in that ledger. I froze it. Someone should read it later.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "valerius",
+     "when": {
+      "civArrived": {
+       "tag": "pilgrims",
+       "at": [
+        120,
+        -100,
+        30
+       ],
+       "n": 6
+      }
+     },
+     "do": [
+      {
+       "say": [
+        "Valerius",
+        "Then I will carry the toll to you myself.",
+        "angry"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "valerius",
+        "x": 120,
+        "z": -60,
+        "troops": [
+         {
+          "troop": "purgationInfantry",
+          "n": 10,
+          "x": 120,
+          "z": -60,
+          "faction": "haven"
+         }
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "valerius",
+        "text": "Defeat Captain Valerius",
+        "main": true,
+        "target": "boss:valerius"
+       }
+      }
+     ]
+    },
+    {
+     "id": "elian",
+     "when": {
+      "signal": "bossDefeated:valerius"
+     },
+     "do": [
+      {
+       "say": [
+        "Saint Elian",
+        "Enough. Nobody else needs to get hurt. Let me take the pain off them. That's all this is.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "That's what you call it?",
+        "angry"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "saintElian",
+        "x": 150,
+        "z": -140,
+        "troops": [
+         {
+          "troop": "measuredRifle",
+          "n": 8,
+          "x": 150,
+          "z": -140,
+          "faction": "haven"
+         }
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "elian",
+        "text": "Drive off Saint Elian",
+        "main": true,
+        "target": "boss:saintElian"
+       }
+      }
+     ]
+    },
+    {
+     "id": "elianRetreat",
+     "when": {
+      "bossHp": [
+       "saintElian",
+       0.5
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "Saint Elian",
+        "...You really mean it. All of them, every awful thing, you want them to keep it.",
+        "worried"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "I want them to choose.",
+        "calm"
+       ]
+      },
+      {
+       "retreatTag": "boss:saintElian"
+      },
+      {
+       "complete": "elian"
+      },
+      {
+       "signal": "elianGone"
+      }
+     ]
+    },
+    {
+     "id": "lost",
+     "when": {
+      "civLost": 7
+     },
+     "do": [
+      {
+       "say": [
+        "kaede",
+        "We're losing too many. Fall back!",
+        "worried"
+       ]
+      },
+      {
+       "defeat": "Too many pilgrims were taken."
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "all": [
+       "elianGone",
+       "objectiveDone:escort"
+      ]
+     },
+     "do": [
+      {
+       "victory": "The pilgrims made it through with their memories."
+      }
+     ],
+     "delay": 2.0
+    },
+    {
+     "id": "escortDone",
+     "when": {
+      "civArrived": {
+       "tag": "pilgrims",
+       "at": [
+        150,
+        -150,
+        18
+       ],
+       "n": 10
+      }
+     },
+     "do": [
+      {
+       "complete": "escort"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "vol": 1,
+   "num": 4,
+   "title": "The Web Court",
+   "chapter": "Vol. I, Ch. 8-11",
+   "biome": "mire",
+   "size": 360,
+   "art": "assets/art/nymra.jpg",
+   "desc": "Seraphim Knights fall on the party in the Mire. The only way out is through the Web-Court, and Queen Nymra wants to see what they are worth first.",
+   "party": {
+    "required": [
+     "gwynir"
+    ],
+    "max": 3
+   },
+   "unlocks": [
+    "m5"
+   ],
+   "recLv": 7,
+   "start": [
+    0,
+    140
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "seraphKnight",
+     "havenFootman",
+     "havenArcher"
+    ],
+    "web": [
+     "spiderling"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      140
+     ],
+     [
+      0,
+      40
+     ],
+     [
+      40,
+      -40
+     ],
+     [
+      0,
+      -130
+     ]
+    ],
+    [
+     [
+      0,
+      40
+     ],
+     [
+      -90,
+      0
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [],
+   "bases": [
+    {
+     "id": "landing",
+     "name": "Reed Landing",
+     "x": 0,
+     "z": 135,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "ambush",
+     "name": "Sunken Causeway",
+     "x": 0,
+     "z": 40,
+     "owner": "haven",
+     "max": 12,
+     "rate": 7,
+     "r": 12
+    },
+    {
+     "id": "lantern",
+     "name": "Third Lantern",
+     "x": -90,
+     "z": 0,
+     "owner": "neutral",
+     "max": 6,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "compactMilitia"
+     ]
+    },
+    {
+     "id": "court",
+     "name": "The Web-Court",
+     "x": 0,
+     "z": -130,
+     "owner": "web",
+     "max": 12,
+     "rate": 9,
+     "r": 12,
+     "troops": [
+      "spiderling"
+     ],
+     "noSpawn": true
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "THE WEB COURT",
+        "The Mire"
+       ]
+      },
+      {
+       "say": [
+        "rhyza",
+        "Light in the reeds. That is not a lantern. That is a lot of very shiny armour.",
+        "worried"
+       ]
+      },
+      {
+       "say": [
+        "gwynir",
+        "Seraphim. They followed us from the road. We hold the causeway or we drown in this.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRhyza",
+        "x": -6,
+        "z": 130,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         110
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyKaede",
+        "x": 6,
+        "z": 130,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         110
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "seraph",
+        "text": "Survive the Seraphim ambush",
+        "main": true,
+        "target": "boss:seraphTwin"
+       }
+      },
+      {
+       "spawnBoss": {
+        "id": "seraphTwin",
+        "x": -10,
+        "z": 50,
+        "troops": [
+         {
+          "troop": "seraphKnight",
+          "n": 6,
+          "x": 0,
+          "z": 50,
+          "faction": "haven"
+         }
+        ],
+        "tag": "seraphA"
+       }
+      },
+      {
+       "spawnBoss": {
+        "id": "seraphTwin",
+        "x": 12,
+        "z": 46,
+        "tag": "seraphB",
+        "hpMul": 0.8
+       }
+      }
+     ]
+    },
+    {
+     "id": "maura",
+     "when": {
+      "time": 45
+     },
+     "do": [
+      {
+       "say": [
+        "maura",
+        "You're making a terrible racket in my swamp. Come on then. The lantern's lit.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyMaura",
+        "x": -90,
+        "z": 0,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         -60,
+         20
+        ]
+       }
+      },
+      {
+       "setBase": [
+        "lantern",
+        "compact"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "seraphDown",
+     "when": {
+      "tagDead": "seraphA"
+     },
+     "do": [
+      {
+       "banner": [
+        "One down",
+        "The other is still in the air"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "court",
+     "when": {
+      "all": [
+       "died:seraphA",
+       "died:seraphB"
+      ]
+     },
+     "do": [
+      {
+       "complete": "seraph"
+      },
+      {
+       "say": [
+        "nymra",
+        "Eight eyes watched you fight. Five of them liked it. Come to my court, little witness, and show me the other three.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "gwynir",
+        "She means a trial. If we refuse she'll take the bog road away and we'll walk in circles until we starve.",
+        "calm"
+       ]
+      },
+      {
+       "objective": {
+        "id": "trial",
+        "text": "Pass Nymra's trial",
+        "main": true,
+        "target": "boss:nymra"
+       }
+      },
+      {
+       "spawnBoss": {
+        "id": "nymra",
+        "x": 0,
+        "z": -120,
+        "troops": [
+         {
+          "troop": "spiderling",
+          "n": 12,
+          "x": 0,
+          "z": -120,
+          "faction": "web"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "trialHalf",
+     "when": {
+      "bossHp": [
+       "nymra",
+       0.35
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "nymra",
+        "Enough. I have seen what I needed. You will owe me, and you will hate how you pay.",
+        "calm"
+       ]
+      },
+      {
+       "killTag": "boss:nymra"
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:nymra"
+     },
+     "do": [
+      {
+       "victory": "The Web-Court lets you pass. For a price."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "vol": 1,
+   "num": 5,
+   "title": "Bellfort Under Bloom",
+   "chapter": "Vol. I, Ch. 13-18",
+   "biome": "thornwardBloom",
+   "size": 380,
+   "art": "assets/art/vilebloom.jpg",
+   "desc": "Haven comes from the north and the Rot comes from the south. Sere is in the middle. Hold the keep until one of them breaks.",
+   "party": {
+    "required": [
+     "kaede"
+    ],
+    "max": 4
+   },
+   "unlocks": [
+    "m6"
+   ],
+   "recLv": 9,
+   "start": [
+    0,
+    95
+   ],
+   "startFace": 0.0,
+   "defaultTroops": {
+    "haven": [
+     "havenFootman",
+     "purgationInfantry",
+     "sunKnight",
+     "havenArcher"
+    ],
+    "rot": [
+     "bloomWight",
+     "bloomspawn",
+     "thornCaster"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      160
+     ],
+     [
+      0,
+      100
+     ],
+     [
+      0,
+      35
+     ],
+     [
+      0,
+      -60
+     ],
+     [
+      0,
+      -160
+     ]
+    ],
+    [
+     [
+      0,
+      35
+     ],
+     [
+      -110,
+      20
+     ]
+    ],
+    [
+     [
+      0,
+      35
+     ],
+     [
+      110,
+      10
+     ]
+    ]
+   ],
+   "walls": [
+    {
+     "id": "wallW",
+     "x": -28,
+     "z": 72,
+     "w": 36,
+     "d": 3,
+     "h": 9
+    },
+    {
+     "id": "wallE",
+     "x": 28,
+     "z": 72,
+     "w": 36,
+     "d": 3,
+     "h": 9
+    },
+    {
+     "id": "southGate",
+     "name": "South Gate",
+     "x": 0,
+     "z": 72,
+     "w": 20,
+     "d": 3,
+     "h": 9,
+     "gate": true,
+     "open": true
+    }
+   ],
+   "setpieces": [
+    {
+     "type": "bell",
+     "x": -22,
+     "z": 112
+    },
+    {
+     "type": "tower",
+     "x": 30,
+     "z": 118,
+     "s": 1
+    }
+   ],
+   "bases": [
+    {
+     "id": "keep",
+     "name": "Bellfort Keep",
+     "x": 0,
+     "z": 100,
+     "owner": "compact",
+     "max": 12,
+     "rate": 6,
+     "r": 12
+    },
+    {
+     "id": "lowerTown",
+     "name": "Lower Sere",
+     "x": 0,
+     "z": 35,
+     "owner": "compact",
+     "max": 8,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "millW",
+     "name": "West Mill",
+     "x": -110,
+     "z": 20,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "northRoad",
+     "name": "North Road",
+     "x": 0,
+     "z": 160,
+     "owner": "haven",
+     "max": 10,
+     "rate": 11,
+     "r": 12
+    },
+    {
+     "id": "bloomField",
+     "name": "The Bloom",
+     "x": 0,
+     "z": -60,
+     "owner": "rot",
+     "max": 14,
+     "rate": 7,
+     "r": 12
+    },
+    {
+     "id": "eastOrchard",
+     "name": "East Orchard",
+     "x": 110,
+     "z": 10,
+     "owner": "rot",
+     "max": 10,
+     "rate": 9,
+     "r": 12
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "BELLFORT UNDER BLOOM",
+        "Bellfort Sere"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Haven on the north road, the Rot in the south fields. And we're the ones standing in between. Wonderful.",
+        "tense"
+       ]
+      },
+      {
+       "say": [
+        "brom",
+        "Walls are honest stone. They will hold if we hold them.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": 0,
+        "z": 40,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         35
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": -100,
+        "z": 20,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         -110,
+         20
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRhyza",
+        "x": 10,
+        "z": 95,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         80
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "hold",
+        "text": "Hold Bellfort for five minutes",
+        "main": true,
+        "target": [
+         0,
+         100
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "keepSafe",
+        "text": "Don't lose the keep",
+        "main": false,
+        "target": "base:keep"
+       }
+      },
+      {
+       "hint": "Both armies hate each other too. Let them fight, and pick off whoever is winning."
+      }
+     ]
+    },
+    {
+     "id": "herald",
+     "when": {
+      "time": 60
+     },
+     "do": [
+      {
+       "spawnOfficer": {
+        "id": "rotHerald",
+        "x": 90,
+        "z": -20,
+        "troops": 10,
+        "announce": true,
+        "faction": "rot",
+        "troop": "bloomWight",
+        "tag": "herald"
+       }
+      },
+      {
+       "say": [
+        "rhyza",
+        "Something in the orchard is singing. Plants should not sing.",
+        "worried"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deacon",
+     "when": {
+      "time": 120
+     },
+     "do": [
+      {
+       "spawnOfficer": {
+        "id": "havenPriestess",
+        "x": 0,
+        "z": 150,
+        "troops": 10,
+        "announce": true,
+        "faction": "haven",
+        "troop": "purgationInfantry",
+        "tag": "priestess"
+       }
+      },
+      {
+       "say": [
+        "kaede",
+        "Priestess on the north road. If she gets to the bell she'll ring it for them.",
+        "tense"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vile",
+     "when": {
+      "time": 300
+     },
+     "do": [
+      {
+       "complete": "hold"
+      },
+      {
+       "say": [
+        "kaede",
+        "Haven's pulling back off the north road. They saw what's coming out of the Bloom.",
+        "tense"
+       ]
+      },
+      {
+       "setBase": [
+        "northRoad",
+        "compact"
+       ]
+      },
+      {
+       "say": [
+        "Vilebloom",
+        "All this noise. All this grief. Let me grow over it. You will never have to feel any of it again.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Funny. Haven makes the same offer. We're saying no to both of you.",
+        "angry"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "vilebloom",
+        "x": 0,
+        "z": -70,
+        "troops": [
+         {
+          "troop": "bloomWight",
+          "n": 12,
+          "x": 0,
+          "z": -70,
+          "faction": "rot"
+         }
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "vile",
+        "text": "Cut down Vilebloom",
+        "main": true,
+        "target": "boss:vilebloom"
+       }
+      }
+     ]
+    },
+    {
+     "id": "keepLost",
+     "when": {
+      "baseOwner": [
+       "keep",
+       "haven"
+      ]
+     },
+     "do": [
+      {
+       "defeat": "Bellfort Keep fell."
+      }
+     ]
+    },
+    {
+     "id": "keepLost2",
+     "when": {
+      "baseOwner": [
+       "keep",
+       "rot"
+      ]
+     },
+     "do": [
+      {
+       "defeat": "The Rot took Bellfort Keep."
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:vilebloom"
+     },
+     "do": [
+      {
+       "say": [
+        "kaede",
+        "It's over. For tonight it's over.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "Sere still stands."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "vol": 2,
+   "num": 6,
+   "title": "Gravenchant Underload",
+   "chapter": "Vol. II, Ch. 2-3",
+   "biome": "karthan",
+   "size": 340,
+   "art": "assets/art/brom.jpg",
+   "desc": "Under Karthan, Haven has built a soul-engine that runs on what people forget. Brom knows how it's put together. That means he knows how to take it apart.",
+   "party": {
+    "required": [
+     "brom"
+    ],
+    "max": 3
+   },
+   "unlocks": [
+    "m7"
+   ],
+   "recLv": 12,
+   "start": [
+    0,
+    140
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "havenFootman",
+     "purgationInfantry",
+     "measuredRifle"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      140
+     ],
+     [
+      0,
+      60
+     ],
+     [
+      -80,
+      0
+     ],
+     [
+      0,
+      -60
+     ],
+     [
+      80,
+      0
+     ],
+     [
+      0,
+      60
+     ]
+    ],
+    [
+     [
+      0,
+      -60
+     ],
+     [
+      0,
+      -140
+     ]
+    ]
+   ],
+   "walls": [
+    {
+     "id": "blast",
+     "name": "Blast Door",
+     "x": 0,
+     "z": -100,
+     "w": 18,
+     "d": 4,
+     "h": 10,
+     "gate": true,
+     "open": false
+    }
+   ],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": -30,
+     "z": -150,
+     "s": 1.3
+    },
+    {
+     "type": "tower",
+     "x": 30,
+     "z": -150,
+     "s": 1.3
+    }
+   ],
+   "bases": [
+    {
+     "id": "lift",
+     "name": "Service Lift",
+     "x": 0,
+     "z": 140,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "karthanGuard"
+     ]
+    },
+    {
+     "id": "conduitW",
+     "name": "West Conduit",
+     "x": -80,
+     "z": 0,
+     "owner": "haven",
+     "max": 10,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "conduitE",
+     "name": "East Conduit",
+     "x": 80,
+     "z": 0,
+     "owner": "haven",
+     "max": 10,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "hall",
+     "name": "Pressure Hall",
+     "x": 0,
+     "z": -60,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "engine",
+     "name": "The Engine",
+     "x": 0,
+     "z": -145,
+     "owner": "haven",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "noSpawn": true
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "GRAVENCHANT UNDERLOAD",
+        "Beneath Karthan"
+       ]
+      },
+      {
+       "say": [
+        "brom",
+        "Two conduits feed the pressure hall. Kill the conduits and the blast door has nothing holding it shut. Honest engineering. Lies are always load-bearing somewhere.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "rhyza",
+        "I love it when you talk about doors.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyKaede",
+        "x": 6,
+        "z": 130,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         100
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRhyza",
+        "x": -6,
+        "z": 130,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         100
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "conduits",
+        "text": "Shut down both conduits",
+        "main": true,
+        "target": [
+         "base:conduitW",
+         "base:conduitE"
+        ]
+       }
+      },
+      {
+       "hint": "Take a base to shut its conduit down."
+      }
+     ]
+    },
+    {
+     "id": "w",
+     "when": {
+      "baseOwner": [
+       "conduitW",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "brom",
+        "West conduit's dead. Listen to it groan.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "both",
+     "when": {
+      "all": [
+       "baseOwner:conduitW:compact",
+       "baseOwner:conduitE:compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "conduits"
+      },
+      {
+       "openGate": "blast"
+      },
+      {
+       "say": [
+        "brom",
+        "There. Door's got no reason to stay closed now.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "engineFore",
+        "x": 0,
+        "z": -60,
+        "troops": 10,
+        "announce": true,
+        "faction": "haven",
+        "troop": "purgationInfantry",
+        "tag": "foreman"
+       }
+      },
+      {
+       "objective": {
+        "id": "hall",
+        "text": "Get through the pressure hall",
+        "main": true,
+        "target": [
+         0,
+         -120
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "warden",
+     "when": {
+      "reach": [
+       0,
+       -115,
+       20
+      ]
+     },
+     "do": [
+      {
+       "complete": "hall"
+      },
+      {
+       "say": [
+        "Engine Warden",
+        "Unauthorised maintenance. Please hold still while you are corrected.",
+        "calm"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "forgeWarden",
+        "x": 0,
+        "z": -140
+       }
+      },
+      {
+       "objective": {
+        "id": "warden",
+        "text": "Break the Engine Warden",
+        "main": true,
+        "target": "boss:forgeWarden"
+       }
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:forgeWarden"
+     },
+     "do": [
+      {
+       "say": [
+        "brom",
+        "And that's what it always was. Scrap with a sermon.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The soul-engine is scrap."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m7",
+   "vol": 2,
+   "num": 7,
+   "title": "The Fanghold Vote",
+   "chapter": "Vol. II, Ch. 4-6",
+   "biome": "highlands",
+   "size": 380,
+   "art": "assets/art/rovan.jpg",
+   "desc": "The clans vote on whether to follow Vornen into Haven's arms. Rovan has no vote left. He has witnesses, and a greatsword.",
+   "party": {
+    "required": [
+     "rovan"
+    ],
+    "max": 3
+   },
+   "unlocks": [
+    "m8"
+   ],
+   "recLv": 14,
+   "start": [
+    -140,
+    120
+   ],
+   "startFace": 2.4,
+   "defaultTroops": {
+    "traitor": [
+     "graveRaider",
+     "raiderArcher",
+     "corruptWolf"
+    ],
+    "compact": [
+     "highlander"
+    ]
+   },
+   "paths": [
+    [
+     [
+      -140,
+      120
+     ],
+     [
+      -60,
+      60
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      60,
+      -60
+     ],
+     [
+      0,
+      -140
+     ]
+    ],
+    [
+     [
+      0,
+      0
+     ],
+     [
+      120,
+      40
+     ]
+    ],
+    [
+     [
+      0,
+      0
+     ],
+     [
+      -120,
+      -40
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": 0,
+     "z": -150,
+     "s": 1.2
+    }
+   ],
+   "bases": [
+    {
+     "id": "camp",
+     "name": "Exile Camp",
+     "x": -140,
+     "z": 120,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "highlander"
+     ]
+    },
+    {
+     "id": "clanA",
+     "name": "Ashmane Hall",
+     "x": -120,
+     "z": -40,
+     "owner": "neutral",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "highlander"
+     ]
+    },
+    {
+     "id": "clanB",
+     "name": "Greyfell Hall",
+     "x": 120,
+     "z": 40,
+     "owner": "neutral",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "highlander"
+     ]
+    },
+    {
+     "id": "stones",
+     "name": "Voting Stones",
+     "x": 0,
+     "z": 0,
+     "owner": "traitor",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "fanghold",
+     "name": "Fanghold",
+     "x": 0,
+     "z": -140,
+     "owner": "traitor",
+     "max": 12,
+     "rate": 8,
+     "r": 12
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "THE FANGHOLD VOTE",
+        "Fanghold, the Direfen Highlands"
+       ]
+      },
+      {
+       "say": [
+        "rovan",
+        "The clans will vote for whoever looks strongest by sundown. So we look strong.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "gwynir",
+        "And honest. I froze what Vornen's men did at the Milestone. When the halls see it, they'll know.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": -135,
+        "z": 110,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         -100,
+         90
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyTess",
+        "x": -145,
+        "z": 110,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "mothknife",
+        "post": [
+         -100,
+         100
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "halls",
+        "text": "Win over both clan halls",
+        "main": true,
+        "target": [
+         "base:clanA",
+         "base:clanB"
+        ]
+       }
+      },
+      {
+       "hint": "Clear the raiders out of a clan's lands, then walk up to their hall."
+      },
+      {
+       "spawnTroops": {
+        "troop": "graveRaider",
+        "n": 10,
+        "x": -110,
+        "z": -30,
+        "faction": "traitor",
+        "spread": 6,
+        "tag": "ashRaiders"
+       }
+      },
+      {
+       "spawnTroops": {
+        "troop": "graveRaider",
+        "n": 10,
+        "x": 110,
+        "z": 30,
+        "faction": "traitor",
+        "spread": 6,
+        "tag": "greyRaiders"
+       }
+      }
+     ]
+    },
+    {
+     "id": "ashT",
+     "when": {
+      "tagCount": [
+       "ashRaiders",
+       "<=",
+       0
+      ],
+      "reach": [
+       -120,
+       -40,
+       25
+      ]
+     },
+     "do": [
+      {
+       "setBase": [
+        "clanA",
+        "compact"
+       ]
+      },
+      {
+       "say": [
+        "Ashmane Elder",
+        "We saw it. Ashmane stands with the Exile.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "greyT",
+     "when": {
+      "tagCount": [
+       "greyRaiders",
+       "<=",
+       0
+      ],
+      "reach": [
+       120,
+       40,
+       25
+      ]
+     },
+     "do": [
+      {
+       "setBase": [
+        "clanB",
+        "compact"
+       ]
+      },
+      {
+       "say": [
+        "Greyfell Elder",
+        "Greyfell won't follow a man who sells graves.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "halls",
+     "when": {
+      "all": [
+       "baseOwner:clanA:compact",
+       "baseOwner:clanB:compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "halls"
+      },
+      {
+       "say": [
+        "Vornen",
+        "Brother. You were always better at speeches when someone else was bleeding.",
+        "angry"
+       ]
+      },
+      {
+       "say": [
+        "rovan",
+        "Then come and bleed with me, Vornen.",
+        "angry"
+       ]
+      },
+      {
+       "objective": {
+        "id": "stones",
+        "text": "Take the Voting Stones",
+        "main": true,
+        "target": "base:stones"
+       }
+      },
+      {
+       "basePush": [
+        "clanA",
+        0,
+        0
+       ]
+      },
+      {
+       "basePush": [
+        "clanB",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "duel",
+     "when": {
+      "baseOwner": [
+       "stones",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "stones"
+      },
+      {
+       "spawnBoss": {
+        "id": "vornen",
+        "x": 0,
+        "z": -120,
+        "troops": [
+         {
+          "troop": "corruptWolf",
+          "n": 10,
+          "x": 0,
+          "z": -120,
+          "faction": "traitor"
+         }
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "vornen",
+        "text": "Beat Vornen",
+        "main": true,
+        "target": "boss:vornen"
+       }
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:vornen"
+     },
+     "do": [
+      {
+       "say": [
+        "rovan",
+        "It's done. I don't feel like I won anything.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "gwynir",
+        "You did. It's just quiet.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The clans have voted."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m8",
+   "vol": 2,
+   "num": 8,
+   "title": "Crown Reef Rising",
+   "chapter": "Vol. II, Ch. 7-9",
+   "biome": "slimeSea",
+   "size": 380,
+   "art": "assets/art/orphion.jpg",
+   "desc": "Haven is planting an Archive Anchor in Orphion's reef. Elias has stopped pretending he agrees with them.",
+   "party": {
+    "required": [
+     "elias"
+    ],
+    "max": 3
+   },
+   "unlocks": [
+    "m9"
+   ],
+   "recLv": 16,
+   "start": [
+    0,
+    150
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "havenFootman",
+     "archiveWarden",
+     "sunKnight"
+    ],
+    "compact": [
+     "slimeGuard"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      150
+     ],
+     [
+      0,
+      50
+     ],
+     [
+      0,
+      -50
+     ],
+     [
+      0,
+      -140
+     ]
+    ],
+    [
+     [
+      0,
+      50
+     ],
+     [
+      -100,
+      20
+     ]
+    ],
+    [
+     [
+      0,
+      50
+     ],
+     [
+      100,
+      20
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [],
+   "bases": [
+    {
+     "id": "palace",
+     "name": "Crown Palace",
+     "x": 0,
+     "z": 145,
+     "owner": "compact",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "slimeGuard"
+     ]
+    },
+    {
+     "id": "reefW",
+     "name": "West Reef",
+     "x": -100,
+     "z": 20,
+     "owner": "compact",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "slimeGuard"
+     ]
+    },
+    {
+     "id": "reefE",
+     "name": "East Reef",
+     "x": 100,
+     "z": 20,
+     "owner": "compact",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "slimeGuard"
+     ]
+    },
+    {
+     "id": "beach",
+     "name": "Landing Beach",
+     "x": 0,
+     "z": -50,
+     "owner": "haven",
+     "max": 14,
+     "rate": 7,
+     "r": 12
+    },
+    {
+     "id": "anchor",
+     "name": "Anchor Site",
+     "x": 0,
+     "z": -140,
+     "owner": "haven",
+     "max": 10,
+     "rate": 9,
+     "r": 12
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "CROWN REEF RISING",
+        "The Crown-reef, Slime Sea"
+       ]
+      },
+      {
+       "say": [
+        "orphion",
+        "They have planted a SPIKE in my reef! It is sucking out my memories! I had a very good one about a crab!",
+        "angry"
+       ]
+      },
+      {
+       "say": [
+        "elias",
+        "I helped design the anchor. I know where it's weak. I'm sorry it took me this long to say so.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyOrphion",
+        "x": 0,
+        "z": 140,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "slimeGuard",
+        "post": [
+         0,
+         120
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyKaede",
+        "x": 8,
+        "z": 140,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         60
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": -8,
+        "z": 140,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         60
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "reefs",
+        "text": "Don't lose the reefs",
+        "main": false,
+        "target": [
+         "base:reefW",
+         "base:reefE"
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "beach",
+        "text": "Take the landing beach",
+        "main": true,
+        "target": "base:beach"
+       }
+      }
+     ]
+    },
+    {
+     "id": "rush",
+     "when": {
+      "time": 50
+     },
+     "do": [
+      {
+       "spawnTroops": {
+        "troop": "sunKnight",
+        "n": 8,
+        "x": -60,
+        "z": -40,
+        "faction": "haven",
+        "spread": 6,
+        "goal": [
+         -100,
+         20
+        ]
+       }
+      },
+      {
+       "spawnTroops": {
+        "troop": "sunKnight",
+        "n": 8,
+        "x": 60,
+        "z": -40,
+        "faction": "haven",
+        "spread": 6,
+        "goal": [
+         100,
+         20
+        ]
+       }
+      },
+      {
+       "say": [
+        "elias",
+        "Sun-knights on both reefs. Pick one, I can hold the other for a minute.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "beach",
+     "when": {
+      "baseOwner": [
+       "beach",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "beach"
+      },
+      {
+       "say": [
+        "elias",
+        "There it is. Don't look straight at the light. It feels like being forgiven for something you didn't do.",
+        "tense"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "archiveAnchor",
+        "x": 0,
+        "z": -140
+       }
+      },
+      {
+       "objective": {
+        "id": "anchor",
+        "text": "Shatter the Archive Anchor",
+        "main": true,
+        "target": "boss:archiveAnchor"
+       }
+      }
+     ]
+    },
+    {
+     "id": "palace",
+     "when": {
+      "baseOwner": [
+       "palace",
+       "haven"
+      ]
+     },
+     "do": [
+      {
+       "defeat": "The Crown Palace fell."
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:archiveAnchor"
+     },
+     "do": [
+      {
+       "say": [
+        "orphion",
+        "THE CRAB. I remember the crab. Thank you, all of you, thank you.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The reef remembers."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m9",
+   "vol": 2,
+   "num": 9,
+   "title": "Zephyrion Sells a Tomorrow",
+   "chapter": "Vol. II, Ch. 10",
+   "biome": "caldera",
+   "size": 340,
+   "art": "assets/art/zephyrion.jpg",
+   "desc": "The caldera is collapsing, and a man in an iridescent coat is selling ways out. Every one of them costs something.",
+   "party": {
+    "required": [],
+    "max": 3
+   },
+   "unlocks": [
+    "m10"
+   ],
+   "recLv": 18,
+   "start": [
+    0,
+    130
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "unmoored": [
+     "echo"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      130
+     ],
+     [
+      -60,
+      40
+     ],
+     [
+      60,
+      -40
+     ],
+     [
+      0,
+      -130
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [],
+   "bases": [
+    {
+     "id": "ledge",
+     "name": "Ash Ledge",
+     "x": 0,
+     "z": 130,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "vent",
+     "name": "Sulphur Vent",
+     "x": -60,
+     "z": 40,
+     "owner": "unmoored",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "troops": [
+      "echo"
+     ]
+    },
+    {
+     "id": "rim",
+     "name": "Broken Rim",
+     "x": 60,
+     "z": -40,
+     "owner": "unmoored",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "troops": [
+      "echo"
+     ]
+    },
+    {
+     "id": "exit",
+     "name": "Rim Path",
+     "x": 0,
+     "z": -130,
+     "owner": "unmoored",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "troops": [
+      "echo"
+     ],
+     "noSpawn": true
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "ZEPHYRION SELLS A TOMORROW",
+        "The Caldera"
+       ]
+      },
+      {
+       "say": [
+        "zephyrion",
+        "Lovely day for an eruption. I have three tomorrows in stock. Only one of them has you in it.",
+        "calm"
+       ]
+      },
+      {
+       "objective": {
+        "id": "out",
+        "text": "Fight your way to the rim path",
+        "main": true,
+        "target": [
+         0,
+         -125
+        ]
+       }
+      },
+      {
+       "hint": "The echoes are copies of fights that already happened. They hit just as hard."
+      }
+     ]
+    },
+    {
+     "id": "quake",
+     "when": {
+      "time": 40,
+      "reach": [
+       -60,
+       40,
+       40
+      ]
+     },
+     "do": [
+      {
+       "banner": [
+        "The ground is giving way",
+        ""
+       ]
+      },
+      {
+       "spawnTroops": {
+        "troop": "echo",
+        "n": 12,
+        "x": 30,
+        "z": 0,
+        "faction": "unmoored",
+        "spread": 6
+       }
+      }
+     ]
+    },
+    {
+     "id": "quake2",
+     "when": {
+      "time": 90
+     },
+     "do": [
+      {
+       "spawnTroops": {
+        "troop": "echo",
+        "n": 12,
+        "x": 0,
+        "z": -60,
+        "faction": "unmoored",
+        "spread": 6
+       }
+      },
+      {
+       "banner": [
+        "Keep moving",
+        ""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "zeph",
+     "when": {
+      "reach": [
+       0,
+       -110,
+       30
+      ]
+     },
+     "do": [
+      {
+       "complete": "out"
+      },
+      {
+       "say": [
+        "zephyrion",
+        "Ah. You picked the tomorrow where you punch me. Bold. Not in stock, but I'll allow it.",
+        "calm"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "zephyrion",
+        "x": 0,
+        "z": -125
+       }
+      },
+      {
+       "objective": {
+        "id": "zeph",
+        "text": "Make Zephyrion take the deal back",
+        "main": true,
+        "target": "boss:zephyrion"
+       }
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:zephyrion"
+     },
+     "do": [
+      {
+       "say": [
+        "zephyrion",
+        "Fine, fine. No charge. Do try to stay interesting, I might want to buy you back.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "You got out of the caldera with your own tomorrow."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "vol": 2,
+   "num": 10,
+   "title": "The Earthfall Lens",
+   "chapter": "Vol. II, Ch. 11-18",
+   "biome": "archive",
+   "size": 400,
+   "art": "assets/art/earthfall_radio.jpg",
+   "desc": "The Lens can reach the whole continent at once. If it fires, nobody gets to say no. The alliance hits every anchor at the same time.",
+   "party": {
+    "required": [
+     "kaede"
+    ],
+    "max": 4
+   },
+   "unlocks": [
+    "m11"
+   ],
+   "recLv": 21,
+   "start": [
+    0,
+    170
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "havenFootman",
+     "purgationInfantry",
+     "archiveWarden",
+     "sunKnight"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      170
+     ],
+     [
+      0,
+      60
+     ],
+     [
+      0,
+      -40
+     ],
+     [
+      0,
+      -160
+     ]
+    ],
+    [
+     [
+      0,
+      60
+     ],
+     [
+      -130,
+      0
+     ],
+     [
+      -80,
+      -110
+     ]
+    ],
+    [
+     [
+      0,
+      60
+     ],
+     [
+      130,
+      0
+     ],
+     [
+      80,
+      -110
+     ]
+    ]
+   ],
+   "walls": [
+    {
+     "id": "lensGate",
+     "name": "Lens Gate",
+     "x": 0,
+     "z": -100,
+     "w": 24,
+     "d": 4,
+     "h": 12,
+     "gate": true,
+     "open": false
+    }
+   ],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": 0,
+     "z": -165,
+     "s": 1.6
+    },
+    {
+     "type": "tower",
+     "x": -80,
+     "z": -110,
+     "s": 1.0
+    },
+    {
+     "type": "tower",
+     "x": 80,
+     "z": -110,
+     "s": 1.0
+    }
+   ],
+   "bases": [
+    {
+     "id": "camp",
+     "name": "Alliance Camp",
+     "x": 0,
+     "z": 165,
+     "owner": "compact",
+     "max": 10,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "mothknife",
+      "karthanGuard",
+      "highlander",
+      "slimeGuard"
+     ]
+    },
+    {
+     "id": "west",
+     "name": "West Array",
+     "x": -130,
+     "z": 0,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "east",
+     "name": "East Array",
+     "x": 130,
+     "z": 0,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "court",
+     "name": "Lens Court",
+     "x": 0,
+     "z": -40,
+     "owner": "haven",
+     "max": 14,
+     "rate": 7,
+     "r": 12
+    },
+    {
+     "id": "lens",
+     "name": "The Lens",
+     "x": 0,
+     "z": -160,
+     "owner": "haven",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "noSpawn": true
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "THE EARTHFALL LENS",
+        "The Archive Basin"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Every army we have is on this field. West and east anchors at the same time. Nobody stops until the Lens is dark.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "elias",
+        "Back home we'd call this a mass-casualty incident. Here we call it Tuesday. Let's go.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": -10,
+        "z": 160,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         -60,
+         60
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": 10,
+        "z": 160,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         60,
+         60
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyBrom",
+        "x": 0,
+        "z": 150,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "karthanGuard",
+        "post": [
+         0,
+         80
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyElias",
+        "x": -5,
+        "z": 150,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         70
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "anchors",
+        "text": "Shatter the west and east anchors",
+        "main": true,
+        "target": [
+         "anchorW",
+         "base:west",
+         "anchorE",
+         "base:east"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "westAnchor",
+     "when": {
+      "reach": [
+       -130,
+       0,
+       40
+      ]
+     },
+     "do": [
+      {
+       "spawnBoss": {
+        "id": "archiveAnchor",
+        "x": -80,
+        "z": -110,
+        "tag": "anchorW",
+        "hpMul": 0.4
+       }
+      }
+     ]
+    },
+    {
+     "id": "eastAnchor",
+     "when": {
+      "reach": [
+       130,
+       0,
+       40
+      ]
+     },
+     "do": [
+      {
+       "spawnBoss": {
+        "id": "archiveAnchor",
+        "x": 80,
+        "z": -110,
+        "tag": "anchorE",
+        "hpMul": 0.4
+       }
+      }
+     ]
+    },
+    {
+     "id": "both",
+     "when": {
+      "all": [
+       "died:anchorW",
+       "died:anchorE"
+      ]
+     },
+     "do": [
+      {
+       "complete": "anchors"
+      },
+      {
+       "openGate": "lensGate"
+      },
+      {
+       "say": [
+        "kaede",
+        "Both anchors down. The gate's open. Everyone, to the Lens!",
+        "shout"
+       ]
+      },
+      {
+       "basePush": [
+        "camp",
+        0,
+        -40
+       ]
+      },
+      {
+       "objective": {
+        "id": "lens",
+        "text": "Break the Earthfall Lens",
+        "main": true,
+        "target": [
+         0,
+         -150
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "prime",
+     "when": {
+      "reach": [
+       0,
+       -130,
+       30
+      ]
+     },
+     "do": [
+      {
+       "spawnBoss": {
+        "id": "lensPrime",
+        "x": 0,
+        "z": -160,
+        "troops": [
+         {
+          "troop": "archiveWarden",
+          "n": 10,
+          "x": 0,
+          "z": -150,
+          "faction": "haven"
+         }
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "prime",
+        "text": "Shatter the Lens Anchor",
+        "main": true,
+        "target": "boss:lensPrime"
+       }
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:lensPrime"
+     },
+     "do": [
+      {
+       "say": [
+        "elias",
+        "Everyone breathe. You're all still you. I checked.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The Lens is dark."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m11",
+   "vol": 3,
+   "num": 11,
+   "title": "Sunspire Siege",
+   "chapter": "Vol. III, Ch. 1-11",
+   "biome": "haven",
+   "size": 420,
+   "art": "assets/art/sunknights.jpg",
+   "desc": "Haven's walls have never fallen. The alliance is going to knock on every gate until one of them gives.",
+   "party": {
+    "required": [],
+    "max": 4
+   },
+   "unlocks": [
+    "m12"
+   ],
+   "recLv": 24,
+   "start": [
+    0,
+    190
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "sunKnight",
+     "purgationInfantry",
+     "havenArcher",
+     "measuredRifle",
+     "seraphKnight"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      190
+     ],
+     [
+      0,
+      90
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -150
+     ]
+    ],
+    [
+     [
+      0,
+      90
+     ],
+     [
+      -150,
+      40
+     ]
+    ],
+    [
+     [
+      0,
+      90
+     ],
+     [
+      150,
+      40
+     ]
+    ]
+   ],
+   "walls": [
+    {
+     "id": "wallW",
+     "x": -70,
+     "z": 40,
+     "w": 100,
+     "d": 4,
+     "h": 14
+    },
+    {
+     "id": "wallE",
+     "x": 70,
+     "z": 40,
+     "w": 100,
+     "d": 4,
+     "h": 14
+    },
+    {
+     "id": "sunGate",
+     "name": "Sun Gate",
+     "x": 0,
+     "z": 40,
+     "w": 26,
+     "d": 4,
+     "h": 14,
+     "gate": true,
+     "open": false
+    }
+   ],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": -40,
+     "z": 50,
+     "s": 1.4
+    },
+    {
+     "type": "tower",
+     "x": 40,
+     "z": 50,
+     "s": 1.4
+    },
+    {
+     "type": "tower",
+     "x": 0,
+     "z": -170,
+     "s": 2.0
+    }
+   ],
+   "bases": [
+    {
+     "id": "siege",
+     "name": "Siege Lines",
+     "x": 0,
+     "z": 185,
+     "owner": "compact",
+     "max": 12,
+     "rate": 9,
+     "r": 12,
+     "allyTroops": [
+      "mothknife",
+      "karthanGuard",
+      "highlander",
+      "slimeGuard"
+     ]
+    },
+    {
+     "id": "westWorks",
+     "name": "West Gatehouse",
+     "x": -150,
+     "z": 70,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "eastWorks",
+     "name": "East Gatehouse",
+     "x": 150,
+     "z": 70,
+     "owner": "haven",
+     "max": 12,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "plaza",
+     "name": "Sun Plaza",
+     "x": 0,
+     "z": -20,
+     "owner": "haven",
+     "max": 14,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "spire",
+     "name": "Sunspire",
+     "x": 0,
+     "z": -150,
+     "owner": "haven",
+     "max": 14,
+     "rate": 7,
+     "r": 12
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "SUNSPIRE SIEGE",
+        "Haven"
+       ]
+      },
+      {
+       "say": [
+        "brom",
+        "The Sun Gate's winches sit in the two gatehouses. Take both and the gate falls on its own weight.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "rhyza",
+        "And if it doesn't, I'll name the gate and burn it.",
+        "angry"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyBrom",
+        "x": 0,
+        "z": 175,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "karthanGuard",
+        "post": [
+         0,
+         120
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRhyza",
+        "x": 10,
+        "z": 175,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         110
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": -10,
+        "z": 175,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         -100,
+         90
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": 15,
+        "z": 175,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         100,
+         90
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyTess",
+        "x": -15,
+        "z": 175,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "mothknifeXbow",
+        "post": [
+         0,
+         150
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "gatehouses",
+        "text": "Take both gatehouses",
+        "main": true,
+        "target": [
+         "base:westWorks",
+         "base:eastWorks"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "gh",
+     "when": {
+      "all": [
+       "baseOwner:westWorks:compact",
+       "baseOwner:eastWorks:compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "gatehouses"
+      },
+      {
+       "openGate": "sunGate"
+      },
+      {
+       "say": [
+        "Valerius",
+        "Then come inside, Bloomblade. I have been waiting to finish our conversation.",
+        "angry"
+       ]
+      },
+      {
+       "objective": {
+        "id": "plaza",
+        "text": "Take the Sun Plaza",
+        "main": true,
+        "target": "base:plaza"
+       }
+      },
+      {
+       "basePush": [
+        "siege",
+        0,
+        -20
+       ]
+      }
+     ]
+    },
+    {
+     "id": "val",
+     "when": {
+      "reach": [
+       0,
+       -10,
+       40
+      ]
+     },
+     "do": [
+      {
+       "spawnBoss": {
+        "id": "valerius",
+        "x": 0,
+        "z": -30,
+        "troops": [
+         {
+          "troop": "sunKnight",
+          "n": 10,
+          "x": 0,
+          "z": -30,
+          "faction": "haven"
+         }
+        ],
+        "hpMul": 1.6
+       }
+      },
+      {
+       "objective": {
+        "id": "valerius",
+        "text": "Defeat Valerius",
+        "main": true,
+        "target": "boss:valerius"
+       }
+      }
+     ]
+    },
+    {
+     "id": "paragons",
+     "when": {
+      "signal": "bossDefeated:valerius"
+     },
+     "do": [
+      {
+       "complete": "valerius"
+      },
+      {
+       "say": [
+        "kaede",
+        "The spire. Paragons at the door. This is the last wall.",
+        "tense"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "paragon",
+        "x": -10,
+        "z": -140,
+        "tag": "paragonA"
+       }
+      },
+      {
+       "spawnBoss": {
+        "id": "paragon",
+        "x": 10,
+        "z": -140,
+        "tag": "paragonB"
+       }
+      },
+      {
+       "objective": {
+        "id": "paragons",
+        "text": "Defeat the Sun-knight Paragons",
+        "main": true,
+        "target": [
+         0,
+         -140
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "all": [
+       "died:paragonA",
+       "died:paragonB"
+      ]
+     },
+     "do": [
+      {
+       "victory": "The Sunspire is open."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  },
+  {
+   "id": "m12",
+   "vol": 3,
+   "num": 12,
+   "title": "Aureon Unblinking",
+   "chapter": "Vol. III, Ch. 12-17",
+   "biome": "archive",
+   "size": 360,
+   "art": "assets/art/aureon.jpg",
+   "desc": "At the bottom of the Archive, everything Haven ever took is waiting. So is Aureon.",
+   "party": {
+    "required": [
+     "kaede"
+    ],
+    "max": 3
+   },
+   "unlocks": [],
+   "recLv": 28,
+   "start": [
+    0,
+    150
+   ],
+   "startFace": 3.141592653589793,
+   "defaultTroops": {
+    "haven": [
+     "archiveWarden",
+     "seraphKnight",
+     "sunKnight"
+    ],
+    "veil": [
+     "revenant"
+    ]
+   },
+   "paths": [
+    [
+     [
+      0,
+      150
+     ],
+     [
+      0,
+      50
+     ],
+     [
+      0,
+      -40
+     ],
+     [
+      0,
+      -130
+     ]
+    ]
+   ],
+   "walls": [],
+   "setpieces": [
+    {
+     "type": "bell",
+     "x": 0,
+     "z": 40
+    }
+   ],
+   "bases": [
+    {
+     "id": "descent",
+     "name": "The Descent",
+     "x": 0,
+     "z": 145,
+     "owner": "compact",
+     "max": 6,
+     "rate": 9,
+     "r": 12
+    },
+    {
+     "id": "stacks",
+     "name": "Memory Stacks",
+     "x": 0,
+     "z": 40,
+     "owner": "haven",
+     "max": 14,
+     "rate": 7,
+     "r": 12
+    },
+    {
+     "id": "choir",
+     "name": "The Choir Below",
+     "x": 0,
+     "z": -130,
+     "owner": "haven",
+     "max": 8,
+     "rate": 9,
+     "r": 12,
+     "noSpawn": true
+    }
+   ],
+   "script": [
+    {
+     "id": "open",
+     "when": {
+      "start": true
+     },
+     "do": [
+      {
+       "banner": [
+        "AUREON UNBLINKING",
+        "The Choir Below"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "Every name they ever took is down here. Let's give them back.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "gwynir",
+        "I'll remember all of it. Every one of them. That's my part.",
+        "calm"
+       ]
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyGwynir",
+        "x": -8,
+        "z": 145,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "highlander",
+        "post": [
+         0,
+         100
+        ]
+       }
+      },
+      {
+       "spawnOfficer": {
+        "id": "allyRovan",
+        "x": 8,
+        "z": 145,
+        "troops": 6,
+        "announce": false,
+        "faction": "compact",
+        "troop": "compactMilitia",
+        "post": [
+         0,
+         100
+        ]
+       }
+      },
+      {
+       "objective": {
+        "id": "stacks",
+        "text": "Break through the Memory Stacks",
+        "main": true,
+        "target": "base:stacks"
+       }
+      }
+     ]
+    },
+    {
+     "id": "stacks",
+     "when": {
+      "baseOwner": [
+       "stacks",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "complete": "stacks"
+      },
+      {
+       "say": [
+        "Aureon",
+        "Child. I have watched every one of you suffer. I only ever wanted it to stop.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "I know. That's what makes you dangerous.",
+        "calm"
+       ]
+      },
+      {
+       "spawnBoss": {
+        "id": "aureon",
+        "x": 0,
+        "z": -120
+       }
+      },
+      {
+       "objective": {
+        "id": "aureon",
+        "text": "Defeat Aureon",
+        "main": true,
+        "target": "boss:aureon"
+       }
+      }
+     ]
+    },
+    {
+     "id": "still",
+     "when": {
+      "bossHp": [
+       "aureon",
+       0.66
+      ]
+     },
+     "do": [
+      {
+       "say": [
+        "Aureon",
+        "Be still.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "No.",
+        "angry"
+       ]
+      },
+      {
+       "hint": "Oath Cut breaks Stillness. Anyone can dodge through the rings."
+      }
+     ]
+    },
+    {
+     "id": "choir",
+     "when": {
+      "bossHp": [
+       "aureon",
+       0.33
+      ]
+     },
+     "do": [
+      {
+       "banner": [
+        "THE CHOIR BELOW",
+        "The dead remember you"
+       ]
+      },
+      {
+       "say": [
+        "maura",
+        "Every debt comes due, angel. Here are your creditors.",
+        "calm"
+       ]
+      },
+      {
+       "spawnTroops": {
+        "troop": "revenant",
+        "n": 16,
+        "x": 0,
+        "z": 60,
+        "faction": "compact",
+        "spread": 6,
+        "goal": [
+         0,
+         -110
+        ],
+        "force": true
+       }
+      },
+      {
+       "say": [
+        "kaede",
+        "...They're fighting with us.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "win",
+     "when": {
+      "signal": "bossDefeated:aureon"
+     },
+     "do": [
+      {
+       "say": [
+        "kaede",
+        "We get to keep all of it. The good parts and the rest.",
+        "calm"
+       ]
+      },
+      {
+       "victory": "The road remains."
+      }
+     ],
+     "delay": 2.5
+    }
+   ]
+  }
+ ]
+}
