@@ -69,7 +69,7 @@ var home = null           # base dictionary
 var keeper_of = null      # base dictionary when this unit is a base captain
 var fx_col := Color.WHITE
 var ko_count := 0
-var model: CharModel
+var model: Node3D   # CharModel (skinned) or CrowdModel (baked crowd)
 var nameplate: Label3D
 
 func _init() -> void:

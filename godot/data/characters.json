@@ -232,7 +232,7 @@
    "portrait": "assets/art/rovan.jpg",
    "color": "#6ac8ff",
    "voice": "rovan",
-   "bio": "A highland commander who learns that a pack can be chosen without being owned. Carries Hollow-Biter and the Dire Pact.",
+   "bio": "A highland commander who lost his command and ended up with a pack he actually chose. Carries Hollow-Biter and the Dire Pact.",
    "stats": {
     "hp": 1650,
     "atk": 78,
@@ -1362,7 +1362,7 @@
    "portrait": null,
    "color": "#ffe9a8",
    "voice": "elias",
-   "bio": "An Earth-born paramedic from Seattle, reborn as a Haven Saint. He triaged a world by its logistics, then chose to let it go.",
+   "bio": "An Earth-born paramedic from Seattle, reborn as a Haven Saint. He treated this world like a mass-casualty shift. Somewhere along the way he stopped counting.",
    "stats": {
     "hp": 1250,
     "atk": 60,
@@ -2243,7 +2243,7 @@
    "portrait": "assets/art/maura.jpg",
    "color": "#b07aff",
    "voice": "maura",
-   "bio": "The swamp witch keeps the ledger of debts that official histories cannot afford to record. Choirboy the crocodile keeps her company.",
+   "bio": "Swamp witch. She keeps a ledger of every debt the history books leave out. Choirboy the crocodile keeps her company.",
    "stats": {
     "hp": 1100,
     "atk": 64,

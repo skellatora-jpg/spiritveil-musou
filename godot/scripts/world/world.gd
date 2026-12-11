@@ -19,6 +19,8 @@ var paths: Array = []         # Array of PackedVector2Array
 var walls: Array = []         # dicts from mission data + runtime "node", "open_t"
 var bases: Array = []         # dicts + runtime "flag", "ring"
 var obstacles: Array = []     # [Vector2 pos, radius]
+var _obs_grid := {}           # Vector2i cell -> obstacle list, built once after props are placed
+const OBS_CELL := 8.0
 var noise := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
 var env: WorldEnvironment
@@ -26,6 +28,7 @@ var sun: DirectionalLight3D
 var terrain_mat: ShaderMaterial
 var _base_flag_mats := {}
 var grass: MultiMeshInstance3D
+var grass_tall: MultiMeshInstance3D
 var _splat_tex: ImageTexture
 const GRASS_SPACING := 0.24
 
@@ -60,6 +63,7 @@ func build(m: Dictionary) -> void:
 	_build_setpieces()
 	_scatter_props()
 	_build_grass_field()
+	_build_obstacle_grid()
 
 # ---------------------------------------------------------------- height field
 func path_amount(x: float, z: float) -> float:
@@ -344,6 +348,18 @@ func _scene_aabb(n: Node) -> AABB:
 		first = false
 	return out
 
+func _build_obstacle_grid() -> void:
+	_obs_grid.clear()
+	for o in obstacles:
+		var p: Vector2 = o[0]
+		var r: float = o[1] + 1.5
+		for i in range(int(floor((p.x - r) / OBS_CELL)), int(floor((p.x + r) / OBS_CELL)) + 1):
+			for j in range(int(floor((p.y - r) / OBS_CELL)), int(floor((p.y + r) / OBS_CELL)) + 1):
+				var k := Vector2i(i, j)
+				if not _obs_grid.has(k):
+					_obs_grid[k] = []
+				_obs_grid[k].append(o)
+
 ## Push a unit out of solid walls (closed gates included) and big props.
 func resolve(u) -> void:
 	var r: float = u.radius
@@ -361,7 +377,8 @@ func resolve(u) -> void:
 				u.pos.x = w.x + signf(dx) * hx
 			else:
 				u.pos.y = w.z + signf(dz) * hz
-	for o in obstacles:
+	var cell := Vector2i(int(floor(u.pos.x / OBS_CELL)), int(floor(u.pos.y / OBS_CELL)))
+	for o in _obs_grid.get(cell, []):
 		var d: Vector2 = u.pos - o[0]
 		var rr: float = o[1] + r
 		if d.length_squared() < rr * rr and d.length_squared() > 0.0001:
@@ -554,11 +571,18 @@ func _blade_mesh() -> ArrayMesh:
 
 func _build_grass_field() -> void:
 	var q: String = GameData.settings.quality
-	var n := 160 if q == "low" else (250 if q == "high" else 320)
 	var img := Image.create(RES + 1, RES + 1, false, Image.FORMAT_RF)
 	for j in RES + 1:
 		for i in RES + 1:
 			img.set_pixel(i, j, Color(heights[j * (RES + 1) + i], 0, 0))
+	var htex := ImageTexture.create_from_image(img)
+	var n := 160 if q == "low" else (250 if q == "high" else 320)
+	grass = _grass_layer(n, GRASS_SPACING, 1.0, 0.92, htex)
+	# a sparser layer of tall grass and seed heads breaks up the even height
+	if q != "low":
+		grass_tall = _grass_layer(110, 0.62, 2.1, 0.35, htex)
+
+func _grass_layer(n: int, spacing: float, hmul: float, density: float, htex: Texture2D) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _blade_mesh()
@@ -566,26 +590,34 @@ func _build_grass_field() -> void:
 	var half_n := n * 0.5
 	for j in n:
 		for i in n:
-			var t := Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3((i - half_n) * GRASS_SPACING, 0, (j - half_n) * GRASS_SPACING))
+			var t := Transform3D(Basis(Vector3.UP, randf() * TAU), Vector3((i - half_n) * spacing, 0, (j - half_n) * spacing))
 			mm.set_instance_transform(j * n + i, t)
-	grass = MultiMeshInstance3D.new()
-	grass.multimesh = mm
-	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# the blades are moved by the shader, so give the node a generous box
-	grass.custom_aabb = AABB(Vector3(-n * GRASS_SPACING, -50, -n * GRASS_SPACING), Vector3(n * GRASS_SPACING * 2, 200, n * GRASS_SPACING * 2))
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = mm
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.custom_aabb = AABB(Vector3(-n * spacing, -50, -n * spacing), Vector3(n * spacing * 2, 200, n * spacing * 2))
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/grass_field.gdshader")
-	mat.set_shader_parameter("heightmap", ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("heightmap", htex)
 	mat.set_shader_parameter("splat", _splat_tex)
 	mat.set_shader_parameter("map_size", size)
-	mat.set_shader_parameter("radius", n * GRASS_SPACING * 0.5)
-	grass.material_override = mat
-	add_child(grass)
+	mat.set_shader_parameter("radius", n * spacing * 0.5)
+	mat.set_shader_parameter("spacing", spacing)
+	mat.set_shader_parameter("height_mul", hmul)
+	mat.set_shader_parameter("density", density)
+	if hmul > 1.5:
+		mat.set_shader_parameter("tip_col", Color(0.72, 0.66, 0.42))
+	g.material_override = mat
+	g.set_meta("spacing", spacing)
+	add_child(g)
+	return g
 
 ## Keep the grass patch centred on the camera, snapped to the blade grid so it never swims.
 func follow(p: Vector3) -> void:
-	if grass:
-		grass.position = Vector3(snappedf(p.x, GRASS_SPACING), 0, snappedf(p.z, GRASS_SPACING))
+	for g in [grass, grass_tall]:
+		if g:
+			var sp: float = g.get_meta("spacing")
+			g.position = Vector3(snappedf(p.x, sp), 0, snappedf(p.z, sp))
 
 # ---------------------------------------------------------------- props
 func _variants(path: String) -> Array:

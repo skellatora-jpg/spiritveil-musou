@@ -260,7 +260,17 @@ func zone_marker(z: Dictionary) -> Node3D:
 	var col: Color = z.col
 	var outline := MeshInstance3D.new()
 	var fill := MeshInstance3D.new()
-	if z.kind == "line":
+	if z.kind == "ring":
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.93
+		tm.outer_radius = 1.0
+		tm.rings = 64
+		tm.ring_segments = 4
+		outline.mesh = tm
+		outline.scale = Vector3(1, 1.2, 1)
+		fill.mesh = TorusMesh.new()
+		fill.visible = false
+	elif z.kind == "line" or z.kind == "beam":
 		var bm := BoxMesh.new()
 		bm.size = Vector3(z.w * 2.0, 0.05, z.len)
 		outline.mesh = bm
@@ -297,7 +307,9 @@ func zone_marker(z: Dictionary) -> Node3D:
 
 func update_zone_marker(z: Dictionary, k: float) -> void:
 	var fill: MeshInstance3D = z.node.get_meta("fill")
-	if z.kind == "line":
+	if z.kind == "ring":
+		return
+	if z.kind == "line" or z.kind == "beam":
 		fill.scale = Vector3(1, 1, maxf(0.01, k))
 		fill.position.z = z.len * 0.5 * k
 	else:

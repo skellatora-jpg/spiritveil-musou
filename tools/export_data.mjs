@@ -6,6 +6,8 @@ const out = new URL('../godot/data/', import.meta.url);
 const NAME_KEYS = new Set(['name', 'title']);
 // Lines rewritten so they read like a person wrote them.
 const REWRITE = {
+  'A highland commander who learns that a pack can be chosen without being owned.': 'A highland commander who lost his command and ended up with a pack he actually chose.',
+  'The swamp witch keeps the ledger of debts that official histories cannot afford to record.': 'Swamp witch. She keeps a ledger of every debt the history books leave out.',
   'Move: WASD / stick · Attack: J / LMB · Charge: K / RMB · Dodge: Space · Guard: Shift · Musou: L · Art: E': 'WASD to move, mouse to look. Left click attacks, right click charges. Space to dodge, Shift to guard, L for Musou, E for your Art.',
   'Its toll shivers the stones': 'You can feel it in the walls',
   'He triaged a world by its logistics, then chose to let it go.': 'He treated this world like a mass-casualty shift. Somewhere along the way he stopped counting.',
@@ -17,7 +19,7 @@ const REWRITE = {
 };
 function clean(s, key) {
   if (typeof s !== 'string') return s;
-  if (REWRITE[s]) s = REWRITE[s];
+  for (const [from, to] of Object.entries(REWRITE)) if (s.includes(from)) s = s.split(from).join(to);
   s = s.replace(/\s*—\s*/g, NAME_KEYS.has(key) ? ': ' : ', ');
   s = s.replace(/–/g, '-').replace(/\s·\s/g, ', ').replace(/…/g, '...');
   s = s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");

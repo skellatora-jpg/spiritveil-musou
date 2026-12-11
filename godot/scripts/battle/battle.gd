@@ -4,10 +4,13 @@ extends Node3D
 ## front lines, scripted mission events, camera, and win/lose.
 
 signal finished(victory: bool)
+signal leave(play_again: bool)
 
-const MAX_SOLDIERS := 170
+const MAX_SOLDIERS := 170       # cap without the baked crowd
+const MAX_CROWD := 450          # cap when troops draw through Crowd
 const CELL := 6.0
 const FAR_DIST := 75.0
+const CROWD_FAR := 130.0
 
 var mission: Dictionary
 var char_id := "kaede"
@@ -32,6 +35,9 @@ var pickups: Array = []
 var objectives: Array = []
 var tokens := 0
 var hitstop := 0.0
+var hitstop_scale := 0.08
+var flags := {}
+var crowd: Crowd
 var time := 0.0
 var combo_n := 0
 var combo_t := 0.0
@@ -57,6 +63,9 @@ func _ready() -> void:
 	world.build(mission)
 	fx = FX.new()
 	add_child(fx)
+	crowd = Crowd.new()
+	add_child(crowd)
+	crowd.setup(self)
 	_sfx = SFX.new()
 	add_child(_sfx)
 	cam = Camera3D.new()
@@ -144,21 +153,26 @@ const TROOP_LOOK := {
 	"haven": [Color("#ffe6a0"), 0.3, Color.BLACK, 1.0, "spear_short"],
 }
 
-func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0) -> void:
+func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, crowd_ok := true) -> void:
 	var look: Array = TROOP_LOOK.get("civ" if u.kind == "civ" else faction, TROOP_LOOK.compact)
-	var m := CharModel.new()
-	u.add_child(m)
 	var tint: Color = look[0]
 	var lk: Dictionary = T.get("look", {})
 	if lk.has("outfit") and faction != "veil":
 		tint = tint.lerp(GameData.color(lk.outfit), 0.4)
 	var h = float(lk.get("height", 1.75)) * look[3] * scale_mul
-	m.setup("footman", h, {"tint": tint, "tint_strength": look[1], "emission": look[2]})
-	u.model = m
 	var role: String = T.get("role", "soldier")
 	var wtype: String = look[4]
 	if role == "archer":
 		wtype = "bow"
+	if crowd_ok and crowd.ready_ok:
+		var cm = crowd.make_model(h, Color.WHITE.lerp(tint, look[1]), 0.6 if faction == "veil" else 0.0, wtype != "")
+		u.add_child(cm)
+		u.model = cm
+		return
+	var m := CharModel.new()
+	u.add_child(m)
+	m.setup("footman", h, {"tint": tint, "tint_strength": look[1], "emission": look[2]})
+	u.model = m
 	if wtype != "":
 		var col := Color("#d8e4f4") if faction == "veil" else Color("#b8b8c0")
 		var w := Weapons.make(wtype.trim_suffix("_short").replace("sabre", "blade"), col, 0.6 if faction == "veil" else 0.0, 0.7)
@@ -173,7 +187,7 @@ func count_soldiers() -> int:
 	return n
 
 func spawn_troop(id: String, p: Vector2, faction := "", o := {}) -> Unit:
-	if count_soldiers() >= MAX_SOLDIERS and not o.get("force", false):
+	if count_soldiers() >= (MAX_CROWD if crowd.ready_ok else MAX_SOLDIERS) and not o.get("force", false):
 		return null
 	var T: Dictionary = GameData.troops.get(id, {})
 	if T.is_empty():
@@ -255,7 +269,7 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		_attach_hero_model(u, char_ref, true)
 	else:
 		var look: Dictionary = O.get("look", {})
-		_troop_model(u, {"look": look, "role": "officer"}, faction, 1.15)
+		_troop_model(u, {"look": look, "role": "officer"}, faction, 1.15, false)
 		u.model._anime_look(Color.WHITE)
 	_attach_nameplate(u)
 	if o.has("tag"):
@@ -273,6 +287,9 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		hud.toast(u.unit_name + " is here", "enemy")
 	return u
 
+const BOSS_MODELS := {"revenantAlpha": "alpha"}
+const BOSS_MODEL_HEIGHT := {"revenantAlpha": 3.0}   # metres, ears to paws
+
 func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	var D: Dictionary = GameData.bosses.get(id, {})
 	var u := _make_unit("boss", D.get("faction", "veil"), p)
@@ -289,11 +306,15 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	u.radius = 0.7 * sc
 	var look: Dictionary = D.get("look", {})
 	u.fx_col = GameData.color(look.get("body2", look.get("eyeCol", "#ffffff")), Color(0.8, 0.9, 1))
-	# Bosses need bespoke Meshy models (docs/HANDOFF.md). Until then they use a scaled, spectral troop rig.
+	# Bosses with their own Meshy model use it; the rest borrow a scaled, spectral troop rig for now.
 	var m := CharModel.new()
 	u.add_child(m)
-	m.setup("footman", 1.75 * sc, {"tint": GameData.color(look.get("body", "#6a7a8a")), "tint_strength": 0.8, "emission": Color("#8ab0ff")})
-	m._anime_look(Color.WHITE)
+	var model_id: String = BOSS_MODELS.get(id, "")
+	if model_id != "":
+		m.setup(model_id, float(BOSS_MODEL_HEIGHT.get(id, 2.0)), {"normalize": true, "hero": true})
+	else:
+		m.setup("footman", 1.75 * sc, {"tint": GameData.color(look.get("body", "#6a7a8a")), "tint_strength": 0.8, "emission": Color("#8ab0ff")})
+		m._anime_look(Color.WHITE)
 	u.model = m
 	BossRunner.init_boss(u, id)
 	_tag("boss:" + id, u)
@@ -304,6 +325,19 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	hud.banner(u.unit_name, u.title, 3.5)
 	Music.set_state("boss")
 	sfx("alert", 1.0, null)
+	return u
+
+## Breakable anchor crystal for crystal-ward boss phases.
+func spawn_crystal(p: Vector2, faction: String) -> Unit:
+	var u := _make_unit("prop", faction, p)
+	u.unit_name = "Anchor Crystal"
+	u.max_hp = round(500.0 * enemy_hp_mul)
+	u.hp = u.max_hp
+	u.def = 20.0
+	u.rooted = true
+	u.radius = 1.0
+	u.model = PropModel.crystal(Color("#bfe0ff"))
+	u.add_child(u.model)
 	return u
 
 func _spawn_keeper(b: Dictionary) -> void:
@@ -484,7 +518,7 @@ func pop_text(u: Unit, s: String, c: Color) -> void:
 func bark(who: String, text: String, voice := "", mood := "battle") -> void:
 	var c: Dictionary = GameData.characters.get(who, {})
 	var nm: String = c.get("name", who)
-	var portrait: String = c.get("portrait", "")
+	var portrait: String = str(c.get("portrait")) if c.get("portrait") != null else ""
 	var col := GameData.color(c.get("color", "#ffe0c0"), Color("#ffe0c0"))
 	hud.bark(nm, text, portrait, col)
 	Voice.speak(voice if voice != "" else who, text, mood)
@@ -693,13 +727,15 @@ func end(victory: bool, reason: String) -> void:
 func _physics_process(dt_raw: float) -> void:
 	if over:
 		if Input.is_action_just_pressed("advance"):
-			get_tree().reload_current_scene()
+			leave.emit(true)
+		elif Input.is_action_just_pressed("pause"):
+			leave.emit(false)
 		_camera(dt_raw)
 		return
 	var dt := dt_raw
 	if hitstop > 0.0:
 		hitstop -= dt_raw
-		dt = dt_raw * 0.08
+		dt = dt_raw * hitstop_scale
 	time += dt
 	stats.time = time
 	for i in range(_scheduled.size() - 1, -1, -1):
@@ -707,15 +743,18 @@ func _physics_process(dt_raw: float) -> void:
 			var f: Callable = _scheduled[i][1]
 			_scheduled.remove_at(i)
 			f.call()
+	var _pt := Time.get_ticks_usec()
 	_rebuild_grid()
 	mission_script.update(dt)
 	if autoplay:
 		_autopilot(dt)
 	else:
 		_player_control(dt)
+	_prof("grid+script+player", _pt)
+	_pt = Time.get_ticks_usec()
 	var cam_p := cam.global_position
 	for u in units:
-		u.far = u.pos.distance_to(Vector2(cam_p.x, cam_p.z)) > FAR_DIST
+		u.far = u.pos.distance_to(Vector2(cam_p.x, cam_p.z)) > (CROWD_FAR if u.model is CrowdModel else FAR_DIST)
 		_tick_status(u, dt)
 		if u.dead:
 			continue
@@ -727,25 +766,40 @@ func _physics_process(dt_raw: float) -> void:
 			Combat.update_move(self, u, dt)
 		elif u.state == "musou":
 			Specials.update_musou(self, u, dt)
+	_prof("ai+moves", _pt)
+	_pt = Time.get_ticks_usec()
 	for u in units:
 		_physics(u, dt)
+	_prof("physics", _pt)
+	_pt = Time.get_ticks_usec()
 	_separate()
+	_prof("separate", _pt)
+	_pt = Time.get_ticks_usec()
 	Combat.update_projs(self, dt)
 	Combat.update_zones(self, dt)
 	_bases(dt)
 	_pickups(dt)
 	_cleanup(dt)
+	_prof("projs+zones+bases", _pt)
+	_pt = Time.get_ticks_usec()
 	for u in units:
 		u.sync_visual(dt)
 		if u.model:
 			var vis: bool = not u.far or u.kind in ["boss", "officer", "hero", "player"]
 			u.model.visible = vis
 			u.model.anim.active = vis
+	_prof("visuals", _pt)
 	combo_t -= dt
 	if combo_t <= 0.0:
 		combo_n = 0
 	_music(dt)
 	_camera(dt_raw)
+
+var prof := {}
+func _prof(k: String, t0: int) -> void:
+	var d := Time.get_ticks_usec() - t0
+	var e: Array = prof.get(k, [0, 0])
+	prof[k] = [e[0] + d, maxi(e[1], d)]
 
 func _tick_status(u: Unit, dt: float) -> void:
 	u.stun = maxf(0.0, u.stun - dt)
@@ -774,7 +828,11 @@ func _physics(u: Unit, dt: float) -> void:
 	var v := u.vel
 	if not u.dead and not u.busy() and not u.rooted:
 		var k := minf(1.0, dt * 12.0)
-		u.mv = u.mv.lerp(u.des, k)
+		var slow := 1.0
+		if u.data.get("slow_t", 0.0) > 0.0:
+			u.data.slow_t -= dt
+			slow = u.data.get("slow", 0.5)
+		u.mv = u.mv.lerp(u.des * slow, k)
 		v += u.mv
 		if u.face_to != null:
 			u.face += angle_difference(u.face, u.face_to) * minf(1.0, dt * 10.0)
@@ -833,11 +891,12 @@ func _bases(dt: float) -> void:
 		for u in units:
 			if not u.dead and u.home == b:
 				alive += 1
-		var mx: int = int(b.get("max", 8))
+		# the baked crowd can afford a proper musou-sized garrison
+		var mx: int = int(int(b.get("max", 8)) * (2.5 if crowd.ready_ok else 1.0))
 		if alive >= mx:
 			continue
 		var list: Array = b.get("allyTroops", ["compactMilitia", "compactMilitia"]) if b.owner == "compact" else b.get("troops", mission.get("defaultTroops", {}).get(b.owner, ["havenFootman"]))
-		for i in mini(3, mx - alive):
+		for i in mini(5 if crowd.ready_ok else 3, mx - alive):
 			var a := randf() * TAU
 			var s := spawn_troop(list[randi() % list.size()], Vector2(b.x, b.z) + Vector2(cos(a), sin(a)) * 3.0, b.owner, {"home": b})
 			if s:
@@ -909,7 +968,7 @@ func _music(_dt: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not over:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif e.is_action_pressed("pause"):
+	elif e.is_action_pressed("pause") and not over:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= e.relative.x * 0.004 * GameData.settings.get("mouse_sens", 1.0)
@@ -1100,6 +1159,9 @@ func _photo_camera() -> bool:
 		"crowd":
 			cam.global_position = u.pos3() - f * 7.0 + Vector3(0, 4.0, 0)
 			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
+		"boss":
+			cam.global_position = u.pos3() - f * 4.0 + Vector3(-3.5, 3.2, 0)
+			cam.look_at(u.pos3() + f * 7.0 + Vector3(0, 1.4, 0))
 		"wide":
 			cam.global_position = u.pos3() + Vector3(30, 28, -40)
 			cam.look_at(u.pos3() + Vector3(0, 0, -40))

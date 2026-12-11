@@ -192,7 +192,7 @@ func _build_boss() -> void:
 # ---------------------------------------------------------------- API used by the battle
 func set_hero(cdef: Dictionary) -> void:
 	name_lbl.text = cdef.get("name", "")
-	var p: String = cdef.get("portrait", "")
+	var p: String = str(cdef.get("portrait")) if cdef.get("portrait") != null else ""
 	if p != "":
 		portrait.texture = load("res://" + p)
 
@@ -286,7 +286,7 @@ func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 	var hintl := _label(18, Color("#a8a8c0"), 4)
-	hintl.text = "Press Enter to play again"
+	hintl.text = "Enter to play again, Esc for the title screen"
 	hintl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hintl)
 

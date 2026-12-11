@@ -1,23 +1,66 @@
 {
-  "_note": "Prompts for tools/make_music.py. File names are <theme>_<cue>. Keep prompts instrumental; the game plays these as loops and crossfades between them by state (explore, battle, boss, victory, defeat, story). Cues marked split=true also get a _hi drum layer that fades in with combat intensity.",
-  "style": "Japanese anime action RPG soundtrack in the style of a modern musou game: driving rock guitars and live drums over a full orchestra, with folk colour (fiddle, whistle, hand bells). Instrumental only, no vocals, mixed loud and clean, loops cleanly.",
-  "cues": [
-    {"name": "common_menu", "seconds": 90, "split": false,
-     "prompt": "Title theme for a fantasy war saga. Opens on a lone hand bell and solo violin, builds into a wide heroic orchestral theme with choir pads and rock drums, then settles back. Bittersweet and hopeful."},
-    {"name": "common_story", "seconds": 75, "split": false,
-     "prompt": "Quiet story scene underscore. Piano, cello and soft strings, a little music box. Reflective, warm, slightly sad. Slow tempo, no drums."},
-    {"name": "common_victory_sting", "seconds": 8, "split": false, "loop": false,
-     "prompt": "Short triumphant victory fanfare, brass and taiko hits, ends on a big sustained major chord."},
-    {"name": "common_victory", "seconds": 45, "split": false,
-     "prompt": "Results screen music after a won battle. Upbeat, proud, mid tempo rock with orchestral brass, easy groove, loops."},
-    {"name": "common_defeat", "seconds": 40, "split": false,
-     "prompt": "Defeat screen music. Low strings and a slow piano line, heavy and tired, but not hopeless. No drums."},
-
-    {"name": "m1_explore", "seconds": 120, "split": false,
-     "prompt": "Uneasy calm before a storm on a highland march. Distant church bell, low drone, sparse plucked strings and a lonely fiddle. Purple storm clouds, crows gone quiet. Slow and tense, light percussion only."},
-    {"name": "m1_battle", "seconds": 150, "split": true,
-     "prompt": "Fast battle theme, 150 bpm. Distorted rock guitar riff and double kick drums under a soaring string melody, war bells ringing on the off beats, a fiddle answering the guitar. Relentless and heroic, a fighter cutting through hundreds of ghostly soldiers."},
-    {"name": "m1_boss", "seconds": 150, "split": true,
-     "prompt": "Boss battle against a giant spectral wolf made of white splinters. Heavy drop-tuned guitars, pounding toms and timpani, dissonant brass stabs, choir chanting in the background, eerie high strings like wind through broken glass. Aggressive, 160 bpm, builds to a huge chorus."}
-  ]
+ "_note": "Prompts for tools/make_music.py (ACE-Step 1.5, free and local). Names are <theme>_<cue>. Instrumental only. The game crossfades between explore, battle, boss, victory, defeat and story. split=true cues also get a _hi drum layer that fades in with combat intensity. bpm and key are optional hints.",
+ "style": "Japanese anime action RPG soundtrack in the style of a modern musou game: driving rock guitars and live drums over a full orchestra, with folk colour (fiddle, whistle, hand bells). Instrumental only, no vocals, mixed loud and clean, loops cleanly.",
+ "cues": [
+  {
+   "name": "common_menu",
+   "seconds": 90,
+   "split": false,
+   "prompt": "Title theme for a fantasy war saga. Opens on a lone hand bell and solo violin, builds into a wide heroic orchestral theme with choir pads and rock drums, then settles back. Bittersweet and hopeful.",
+   "bpm": 90,
+   "key": "D major"
+  },
+  {
+   "name": "common_story",
+   "seconds": 75,
+   "split": false,
+   "prompt": "Quiet story scene underscore. Piano, cello and soft strings, a little music box. Reflective, warm, slightly sad. Slow tempo, no drums.",
+   "key": "F major"
+  },
+  {
+   "name": "common_victory_sting",
+   "seconds": 8,
+   "split": false,
+   "loop": false,
+   "prompt": "Short triumphant victory fanfare, brass and taiko hits, ends on a big sustained major chord."
+  },
+  {
+   "name": "common_victory",
+   "seconds": 45,
+   "split": false,
+   "prompt": "Results screen music after a won battle. Upbeat, proud, mid tempo rock with orchestral brass, easy groove, loops.",
+   "bpm": 120
+  },
+  {
+   "name": "common_defeat",
+   "seconds": 40,
+   "split": false,
+   "prompt": "Defeat screen music. Low strings and a slow piano line, heavy and tired, but not hopeless. No drums.",
+   "key": "D minor"
+  },
+  {
+   "name": "m1_explore",
+   "seconds": 120,
+   "split": false,
+   "prompt": "Uneasy calm before a storm on a highland march. Distant church bell, low drone, sparse plucked strings and a lonely fiddle. Purple storm clouds, crows gone quiet. Slow and tense, light percussion only.",
+   "bpm": 72,
+   "key": "A minor"
+  },
+  {
+   "name": "m1_battle",
+   "seconds": 150,
+   "split": true,
+   "prompt": "Fast battle theme, 150 bpm. Distorted rock guitar riff and double kick drums under a soaring string melody, war bells ringing on the off beats, a fiddle answering the guitar. Relentless and heroic, a fighter cutting through hundreds of ghostly soldiers.",
+   "bpm": 150,
+   "key": "D minor"
+  },
+  {
+   "name": "m1_boss",
+   "seconds": 150,
+   "split": true,
+   "prompt": "Boss battle against a giant spectral wolf made of white splinters. Heavy drop-tuned guitars, pounding toms and timpani, dissonant brass stabs, choir chanting in the background, eerie high strings like wind through broken glass. Aggressive, 160 bpm, builds to a huge chorus.",
+   "bpm": 160,
+   "key": "C# minor"
+  }
+ ]
 }

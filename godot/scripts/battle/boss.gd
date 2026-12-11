@@ -2,7 +2,7 @@ class_name BossRunner
 extends RefCounted
 ## Port of src/game/boss.js: phases, weighted patterns and telegraphs, driven by data/bosses.json.
 ## Ported patterns: combo, dash, slam, circles, line, fan, summon, nova, teleport.
-## Unported patterns (still, beam, pull, shield, echoes, web, ring) fall back to a slam for now.
+## Also still, pollen, web, pull, beam, ring (persistent zones in combat.gd), shield and echoes.
 
 static func init_boss(u: Unit, id: String) -> void:
 	u.data["def"] = GameData.bosses.get(id, {})
@@ -57,6 +57,18 @@ static func update(B, u: Unit, dt: float) -> void:
 		B.shake(0.8)
 		B.sfx("boom", 1.0, u)
 		Combat.add_zone(B, {"kind": "circle", "pos": u.pos, "y": u.y, "r": 9.0, "delay": 0.7, "dmg": 1.0, "faction": u.faction, "owner": u, "col": u.fx_col, "knock": 10.0, "launch": 7.0})
+	if u.data.get("warded", false):
+		var alive := 0
+		for s2 in u.data.get("shield_adds", []):
+			if is_instance_valid(s2) and not s2.dead:
+				alive += 1
+		if alive == 0:
+			u.data["warded"] = false
+			B.hud.banner("Ward broken", "", 1.6)
+			B.sfx("boom", 1.0, u)
+			u.stun = 2.0
+		else:
+			u.inv = maxf(u.inv, 0.2)
 	if u.stun > 0.0 or u.frozen > 0.0 or u.state == "hit" or u.state == "atk":
 		return
 	if u.data.boss_act != null:
@@ -75,6 +87,10 @@ static func update(B, u: Unit, dt: float) -> void:
 		u.face_to = atan2(t.pos.x - u.pos.x, t.pos.y - u.pos.y)
 	if u.data.boss_cd <= 0.0:
 		var p := _pick(u, d)
+		if u.data.get("test_patterns", false):
+			u.data["seen"] = u.data.get("seen", {})
+			u.data.seen[p[0]] = u.data.seen.get(p[0], 0) + 1
+			print("[test] boss uses %s (phase %d)" % [p[0], u.data.phase])
 		u.data.boss_act = {"k": p[0], "v": p[1], "t": 0.0, "step": 0}
 
 static func _done(u: Unit, cd := 1.2) -> void:
@@ -138,7 +154,7 @@ static func _run(B, u: Unit, dt: float, tg: Unit) -> void:
 						a.t = 0.0
 					else:
 						_done(u, 1.4)
-		"slam", "nova", "still", "beam", "pull", "shield", "echoes", "web", "ring":
+		"slam", "nova":
 			if a.step == 0:
 				var z := _base(u)
 				z.merge({"kind": "circle", "pos": u.pos, "r": float(v.get("radius", 7.0)) * maxf(1.0, S * 0.6), "delay": float(v.get("delay", 1.0)), "dmg": v.get("dmg", 1.6), "col": Color("#ff5a3a"), "knock": 12.0, "launch": 8.0})
@@ -207,5 +223,116 @@ static func _run(B, u: Unit, dt: float, tg: Unit) -> void:
 				B.fx.burst(u.pos3() + Vector3(0, 1, 0), u.fx_col, 24, 8.0)
 			if a.t > 0.4:
 				_done(u, 0.6)
+		"still":
+			if a.step == 0:
+				a.step = 1
+				var kind: String = v.get("kind", "still")
+				var z := _base(u)
+				z.merge({"kind": kind, "pos": tg.pos, "y": B.world.height_at(tg.pos.x, tg.pos.y), "r": float(v.get("radius", 8)), "delay": 0.8,
+					"dur": float(v.get("dur", 6)), "dmg": u.atk * 0.6, "col": Color("#c4ff4a") if kind == "pollen" else Color("#eef2ff")})
+				Combat.add_zone(B, z)
+				B.play_react(u, "special")
+				B.sfx("still", 1.0, u)
+				if B.player and B.player.char_id == "kaede" and not B.flags.has("still_hint"):
+					B.flags["still_hint"] = true
+					B.hud.hint("Stillness fields slow you and drain your Musou. Kaede's Oath Cut (E) breaks them.")
+			if a.t > 0.9:
+				_done(u, 1.0)
+		"web":
+			if a.step == 0:
+				a.step = 1
+				for i in int(v.get("n", 4)):
+					var an := randf() * TAU
+					var r := 0.0 if i == 0 else 4.0 + randf() * 9.0
+					var c: Vector2 = tg.pos + Vector2(cos(an), sin(an)) * r
+					var z := _base(u)
+					z.merge({"kind": "web", "pos": c, "y": B.world.height_at(c.x, c.y), "r": float(v.get("radius", 3.5)), "delay": 0.4, "dur": float(v.get("dur", 8)), "col": Color("#e6c8ff")})
+					Combat.add_zone(B, z)
+				B.play_react(u, "special")
+			if a.t > 0.7:
+				_done(u, 0.8)
+		"pull":
+			if a.step == 0:
+				a.step = 1
+				var dur: float = v.get("dur", 2.2)
+				var z := _base(u)
+				z.merge({"kind": "pull", "pos": u.pos, "r": float(v.get("radius", 16)), "delay": 0.2, "dur": dur, "force": float(v.get("force", 9)), "col": Color("#d8d0ff")})
+				Combat.add_zone(B, z)
+				var n := _base(u)
+				n.merge({"kind": "circle", "pos": u.pos, "r": 6.0 * maxf(1.0, S * 0.6), "delay": dur + 0.2, "dmg": 1.8, "col": Color("#ff5a3a"), "knock": 14.0, "launch": 8.0})
+				Combat.add_zone(B, n)
+				B.play_react(u, "special")
+			if a.t > float(v.get("dur", 2.2)) + 0.4:
+				_done(u, 1.2)
+		"beam":
+			if a.step == 0:
+				a.step = 1
+				var n: int = int(v.get("count", 1))
+				var turn: float = float(v.get("turn", 1.0)) * (1.0 if randf() < 0.5 else -1.0)
+				var b0 := atan2(tg.pos.x - u.pos.x, tg.pos.y - u.pos.y) - 0.6 * signf(turn)
+				for i in n:
+					var z := _base(u)
+					z.merge({"kind": "beam", "pos": u.pos, "ang": b0 + float(i) / n * TAU, "len": float(v.get("len", 26)) * maxf(1.0, S * 0.5),
+						"w": float(v.get("width", 2.2)), "delay": 1.0, "dur": float(v.get("dur", 4)), "turn": turn, "dmg": v.get("dmg", 0.5), "col": Color("#fff1b8")})
+					Combat.add_zone(B, z)
+				B.play_react(u, "special")
+				B.sfx("still", 1.0, u)
+			if a.t > 1.0 + float(v.get("dur", 4)):
+				_done(u, 1.0)
+		"ring":
+			if a.step == 0:
+				a.step = 1
+				for i in int(v.get("count", 1)):
+					B.schedule(i * 0.9, _ring_wave.bind(B, u, v))
+				B.play_react(u, "special")
+				if not B.flags.has("ring_hint"):
+					B.flags["ring_hint"] = true
+					B.hud.hint("Shockwave rings: dodge through them or get launched.")
+			if a.t > 1.0:
+				_done(u, 1.0)
+		"shield":
+			if a.step == 0:
+				a.step = 1
+				if u.data.get("shield_phase", -1) == u.data.phase:
+					_done(u, 0.2)
+					return
+				u.data["shield_phase"] = u.data.phase
+				var adds := []
+				var n: int = int(v.get("n", 4))
+				for i in n:
+					var an := float(i) / n * TAU
+					var R := 14.0 + S * 2.0
+					var p: Vector2 = u.pos + Vector2(cos(an), sin(an)) * R
+					var s2 = B.spawn_crystal(p, u.faction) if v.get("until", "adds") == "crystals" else B.spawn_troop(v.get("troop", "revenant"), p, u.faction, {"force": true, "elite": true})
+					if s2:
+						adds.append(s2)
+						u.data.adds.append(s2)
+				u.data["shield_adds"] = adds
+				u.data["warded"] = true
+				B.hud.banner("Warded", "Break the anchor crystals" if v.get("until", "adds") == "crystals" else "Take down the ward-bearers", 2.5)
+				B.sfx("still", 1.0, u)
+				B.play_react(u, "special")
+			if a.t > 1.2:
+				_done(u, 1.0)
+		"echoes":
+			if a.step == 0:
+				a.step = 1
+				for i in int(v.get("n", 3)):
+					var an := float(i) / float(v.get("n", 3)) * TAU
+					var e = B.spawn_troop("echo", tg.pos + Vector2(cos(an), sin(an)) * 7.0, u.faction, {"force": true})
+					if e:
+						u.data.adds.append(e)
+						B.schedule(14.0, B.remove_unit.bind(e))
+				B.sfx("still", 1.0, u)
+				B.play_react(u, "special")
+			if a.t > 0.8:
+				_done(u, 1.0)
 		_:
 			_done(u, 0.5)
+
+static func _ring_wave(B, u: Unit, v: Dictionary) -> void:
+	if u.dead:
+		return
+	var z := _base(u)
+	z.merge({"kind": "ring", "pos": u.pos, "delay": 0.5, "speed": float(v.get("speed", 12)), "maxR": float(v.get("maxR", 30)), "dmg": v.get("dmg", 1.2), "col": u.fx_col, "knock": 8.0, "launch": 6.0})
+	Combat.add_zone(B, z)

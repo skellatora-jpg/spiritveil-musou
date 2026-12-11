@@ -123,6 +123,14 @@ static func use_art(B, u: Unit, id: String) -> void:
 				var al := dd.dot(f)
 				if al > -1.0 and al < 13.0 and absf(dd.x * f.y - dd.y * f.x) < 2.6:
 					Combat.apply_hit(B, u, t, {"dmg": 3.2, "knock": 6.0, "launch": 7.0, "musouGain": 2.0}, 1.0)
+			for z in B.zones:
+				if z.kind in ["still", "pollen", "web"]:
+					var dz: Vector2 = z.pos - start
+					var al2 := dz.dot(f)
+					if al2 > -z.r and al2 < 12.0 + z.r and absf(dz.x * f.y - dz.y * f.x) < z.r:
+						z["shattered"] = true
+						B.fx.burst(Vector3(z.pos.x, u.y + 1.0, z.pos.y), Color("#eef2ff"), 24, 9.0)
+						B.pop_text(u, "Shattered", Color("#eef2ff"))
 			var i := 0.0
 			while i < 12.0:
 				var p := start + f * i

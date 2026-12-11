@@ -330,12 +330,14 @@ static func add_zone(B, z: Dictionary) -> void:
 	B.zones.append(z)
 
 static func _in_zone(z: Dictionary, t: Unit) -> bool:
-	if z.kind == "line":
+	if z.kind == "line" or z.kind == "beam":
 		var f := Vector2(sin(z.ang), cos(z.ang))
 		var d: Vector2 = t.pos - z.pos
 		var al := d.dot(f)
 		return al > -1.0 and al < z.len and absf(d.x * f.y - d.y * f.x) < z.w + t.radius
 	return (t.pos - z.pos).length() < z.r + t.radius
+
+const PERSIST := ["still", "pollen", "web", "pull", "beam"]
 
 static func update_zones(B, dt: float) -> void:
 	for i in range(B.zones.size() - 1, -1, -1):
@@ -345,21 +347,84 @@ static func update_zones(B, dt: float) -> void:
 		B.fx.update_zone_marker(z, clampf(z.t / maxf(0.01, delay), 0.0, 1.0))
 		if z.t < delay:
 			continue
+		var kind: String = z.kind
+		if kind in PERSIST:
+			_persist(B, z, dt)
+			if z.t > delay + float(z.get("dur", 3.0)) or z.get("shattered", false):
+				z.node.queue_free()
+				B.zones.remove_at(i)
+			continue
+		if kind == "ring":
+			if _ring(B, z, dt):
+				z.node.queue_free()
+				B.zones.remove_at(i)
+			continue
 		if not z.get("done", false):
 			z["done"] = true
 			for t in B.query(z.pos, float(z.get("r", z.get("len", 10.0))) + 4.0):
 				if t.dead or not GameData.hostile(z.faction, t.faction) or t.inv > 0.0 or not _in_zone(z, t):
 					continue
-				var att = z.get("owner")
-				if att == null or att.dead:
-					att = B.zone_attacker(z)
-				var of: float = att.face
-				att.face = atan2(t.pos.x - z.pos.x, t.pos.y - z.pos.y)
-				apply_hit(B, att, t, {"dmg": z.get("dmg", 1.0), "knock": z.get("knock", 6.0), "launch": z.get("launch", 5.0), "unblockable": z.get("unblockable", false)}, 1.0)
-				att.face = of
+				_zone_hit(B, z, t, z.pos, {"dmg": z.get("dmg", 1.0), "knock": z.get("knock", 6.0), "launch": z.get("launch", 5.0), "unblockable": z.get("unblockable", false)})
 			B.fx.zone_burst(z)
 			B.shake(0.18)
 			B.sfx("heavy", 0.5, null)
 		if z.t > delay + 0.15:
 			z.node.queue_free()
 			B.zones.remove_at(i)
+
+static func _zone_hit(B, z: Dictionary, t: Unit, from: Vector2, m: Dictionary) -> void:
+	var att = z.get("owner")
+	if att == null or not is_instance_valid(att) or att.dead:
+		att = B.zone_attacker(z)
+	var of: float = att.face
+	att.face = atan2(t.pos.x - from.x, t.pos.y - from.y)
+	apply_hit(B, att, t, m, 1.0)
+	att.face = of
+
+## Fields that last a while: stillness (slow + drain Musou), pollen, webs (heavy slow), pulls, sweeping beams.
+static func _persist(B, z: Dictionary, dt: float) -> void:
+	var kind: String = z.kind
+	z["tick"] = z.get("tick", 0.0) - dt
+	var tick: bool = z.tick <= 0.0
+	if tick:
+		z.tick = 0.5
+	if kind == "beam":
+		z.ang += float(z.get("turn", 1.0)) * dt
+		z.node.rotation.y = z.ang
+	var R: float = z.get("r", z.get("len", 10.0))
+	for t in B.query(z.pos, R + 3.0):
+		if t.dead or not GameData.hostile(z.faction, t.faction) or not _in_zone(z, t):
+			continue
+		match kind:
+			"still", "pollen":
+				t.data["slow_t"] = 0.25
+				t.data["slow"] = 0.45
+				t.musou = maxf(0.0, t.musou - 7.0 * dt)
+				if tick and t.inv <= 0.0:
+					damage_raw(B, t, float(z.get("dmg", 8.0)), z.get("owner"))
+			"web":
+				t.data["slow_t"] = 0.25
+				t.data["slow"] = 0.2
+			"pull":
+				var d: Vector2 = z.pos - t.pos
+				if d.length() > 1.0 and not t.rooted:
+					t.pos += d.normalized() * float(z.get("force", 8.0)) * dt
+			"beam":
+				var last: float = t.data.get("beam_hit", -9.0)
+				if B.time - last > 0.4 and t.inv <= 0.0:
+					t.data["beam_hit"] = B.time
+					_zone_hit(B, z, t, z.pos, {"dmg": z.get("dmg", 0.5), "knock": 3.0, "launch": 0.0, "unblockable": true})
+
+## An expanding shockwave: anything on the wavefront gets launched unless it's dodging (i-frames).
+static func _ring(B, z: Dictionary, _dt: float) -> bool:
+	var r: float = (z.t - float(z.get("delay", 0.5))) * float(z.get("speed", 12.0))
+	var maxr: float = z.get("maxR", 30.0)
+	z.node.scale = Vector3(maxf(0.1, r), 1.0, maxf(0.1, r))
+	for t in B.query(z.pos, r + 2.0):
+		if t.dead or not GameData.hostile(z.faction, t.faction) or z.hit.has(t.id) or t.inv > 0.0 or t.air:
+			continue
+		var d: float = t.pos.distance_to(z.pos)
+		if d > r - 1.2 and d < r + 0.6:
+			z.hit[t.id] = true
+			_zone_hit(B, z, t, z.pos, {"dmg": z.get("dmg", 1.2), "knock": z.get("knock", 8.0), "launch": z.get("launch", 6.0), "unblockable": true})
+	return r >= maxr

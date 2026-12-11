@@ -76,9 +76,45 @@ static func _blade(length: float, width: float, curve: float, mat: Material) -> 
 	mi.material_override = mat
 	return mi
 
+## Meshy-made props (tools/prep_weapon.py): grip at the origin, pointing +Y, untextured.
+## Each gets a two-tone material: [split_y, band, handle colour, metal is the character's weapon colour].
+const MESHY := {
+	"greatsword": [0.12, 0.0, Color("#3a2a20")],
+	"spear": [1.0, 0.0, Color("#d8cfc0")],
+	"hammer": [0.68, 0.0, Color("#5a4030")],
+	"bow": [-9.0, 0.11, Color("#e6eef2")],
+}
+
+static func _meshy(type: String, col: Color, glow: float, length_mul: float) -> Node3D:
+	var path := "res://assets/weapons/%s.glb" % type
+	if not ResourceLoader.exists(path):
+		return null
+	var inst := (load(path) as PackedScene).instantiate() as Node3D
+	var cfg: Array = MESHY[type]
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/weapon_twotone.gdshader")
+	mat.set_shader_parameter("split_y", cfg[0])
+	mat.set_shader_parameter("split_band", cfg[1])
+	mat.set_shader_parameter("handle_col", cfg[2])
+	mat.set_shader_parameter("metal_col", col.lightened(0.15))
+	mat.set_shader_parameter("glow_col", col)
+	mat.set_shader_parameter("glow", glow * 1.5)
+	if type == "bow":
+		mat.set_shader_parameter("metal_metallic", 0.2)
+		mat.set_shader_parameter("metal_rough", 0.5)
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).material_override = mat
+	inst.scale = Vector3.ONE * length_mul
+	return inst
+
 static func make(type: String, col: Color, glow: float, length_mul := 1.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon"
+	if MESHY.has(type):
+		var w := _meshy(type, col, glow, length_mul)
+		if w:
+			root.add_child(w)
+			return root
 	match type:
 		"sabre":
 			var s: PackedScene = load("res://assets/env/wooden_handle_saber/wooden_handle_saber.gltf")

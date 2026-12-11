@@ -3,10 +3,21 @@
 Next session: open this repo and say **"Continue the Spiritveil Godot rebuild from docs/HANDOFF.md."**
 The work lives on the `godot-rebuild` branch until it's merged.
 
-## Where it's at (11 Dec 2026)
+## Where it's at (11 Dec 2026, second session)
 
-Mission 1, *White Splinter*, plays start to finish in Godot 4.7 with real assets. The test
-pilot wins it in about 2.5 minutes (120 to 165 KOs, 0 refugees lost) with no script errors.
+Mission 1, *White Splinter*, plays start to finish in Godot 4.7 with real assets, from a title
+screen and hero select. The test pilot wins it in under 3 minutes (about 250 KOs) with no script
+errors, and all six heroes are playable.
+
+New this session:
+- **Crowds:** troops are drawn from baked vertex animation (`tools/bake_vat.py`, `scripts/battle/crowd.gd`), one draw call for all of them. Cap went from 170 to 450 and base garrisons are 2.5x bigger. Officers, heroes and bosses keep full skinned models.
+- **Meshy weapons:** greatsword (Rovan), bow (Gwynir), spear (Elias), hammer (Brom) in `assets/weapons/`, cleaned up with `tools/prep_weapon.py` and given a two-tone metal and handle material. Rhyza's orb stays a built glow effect. Kaede keeps the scanned CC0 sabre.
+- **Revenant Alpha** is a real textured, rigged Meshy wolf (`assets/characters/alpha/`) with walk, pounce, howl and death. Its run clip wouldn't download (Meshy kept erroring), so the walk stands in.
+- **Every boss pattern is ported:** stillness and pollen fields (Kaede's Oath Cut breaks them), webs, pulls, sweeping beams, shockwave rings (dodge through them), ward shields with breakable anchor crystals, and echo clones.
+- **Grass:** patchy meadow with a tall seed-grass layer, no grid rows.
+- **Title screen, hero select and settings** (graphics, music volume, shake, damage numbers, spoken lines), saved to `user://settings.cfg`. Story mode locks Mission 1 to Kaede, Free Battle lets you pick anyone.
+- **Performance:** wall and prop collision now uses a spatial grid. Unit physics went from about 70% of the frame to about 7%.
+- **Music is free now:** ACE-Step 1.5 on your own PC (see Music).
 
 - **Engine:** Godot 4.7 stable, Forward+. The project is in `godot/`. The browser prototype is still at the repo root as reference.
 - **Characters:** all six Meshy heroes and the Haven footman are in, rigged, with every clip merged into one GLB each (`godot/assets/characters/<id>/<id>.glb`).
@@ -16,7 +27,8 @@ pilot wins it in about 2.5 minutes (120 to 165 KOs, 0 refugees lost) with no scr
 
 ## Running it
 
-Open `godot/project.godot` in Godot 4.7 and press F5. First click captures the mouse, Esc frees it.
+Open `godot/project.godot` in Godot 4.7 and press F5. You land on the title screen. In battle the
+first click captures the mouse and Esc frees it. On the results screen, Enter plays again and Esc goes back to the title.
 
 Controls: WASD to move, mouse or arrow keys to look, left click (J) attacks, right click (K) charges,
 Space dodges, Shift guards, L for Musou, E for the Veil Art, Tab recentres the camera. Gamepad works too.
@@ -28,11 +40,14 @@ Command line test hooks (after `--`):
 | `--mission=m1 --hero=rovan` | pick mission and hero |
 | `--autoplay` | a test pilot plays the mission (kept alive so it reaches the end) |
 | `--quit-after=400` | quit after N seconds and print a progress report every 10 s |
-| `--photo=hero\|crowd\|wide --out=/tmp/x.jpg` | frame a shot, render, save, quit |
+| `--photo=hero\|crowd\|wide\|boss --out=/tmp/x.jpg` | frame a shot, render, save, quit |
+| `--boss-test=archiveAnchor` | drop that boss next to the pilot and log which patterns it uses |
+| `--profile` | print how long each part of the frame takes, every 10 s |
+| `--menu-shot=/tmp/x.jpg --menu-page=select` | screenshot the title or hero select |
 | `--quality=low\|high\|ultra` | ultra turns on SDFGI and SSIL |
 | `--debug-scatter` | print how many props were placed |
 
-Headless logic test: `godot --headless --path godot -- --autoplay --quit-after=400`
+Any of the battle flags skips the menus. Headless logic test: `godot --headless --path godot -- --autoplay --quit-after=400`
 
 ## File map (godot/)
 
@@ -49,8 +64,12 @@ Headless logic test: `godot --headless --path godot -- --autoplay --quit-after=4
 | `scripts/battle/mission_script.gd` | trigger and action runner for `data/missions.json` |
 | `scripts/battle/char_model.gd` | GLB wrapper: height, root motion strip, clip mapping, outline, tint, weapon socket |
 | `scripts/battle/weapons.gd`, `fx.gd`, `sfx.gd`, `voice.gd` | props, effects, placeholder sounds, OS text-to-speech |
+| `scripts/battle/crowd.gd`, `crowd_model.gd` | baked-animation crowd renderer and the per-soldier animation state |
+| `scripts/battle/prop_model.gd` | non-character units (anchor crystals) |
 | `scripts/ui/hud.gd` | HUD, minimap, dialogue, banners, results |
-| `shaders/` | terrain splat, grass field, outline |
+| `scripts/ui/title.gd` | title, hero select, settings |
+| `shaders/` | terrain splat, grass field, outline, crowd (VAT), weapon two-tone |
+| `assets/crowd/footman/` | baked footman animation textures (rebuild with `python tools/bake_vat.py godot/assets/characters/footman/footman.glb godot/assets/crowd/footman`) |
 | `data/*.json` | exported from the prototype's `data/*.js` by `node tools/export_data.mjs` |
 | `data/music_cues.json` | music prompts per mission and state |
 
@@ -63,30 +82,34 @@ Headless logic test: `godot --headless --path godot -- --autoplay --quit-after=4
 
 ## Music
 
-The music system is built; the tracks aren't generated yet. The plan is **ElevenLabs Music**
-(trained on licensed music, cleared for commercial use on paid plans; check their Music Terms for your tier).
+The music system is built; the tracks still need generating, on your PC. The tool is **ACE-Step 1.5**:
+free, open source (MIT licence, fine to use in a game you sell), and it runs locally on a GPU with
+under 4 GB of VRAM. It also works on CPU, just slowly.
 
-1. Get an ElevenLabs API key on a paid plan.
-2. `export ELEVENLABS_API_KEY=...` then `python tools/make_music.py`
-3. Optional and free: `pip install demucs` first. Battle and boss cues then get split into a
+1. Install Python 3.11 and `uv` (https://docs.astral.sh/uv/).
+2. Somewhere outside this repo: `git clone https://github.com/ACE-Step/ACE-Step-1.5.git`, then `cd ACE-Step-1.5` and `uv sync`.
+3. Start its server and leave it running: `uv run acestep-api` (the first run downloads the model).
+4. From this repo: `python tools/make_music.py`. Use `--takes 3 m1_boss` to get several versions of one cue to choose from.
+5. Optional, also free: `pip install demucs` first. Battle and boss cues then get split into a
    no-drums track plus a drum layer that fades in as the fight gets heavier.
 
-Prompts live in `godot/data/music_cues.json`, one set per mission plus shared menu, story,
-victory and defeat cues. Each new mission needs `explore`, `battle` and `boss` entries.
-If the API rejects a field, check their compose docs and adjust `compose()` in the script.
+Prompts, tempos and keys live in `godot/data/music_cues.json`, one set per mission plus shared
+menu, story, victory and defeat cues. Each new mission needs `explore`, `battle` and `boss` entries.
+The script was tested against a stand-in server built from ACE-Step's API docs, not the real one yet,
+so if the first real run complains, the fix will be in `ace_step()` in the script.
+`--elevenlabs` is still there as a paid option if that ever changes.
 
 ## Next steps, in order
 
-1. **Generate the music** (above).
-2. **Weapon props from Meshy** (50 credits left). Kaede uses a scanned CC0 sabre. Everyone else has built blade meshes. Needed: greatsword, bow, spear, hammer, orb focus. Then tune the hand offsets in `battle.gd` `_attach_hero_model`.
-3. **Boss and beast models.** Revenant Alpha and Revenant Hound are quadrupeds in the novel. Right now the Alpha is a scaled spectral footman and hounds use the footman rig. Make a wolf with Meshy (quadruped rig plus quadruped animations), then Vilebloom, Aureon and the Archive Anchor as meshy-7.1 hero assets.
-4. **Crowds:** bake the footman clips to vertex animation textures and draw troops with MultiMesh so the field can hold 300 to 600 soldiers. It's capped at 170 skinned troops for now, and distant troops already skip animation.
-5. **Grass polish:** rows are visible up close. Add per-instance jitter on the CPU side or a hex grid, plus a second, sparser tall-grass layer.
-6. **Game shell:** title, camp and roster screens, party switching (the prototype has it), save/load, the collector and roguelite layer (design spec M3).
-7. **Missions 2 to 12:** only m1 is fully scripted in data. The design spec has the campaign outline.
-8. Unported boss patterns (still, beam, pull, shield, echoes, web, ring) currently fall back to a slam.
-9. Real SFX: drop files in `godot/assets/sfx/<name>.ogg` and they replace the synthesised ones automatically.
-10. Voice: the OS text-to-speech works now. For real voices, ElevenLabs or Piper batch generation into `assets/voice/`.
+1. **Generate the music** on your PC (above), then listen in game and tweak prompts.
+2. **Party switching** (the prototype has it): bring a second hero and swap mid-battle.
+3. **Missions 2 to 12:** only m1 is scripted. The design spec has the campaign outline. Each needs map data, a script, music cues and a boss model.
+4. **Boss models** for Vilebloom, Aureon and the Archive Anchor (meshy-7.1 hero assets), once there are Meshy credits again. The other bosses use a spectral footman stand-in. Revenant hounds also still use the footman rig.
+5. **More crowd types:** only the footman is baked. Bake archers with a bow and unarmed refugees as separate crowds (`bake_vat.py --weapon none`) so they stop carrying swords.
+6. **Game shell, part two:** camp, save and load, the collector and roguelite layer (design spec M3).
+7. Real SFX: drop files in `godot/assets/sfx/<name>.ogg` and they replace the synthesised ones automatically.
+8. Voice: the OS text-to-speech works now. For real voices, Kokoro or Piper (both free) batch generated into `assets/voice/`.
+9. Elias needs a painted portrait; the select screen shows his initials for now.
 
 On Unreal: it's an option for specific things like high-end cinematics later, but moving the whole
 game would throw away the working Godot build. Godot stays the main engine unless that changes.
@@ -120,4 +143,14 @@ Animation clips (task ids; each is one action):
 - **Brom:** idle 01a262f1-ebc9-73d6-9571-1654a01200b5 · hammer swing 01a262f1-ee02-73ec-bf39-a61261f494d2 · combo 01a262f1-ef86-728b-ab8d-5fdc91a41b21 · ground slam 01a262f1-f108-7550-9796-4815f19b72f2 · dodge 01a262f1-f2a3-733e-ac35-107c632cffb2 · hit 01a262f1-f467-7591-84bf-62fb2a1032e0
 - **Haven Footman:** idle 01a262f1-f5f7-7453-8ea9-bcaae57058c3 · attack 01a262f1-f7c6-7407-8cd7-b726078a624f · hit 01a262f1-f975-7453-8d87-5cf5a84e3035 · knockdown 01a262f1-fafb-76ec-8940-e9e64b53b4b9 · dead 01a262f1-fc53-7160-b191-aaa3553b0360
 
-Weapons aren't part of the meshes, by design. Make the sabre, greatsword, bow, spear, hammer and orb as separate props attached to the right-hand bone (`BoneAttachment3D`), from Meshy props (meshy-t2) or Blender.
+Weapons aren't part of the character meshes, by design; they attach to the right-hand bone.
+
+| Prop / creature | Meshy task(s) |
+|---|---|
+| Greatsword | 01a2639d-edf2-7789-a425-9c696693ebdc |
+| Bow | 01a2639d-f978-7723-8446-53af14142e7f |
+| Spear | 01a2639e-0425-74fa-925c-95a4b213c34a |
+| War hammer | 01a2639e-0dbe-71e2-8b14-e7a7125000f3 |
+| Revenant Alpha wolf | model 01a2639e-1830-7335-bd27-2cd1b48af6e7 · textured 01a263a4-a8e2-7018-a08c-cae7de0eec8d · rigged (quadruped) 01a263a7-873e-751b-b50c-d3bc0e5d969a · pounce 01a263a7-cf08-72d0-a005-2f40d532db40 · howl 01a263a7-d15a-71d3-9c8f-3a5bd9dae2cf · death 01a263a7-d408-7314-a001-6e49b9da538f |
+
+Meshy credits left: 1.
