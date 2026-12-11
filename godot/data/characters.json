@@ -1359,7 +1359,7 @@
    "name": "Elias Mercer",
    "title": "Saint Elian of the Measured Hand",
    "faction": "compact",
-   "portrait": null,
+   "portrait": "assets/art/elias.jpg",
    "color": "#ffe9a8",
    "voice": "elias",
    "bio": "An Earth-born paramedic from Seattle, reborn as a Haven Saint. He treated this world like a mass-casualty shift. Somewhere along the way he stopped counting.",

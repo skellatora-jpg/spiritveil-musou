@@ -99,7 +99,7 @@ func _ready() -> void:
 	hud.set_hero(cdef)
 	if mission.has("start_title"):
 		hud.banner(mission.title, "")
-	if not GameData.scene(mission.get("intro", [])).is_empty():
+	if photo == "" and not GameData.scene(mission.get("intro", [])).is_empty():
 		_intro.call_deferred()
 
 func _intro() -> void:
@@ -1626,10 +1626,10 @@ func _photo_camera() -> bool:
 			cam.global_position = u.pos3() - f * 4.0 + Vector3(-3.5, 3.2, 0)
 			cam.look_at(u.pos3() + f * 7.0 + Vector3(0, 1.4, 0))
 		"portrait":
-			var side := Vector3(cos(u.face), 0, -sin(u.face))
-			cam.global_position = u.pos3() + f * 1.15 + side * 0.35 + Vector3(0, 1.62, 0)
-			cam.look_at(u.pos3() + Vector3(0, 1.52, 0))
-			cam.fov = 38.0
+			cam.global_position = u.pos3() + f * 1.5 + Vector3(0, 1.5, 0)
+			cam.look_at(u.pos3() + Vector3(0, 1.42, 0))
+			cam.fov = 34.0
+			hud.visible = false
 		"wide":
 			cam.global_position = u.pos3() + Vector3(30, 28, -40)
 			cam.look_at(u.pos3() + Vector3(0, 0, -40))

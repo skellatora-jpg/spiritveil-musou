@@ -726,3 +726,11 @@ for vi, vol in enumerate(ORDER):
             m['unlocks'] = [_flat[n + 1]] if n + 1 < len(_flat) else []
             m['recLv'] = min(30, 1 + n)
 M.sort(key=lambda m: m['num'])
+
+# the old missions' chapter labels, now that the new ones sit between them
+CHAPTERS = {'m2': 'Vol. I, Ch. 3', 'm4': 'Vol. I, Ch. 10-11', 'm5': 'Vol. I, Ch. 13', 'm6': 'Vol. II, Ch. 2-3',
+            'm7': 'Vol. II, Ch. 4 and 6', 'm8': 'Vol. II, Ch. 7-8', 'm10': 'Vol. II, Ch. 11 and 18',
+            'm11': 'Vol. III, Ch. 9 and 11', 'm12': 'Vol. III, Ch. 13-18'}
+for m in M:
+    if m['id'] in CHAPTERS:
+        m['chapter'] = CHAPTERS[m['id']]

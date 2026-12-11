@@ -167,3 +167,23 @@ Meshy credits left: 1.
 - The new music cues (common_explore/battle/boss plus a few special tracks) are in `music_cues.json`. Generate them with `tools/make_music.py` (ACE-Step) on a PC that has a GPU.
 - Windows build steps: in `godot/`, run `godot --headless --export-release "Windows" ../build/windows/Spiritveil.exe`. Then in `installer/`, run `makensis -DVERSION=x -DSRC=../build/windows spiritveil.nsi`. The build is over GitHub's 100 MB file limit, so `build/` stays out of git. This session can't create GitHub Releases. To publish them, the owner has to set up a release workflow themselves.
 - Still to do: party switching, more crowd types (archers, refugees), boss models for the rest, an Elias portrait, and the roguelite collector layer.
+
+## Session 4: the story pass (12 Dec 2026)
+
+- **33 missions.** 21 new ones from the novels sit between the old 12. Order, numbering and unlocks come from `ORDER`
+  in `tools/campaign_more.py`; the loader in `game_data.gd` applies it, so mission 1 (still in `missions.json`) joins in.
+  The campaign page groups missions by volume. See `docs/STORY_MAP.md` for which chapters each covers and the
+  continuity choices made where the drafts disagree.
+- **Cutscenes.** `tools/make_story.py` writes `data/story.json`. `<id>_in` and `<id>_out` are found by name. The
+  prologue is glued onto `m1_in`. Mid-battle scenes run from a mission action `{"scene": name}`.
+- **Acting.** `assets/anim/<char>.json/.bin` hold 55 clips retargeted from the CC0 Universal Animation Library
+  (`tools/retarget_ual.py`). Use `{"anim": [tag, clip]}` and `{"walk": [tag, x, z, style]}` in scenes.
+- **New mission knobs.** Officer and boss spawns take `name` and `title` to reuse a stat block under another name.
+  Bases take `keeperHp` (multiplier on the base captain's health) for places you have to defend.
+- **Tests.** Every mission wins on autoplay: `godot --headless --fixed-fps 60 --path . -- --autoplay --mission=<id>
+  --hero=<required hero> --quit-after=900`. `/tmp/runm.sh` in the working box did this in a loop.
+- **Photo modes.** `--photo=portrait` frames the hero's face (used for the Elias portrait).
+
+Still to do: Meshy models for the bosses that borrow hero rigs (the user is doing these), real music tracks from
+ACE-Step (`tools/make_music.py` on the user's PC, then drop the mp3s into `assets/music`), and a visual pass on the
+cutscenes on a real GPU.

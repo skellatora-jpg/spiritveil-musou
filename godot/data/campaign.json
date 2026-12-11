@@ -367,7 +367,7 @@
    "vol": 1,
    "num": 3,
    "title": "Direfang at the Milestone",
-   "chapter": "Vol. I, Ch. 3-4",
+   "chapter": "Vol. I, Ch. 3",
    "biome": "highlands",
    "size": 360,
    "art": "assets/art/rovan.jpg",
@@ -1485,16 +1485,22 @@
        ]
       },
       {
+       "setBase": [
+        "chapel",
+        "compact"
+       ]
+      },
+      {
        "spawnBoss": {
         "id": "saintElian",
-        "x": 150,
-        "z": -140,
+        "x": 175,
+        "z": -90,
         "troops": [
          {
           "troop": "measuredRifle",
-          "n": 8,
-          "x": 150,
-          "z": -140,
+          "n": 6,
+          "x": 178,
+          "z": -84,
           "faction": "haven"
          }
         ]
@@ -2611,7 +2617,7 @@
    "vol": 1,
    "num": 9,
    "title": "The Web Court",
-   "chapter": "Vol. I, Ch. 8-11",
+   "chapter": "Vol. I, Ch. 10-11",
    "biome": "mire",
    "size": 360,
    "art": "assets/art/nymra.jpg",
@@ -3304,7 +3310,7 @@
    "vol": 1,
    "num": 11,
    "title": "Bellfort Under Bloom",
-   "chapter": "Vol. I, Ch. 13-18",
+   "chapter": "Vol. I, Ch. 13",
    "biome": "thornwardBloom",
    "size": 380,
    "art": "assets/art/vilebloom.jpg",
@@ -5170,7 +5176,7 @@
    "vol": 2,
    "num": 16,
    "title": "The Fanghold Vote",
-   "chapter": "Vol. II, Ch. 4-6",
+   "chapter": "Vol. II, Ch. 4 and 6",
    "biome": "highlands",
    "size": 380,
    "art": "assets/art/rovan.jpg",
@@ -5938,7 +5944,7 @@
    "vol": 2,
    "num": 18,
    "title": "Crown Reef Rising",
-   "chapter": "Vol. II, Ch. 7-9",
+   "chapter": "Vol. II, Ch. 7-8",
    "biome": "slimeSea",
    "size": 380,
    "art": "assets/art/orphion.jpg",
@@ -7553,7 +7559,7 @@
    "vol": 2,
    "num": 23,
    "title": "The Earthfall Lens",
-   "chapter": "Vol. II, Ch. 11-18",
+   "chapter": "Vol. II, Ch. 11 and 18",
    "biome": "archive",
    "size": 400,
    "art": "assets/art/earthfall_radio.jpg",
@@ -7930,7 +7936,8 @@
           "z": -150,
           "faction": "haven"
          }
-        ]
+        ],
+        "hpMul": 0.3
        }
       },
       {
@@ -9886,7 +9893,7 @@
    "vol": 3,
    "num": 30,
    "title": "Sunspire Siege",
-   "chapter": "Vol. III, Ch. 1-11",
+   "chapter": "Vol. III, Ch. 9 and 11",
    "biome": "haven",
    "size": 420,
    "art": "assets/art/sunknights.jpg",
@@ -11015,7 +11022,7 @@
    "vol": 3,
    "num": 33,
    "title": "Aureon Unblinking",
-   "chapter": "Vol. III, Ch. 12-17",
+   "chapter": "Vol. III, Ch. 13-18",
    "biome": "archive",
    "size": 360,
    "art": "assets/art/aureon.jpg",
