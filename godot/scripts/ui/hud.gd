@@ -1,0 +1,385 @@
+class_name HUD
+extends CanvasLayer
+## Battle HUD, built in code so it scales with the window. Player-facing text in here is
+## kept short and plain on purpose.
+
+var B
+var root: Control
+var portrait: TextureRect
+var name_lbl: Label
+var hp_bar: ProgressBar
+var musou_bar: ProgressBar
+var art_lbl: Label
+var ko_lbl: Label
+var combo_lbl: Label
+var obj_box: VBoxContainer
+var toast_box: VBoxContainer
+var banner_title: Label
+var banner_sub: Label
+var banner_panel: Control
+var hint_lbl: Label
+var bark_panel: PanelContainer
+var bark_portrait: TextureRect
+var bark_name: Label
+var bark_text: Label
+var boss_panel: Control
+var boss_name: Label
+var boss_bar: ProgressBar
+var minimap: Minimap
+var end_panel: PanelContainer
+var _bark_queue: Array = []
+var _bark_t := 0.0
+var _banner_t := 0.0
+var _hint_t := 0.0
+var _combo_t := 0.0
+
+func _init(battle) -> void:
+	B = battle
+	layer = 5
+
+func _ready() -> void:
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_build_player_panel()
+	_build_right()
+	_build_center()
+	_build_bark()
+	_build_boss()
+
+func _style(c: Color, radius := 6, border := Color(0, 0, 0, 0)) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(radius)
+	if border.a > 0:
+		s.border_color = border
+		s.set_border_width_all(2)
+	return s
+
+func _bar(fill: Color, h := 16) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(340, h)
+	b.add_theme_stylebox_override("background", _style(Color(0, 0, 0, 0.55), 3, Color(1, 1, 1, 0.18)))
+	b.add_theme_stylebox_override("fill", _style(fill, 3))
+	b.max_value = 1.0
+	b.step = 0.0001
+	return b
+
+func _label(size: int, col := Color.WHITE, outline := 6) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_constant_override("outline_size", outline)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	return l
+
+func _build_player_panel() -> void:
+	var box := HBoxContainer.new()
+	box.position = Vector2(28, 24)
+	box.add_theme_constant_override("separation", 14)
+	root.add_child(box)
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(96, 96)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	box.add_child(portrait)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	box.add_child(v)
+	name_lbl = _label(26)
+	v.add_child(name_lbl)
+	hp_bar = _bar(Color("#4ad07a"), 18)
+	v.add_child(hp_bar)
+	musou_bar = _bar(Color("#ff9a3a"), 12)
+	v.add_child(musou_bar)
+	art_lbl = _label(16, Color("#d8d0ff"), 4)
+	v.add_child(art_lbl)
+
+func _build_right() -> void:
+	minimap = Minimap.new()
+	minimap.B = B
+	minimap.custom_minimum_size = Vector2(250, 250)
+	minimap.size = Vector2(250, 250)
+	minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	minimap.position = Vector2(-278, 24)
+	root.add_child(minimap)
+	ko_lbl = _label(34, Color("#ffe6a0"), 8)
+	ko_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	ko_lbl.position = Vector2(-278, 284)
+	ko_lbl.custom_minimum_size = Vector2(250, 0)
+	ko_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	root.add_child(ko_lbl)
+	combo_lbl = _label(54, Color("#fff4d0"), 10)
+	combo_lbl.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	combo_lbl.position = Vector2(-320, -60)
+	combo_lbl.custom_minimum_size = Vector2(290, 0)
+	combo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	root.add_child(combo_lbl)
+	toast_box = VBoxContainer.new()
+	toast_box.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	toast_box.position = Vector2(-460, 20)
+	toast_box.custom_minimum_size = Vector2(430, 0)
+	toast_box.alignment = BoxContainer.ALIGNMENT_END
+	root.add_child(toast_box)
+
+func _build_center() -> void:
+	obj_box = VBoxContainer.new()
+	obj_box.position = Vector2(28, 150)
+	obj_box.add_theme_constant_override("separation", 4)
+	root.add_child(obj_box)
+	banner_panel = VBoxContainer.new()
+	banner_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	banner_panel.position = Vector2(-500, 150)
+	banner_panel.custom_minimum_size = Vector2(1000, 0)
+	banner_panel.modulate.a = 0.0
+	root.add_child(banner_panel)
+	banner_title = _label(64, Color("#fff0d8"), 12)
+	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_panel.add_child(banner_title)
+	banner_sub = _label(26, Color("#d8c8e8"), 6)
+	banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_panel.add_child(banner_sub)
+	hint_lbl = _label(20, Color("#e8f0ff"), 5)
+	hint_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hint_lbl.position = Vector2(-600, -70)
+	hint_lbl.custom_minimum_size = Vector2(1200, 0)
+	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(hint_lbl)
+
+func _build_bark() -> void:
+	bark_panel = PanelContainer.new()
+	bark_panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.04, 0.08, 0.78), 10, Color(1, 1, 1, 0.15)))
+	bark_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bark_panel.position = Vector2(28, -230)
+	bark_panel.custom_minimum_size = Vector2(640, 120)
+	bark_panel.visible = false
+	root.add_child(bark_panel)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	bark_panel.add_child(h)
+	bark_portrait = TextureRect.new()
+	bark_portrait.custom_minimum_size = Vector2(104, 104)
+	bark_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bark_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	h.add_child(bark_portrait)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	bark_name = _label(22, Color("#ffb8d8"))
+	v.add_child(bark_name)
+	bark_text = _label(22, Color.WHITE, 4)
+	bark_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bark_text.custom_minimum_size = Vector2(480, 0)
+	v.add_child(bark_text)
+
+func _build_boss() -> void:
+	boss_panel = VBoxContainer.new()
+	boss_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	boss_panel.position = Vector2(-450, -150)
+	boss_panel.custom_minimum_size = Vector2(900, 0)
+	boss_panel.visible = false
+	root.add_child(boss_panel)
+	boss_name = _label(24, Color("#ffe0e0"))
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_panel.add_child(boss_name)
+	boss_bar = _bar(Color("#d83a4a"), 18)
+	boss_bar.custom_minimum_size = Vector2(900, 18)
+	boss_panel.add_child(boss_bar)
+
+# ---------------------------------------------------------------- API used by the battle
+func set_hero(cdef: Dictionary) -> void:
+	name_lbl.text = cdef.get("name", "")
+	var p: String = cdef.get("portrait", "")
+	if p != "":
+		portrait.texture = load("res://" + p)
+
+func toast(text: String, kind := "") -> void:
+	var col: Color = {"good": Color("#a8ffb8"), "bad": Color("#ff9a9a"), "enemy": Color("#ffb070"), "obj": Color("#ffe6a0")}.get(kind, Color.WHITE)
+	var l := _label(20, col, 5)
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	toast_box.add_child(l)
+	if toast_box.get_child_count() > 6:
+		toast_box.get_child(0).queue_free()
+	var tw := create_tween()
+	tw.tween_interval(4.0)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+
+func banner(title: String, sub := "", dur := 3.0) -> void:
+	banner_title.text = title
+	banner_sub.text = sub
+	_banner_t = dur
+	banner_panel.modulate.a = 1.0
+
+func hint(text: String) -> void:
+	hint_lbl.text = text
+	_hint_t = 7.0
+	hint_lbl.modulate.a = 1.0
+
+func bark(who: String, text: String, portrait_path: String, col: Color) -> void:
+	_bark_queue.append([who, text, portrait_path, col])
+	if not bark_panel.visible:
+		_next_bark()
+
+func _next_bark() -> void:
+	if _bark_queue.is_empty():
+		bark_panel.visible = false
+		return
+	var b = _bark_queue.pop_front()
+	bark_name.text = b[0]
+	bark_name.add_theme_color_override("font_color", b[3])
+	bark_text.text = b[1]
+	bark_portrait.texture = load("res://" + b[2]) if b[2] != "" else null
+	bark_portrait.visible = b[2] != ""
+	bark_panel.visible = true
+	_bark_t = clampf(1.6 + b[1].length() * 0.055, 2.5, 7.0)
+
+func combo(n: int) -> void:
+	combo_lbl.text = "%d hits" % n
+	combo_lbl.modulate.a = 1.0
+	combo_lbl.scale = Vector2.ONE * 1.15
+	_combo_t = 2.0
+
+func refresh_objectives() -> void:
+	for c in obj_box.get_children():
+		c.queue_free()
+	for o in B.objectives:
+		if o.get("done", false) and not o.get("main", false):
+			continue
+		var txt: String = o.text
+		if o.has("prog") and B.mission_script:
+			var p: String = B.mission_script.progress(o.prog)
+			if p != "":
+				txt += "  (" + p + ")"
+		var mark := "[x] " if o.get("done", false) else ("[!] " if o.get("main", false) else "[ ] ")
+		var l := _label(19, Color("#9aa0a8") if o.get("done", false) else (Color("#ffe6a0") if o.get("main", false) else Color("#e0e0e0")), 5)
+		l.text = mark + txt
+		obj_box.add_child(l)
+
+func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
+	end_panel = PanelContainer.new()
+	end_panel.add_theme_stylebox_override("panel", _style(Color(0.04, 0.03, 0.07, 0.88), 14, Color(1, 1, 1, 0.2)))
+	end_panel.set_anchors_preset(Control.PRESET_CENTER)
+	end_panel.position = Vector2(-330, -200)
+	end_panel.custom_minimum_size = Vector2(660, 400)
+	root.add_child(end_panel)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 10)
+	end_panel.add_child(v)
+	var t := _label(56, Color("#ffe6a0") if victory else Color("#ff9a9a"), 10)
+	t.text = "Victory" if victory else "Defeat"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var r := _label(22)
+	r.text = reason
+	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(r)
+	for line in ["KOs: %d" % stats.kos, "Best combo: %d" % stats.max_combo, "Officers beaten: %d" % stats.officers,
+			"Bases taken: %d" % stats.bases, "Time: %d:%02d" % [int(stats.time) / 60, int(stats.time) % 60]]:
+		var l := _label(22, Color("#e0e0e8"), 4)
+		l.text = line
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	var hintl := _label(18, Color("#a8a8c0"), 4)
+	hintl.text = "Press Enter to play again"
+	hintl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(hintl)
+
+func _process(dt: float) -> void:
+	if B == null or B.player == null:
+		return
+	var p: Unit = B.player
+	hp_bar.value = p.hp_pct()
+	var hp_fill: StyleBoxFlat = hp_bar.get_theme_stylebox("fill")
+	hp_fill.bg_color = Color("#4ad07a") if p.hp_pct() > 0.3 else Color("#e8503a")
+	musou_bar.value = p.musou / p.musou_max
+	var mf: StyleBoxFlat = musou_bar.get_theme_stylebox("fill")
+	mf.bg_color = Color("#ffd04a").lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)) if p.musou >= p.musou_max else Color("#ff9a3a")
+	art_lbl.text = "Art ready (E)" if p.art <= 0.0 else "Art in %ds" % ceili(p.art)
+	ko_lbl.text = "%d KOs" % B.stats.kos
+	if _combo_t > 0.0:
+		_combo_t -= dt
+		combo_lbl.scale = combo_lbl.scale.lerp(Vector2.ONE, dt * 10.0)
+		if _combo_t < 0.5:
+			combo_lbl.modulate.a = _combo_t / 0.5
+	if _banner_t > 0.0:
+		_banner_t -= dt
+		if _banner_t < 0.6:
+			banner_panel.modulate.a = _banner_t / 0.6
+	if _hint_t > 0.0:
+		_hint_t -= dt
+		if _hint_t < 1.0:
+			hint_lbl.modulate.a = _hint_t
+	if bark_panel.visible:
+		_bark_t -= dt
+		if _bark_t <= 0.0:
+			_next_bark()
+	var boss: Unit = B.active_boss
+	boss_panel.visible = boss != null and not boss.dead
+	if boss_panel.visible:
+		boss_name.text = boss.unit_name + ", " + boss.title
+		boss_bar.value = boss.hp_pct()
+	minimap.queue_redraw()
+
+
+class Minimap extends Control:
+	var B
+	const RANGE := 70.0
+
+	func _draw() -> void:
+		var s := size
+		var c := s * 0.5
+		draw_circle(c, s.x * 0.5, Color(0.03, 0.03, 0.06, 0.72))
+		var p: Unit = B.player
+		var yaw: float = B.cam_yaw
+		var k := (s.x * 0.5) / RANGE
+		# camera forward points up on the map
+		var fw := Vector2(sin(yaw), cos(yaw))
+		var rg := Vector2(-cos(yaw), sin(yaw))
+		var to_map := func(w: Vector2) -> Vector2:
+			var d := w - p.pos
+			return c + Vector2(d.dot(rg), -d.dot(fw)) * k
+		for w in B.world.walls:
+			if w.get("gate", false) and w.get("open", false):
+				continue
+			var a: Vector2 = to_map.call(Vector2(w.x, w.z))
+			if a.distance_to(c) < s.x * 0.5:
+				draw_circle(a, maxf(2.0, maxf(w.w, w.d) * k * 0.25), Color(0.6, 0.58, 0.62, 0.8))
+		for b in B.world.bases:
+			var a2: Vector2 = to_map.call(Vector2(b.x, b.z))
+			if a2.distance_to(c) < s.x * 0.5 - 6:
+				var col: Color = B.world.owner_color(b.owner)
+				draw_rect(Rect2(a2 - Vector2(7, 7), Vector2(14, 14)), col)
+				draw_rect(Rect2(a2 - Vector2(7, 7), Vector2(14, 14)), Color.BLACK, false, 1.5)
+		for u in B.units:
+			if u.dead or u == p:
+				continue
+			var a3: Vector2 = to_map.call(u.pos)
+			if a3.distance_to(c) > s.x * 0.5 - 3:
+				continue
+			var col2 := Color("#5aa8ff") if u.faction == "compact" else Color("#ff5a5a")
+			if u.kind == "civ":
+				col2 = Color("#a8ffb0")
+			var r2 := 2.0
+			if u.kind in ["officer", "hero"]:
+				r2 = 4.5
+			elif u.kind == "boss":
+				r2 = 7.0
+			draw_circle(a3, r2, col2)
+		var tgt = B.objective_target()
+		if tgt != null:
+			var a4: Vector2 = to_map.call(tgt)
+			var edge := c + (a4 - c).limit_length(s.x * 0.5 - 8)
+			draw_circle(edge, 6.0, Color("#ffe04a"))
+			draw_arc(edge, 9.0, 0, TAU, 20, Color.BLACK, 1.5)
+		# player arrow
+		var g := Vector2(sin(p.face), cos(p.face))
+		var dir := Vector2(g.dot(rg), -g.dot(fw))
+		var pts := PackedVector2Array([c + dir * 10.0, c + dir.rotated(2.5) * 7.0, c + dir.rotated(-2.5) * 7.0])
+		draw_colored_polygon(pts, Color.WHITE)
+		draw_arc(c, s.x * 0.5 - 1, 0, TAU, 64, Color(1, 1, 1, 0.35), 2.0)

@@ -1,0 +1,509 @@
+{
+ "BIOMES": {
+  "thornward": {
+   "name": "Thornward March",
+   "ground": [
+    "#5b6b4a",
+    "#6f7a55",
+    "#8a8466"
+   ],
+   "path": "#8a7a60",
+   "rock": "#6a6670",
+   "hills": 7,
+   "env": {
+    "zenith": "#2a2448",
+    "horizon": "#9a8aa8",
+    "fog": "#7a7088",
+    "fogRange": [
+     70,
+     230
+    ],
+    "sun": [
+     0.3,
+     0.6,
+     0.5
+    ],
+    "sunCol": "#f0d8c8",
+    "sky": "#a8a0c8",
+    "ground": "#4a4040",
+    "veil": "#d070ff"
+   },
+   "props": {
+    "tree": 60,
+    "deadTree": 70,
+    "rock": 90,
+    "grave": 120,
+    "ruin": 22
+   },
+   "music": {
+    "root": 110,
+    "scale": [
+     0,
+     3,
+     5,
+     7,
+     10
+    ]
+   }
+  },
+  "thornwardBloom": {
+   "name": "Thornward March: Verdant Rot",
+   "ground": [
+    "#3a4a2a",
+    "#5a2a3a",
+    "#4a5a2a"
+   ],
+   "path": "#5a4a3a",
+   "rock": "#4a3a4a",
+   "hills": 7,
+   "env": {
+    "zenith": "#1a1028",
+    "horizon": "#6a3a6a",
+    "fog": "#4a2a4a",
+    "fogRange": [
+     50,
+     190
+    ],
+    "sun": [
+     0.3,
+     0.5,
+     0.6
+    ],
+    "sunCol": "#e8b8d8",
+    "sky": "#a080b8",
+    "ground": "#3a2a2a",
+    "veil": "#8aff5a"
+   },
+   "props": {
+    "vine": 90,
+    "bloom": 80,
+    "deadTree": 60,
+    "rock": 60,
+    "grave": 70,
+    "ruin": 22
+   },
+   "music": {
+    "root": 98,
+    "scale": [
+     0,
+     1,
+     3,
+     6,
+     7
+    ]
+   }
+  },
+  "mire": {
+   "name": "Mire of Vey",
+   "ground": [
+    "#2a3a32",
+    "#344a3a",
+    "#22302a"
+   ],
+   "path": "#3a3a2a",
+   "rock": "#3a4040",
+   "hills": 3,
+   "water": -0.6,
+   "waterCol": "#1a2a2a",
+   "env": {
+    "zenith": "#101a1a",
+    "horizon": "#3a5a50",
+    "fog": "#2a3a38",
+    "fogRange": [
+     35,
+     160
+    ],
+    "sun": [
+     0.4,
+     0.7,
+     0.3
+    ],
+    "sunCol": "#c8e0c8",
+    "sky": "#80a8a0",
+    "ground": "#202820",
+    "veil": "#b07aff"
+   },
+   "props": {
+    "cypress": 140,
+    "reed": 160,
+    "lantern": 30,
+    "rock": 40,
+    "stilt": 10
+   },
+   "music": {
+    "root": 92,
+    "scale": [
+     0,
+     1,
+     5,
+     7,
+     8
+    ]
+   }
+  },
+  "sable": {
+   "name": "Sable Republic: Oakhaven Canals",
+   "ground": [
+    "#6a6a5a",
+    "#7a7462",
+    "#5a5a52"
+   ],
+   "path": "#9a8a72",
+   "rock": "#7a7068",
+   "hills": 1.5,
+   "water": -0.4,
+   "waterCol": "#2a4a5a",
+   "env": {
+    "zenith": "#2a3a6a",
+    "horizon": "#e8b88a",
+    "fog": "#b89a8a",
+    "fogRange": [
+     80,
+     260
+    ],
+    "sun": [
+     0.5,
+     0.7,
+     0.2
+    ],
+    "sunCol": "#ffe0b8",
+    "sky": "#a8c0e8",
+    "ground": "#5a4a40",
+    "veil": "#ff9ac8"
+   },
+   "props": {
+    "house": 60,
+    "tree": 30,
+    "crate": 50,
+    "ruin": 10
+   },
+   "music": {
+    "root": 116,
+    "scale": [
+     0,
+     2,
+     4,
+     7,
+     9
+    ]
+   }
+  },
+  "karthan": {
+   "name": "Karthan: Iron Forest of Gravenchant",
+   "ground": [
+    "#3a2e2a",
+    "#4a3a32",
+    "#2a2422"
+   ],
+   "path": "#5a4a3a",
+   "rock": "#3a3236",
+   "hills": 9,
+   "env": {
+    "zenith": "#1a1020",
+    "horizon": "#c86a3a",
+    "fog": "#5a3a30",
+    "fogRange": [
+     55,
+     200
+    ],
+    "sun": [
+     0.2,
+     0.5,
+     0.7
+    ],
+    "sunCol": "#ffb070",
+    "sky": "#a87060",
+    "ground": "#3a2218",
+    "veil": "#ffb35a"
+   },
+   "props": {
+    "ironTree": 120,
+    "rock": 80,
+    "chimney": 20,
+    "forge": 12
+   },
+   "music": {
+    "root": 73,
+    "scale": [
+     0,
+     3,
+     5,
+     6,
+     10
+    ]
+   }
+  },
+  "highlands": {
+   "name": "Direfen Highlands: Fanghold Cairns",
+   "ground": [
+    "#5a6070",
+    "#6a7080",
+    "#e8ecf2"
+   ],
+   "path": "#7a7a82",
+   "rock": "#3a3e4a",
+   "hills": 16,
+   "snowLine": 6,
+   "env": {
+    "zenith": "#182040",
+    "horizon": "#8a98b8",
+    "fog": "#8a94a8",
+    "fogRange": [
+     70,
+     240
+    ],
+    "sun": [
+     0.4,
+     0.6,
+     -0.3
+    ],
+    "sunCol": "#e8f0ff",
+    "sky": "#b0c0e0",
+    "ground": "#3a3a48",
+    "veil": "#6ac8ff"
+   },
+   "props": {
+    "pine": 160,
+    "rock": 110,
+    "cairn": 30
+   },
+   "music": {
+    "root": 98,
+    "scale": [
+     0,
+     2,
+     3,
+     7,
+     8
+    ]
+   }
+  },
+  "slimeSea": {
+   "name": "The Slime Sea: Crown-reef",
+   "ground": [
+    "#3a3a7a",
+    "#2a5a7a",
+    "#5a3a8a"
+   ],
+   "path": "#6a6aaa",
+   "rock": "#4a4a8a",
+   "hills": 4,
+   "water": -0.3,
+   "waterCol": "#5a4aaa",
+   "glowGround": 0.25,
+   "env": {
+    "zenith": "#120a30",
+    "horizon": "#6a5ac8",
+    "fog": "#4a3a8a",
+    "fogRange": [
+     60,
+     220
+    ],
+    "sun": [
+     0.3,
+     0.7,
+     0.4
+    ],
+    "sunCol": "#d8d0ff",
+    "sky": "#a898ff",
+    "ground": "#3a2a6a",
+    "veil": "#7ae8ff"
+   },
+   "props": {
+    "coral": 120,
+    "jelly": 60,
+    "crystal": 50
+   },
+   "music": {
+    "root": 104,
+    "scale": [
+     0,
+     2,
+     5,
+     7,
+     9
+    ]
+   }
+  },
+  "caldera": {
+   "name": "The Glass Caldera",
+   "ground": [
+    "#4a3a4a",
+    "#6a4a5a",
+    "#3a2a3a"
+   ],
+   "path": "#7a6a7a",
+   "rock": "#2a2030",
+   "hills": 12,
+   "env": {
+    "zenith": "#100818",
+    "horizon": "#c86a8a",
+    "fog": "#5a3a5a",
+    "fogRange": [
+     50,
+     200
+    ],
+    "sun": [
+     0.3,
+     0.5,
+     0.6
+    ],
+    "sunCol": "#ffc8e0",
+    "sky": "#c8a0d0",
+    "ground": "#3a2030",
+    "veil": "#e6ecff"
+   },
+   "props": {
+    "crystal": 90,
+    "vine": 50,
+    "rock": 80,
+    "deadTree": 30
+   },
+   "music": {
+    "root": 123,
+    "scale": [
+     0,
+     2,
+     3,
+     7,
+     10
+    ]
+   }
+  },
+  "basin": {
+   "name": "Auralis Basin: Earthfall Lens",
+   "ground": [
+    "#d8d4cc",
+    "#e8e4dc",
+    "#c8c0b8"
+   ],
+   "path": "#b8b0a0",
+   "rock": "#9a9aa8",
+   "hills": 3,
+   "env": {
+    "zenith": "#3a5a9a",
+    "horizon": "#f0e8e0",
+    "fog": "#e0dcd8",
+    "fogRange": [
+     90,
+     280
+    ],
+    "sun": [
+     0.4,
+     0.8,
+     0.2
+    ],
+    "sunCol": "#fff4e0",
+    "sky": "#c8d8f0",
+    "ground": "#a09890",
+    "veil": "#ffffff"
+   },
+   "props": {
+    "salt": 120,
+    "crystal": 40,
+    "ruin": 20,
+    "radio": 6
+   },
+   "music": {
+    "root": 110,
+    "scale": [
+     0,
+     2,
+     4,
+     7,
+     9
+    ]
+   }
+  },
+  "haven": {
+   "name": "Haven: Golden Wheat Valleys & the Sunspire",
+   "ground": [
+    "#c8a84a",
+    "#d8b858",
+    "#b8983a"
+   ],
+   "path": "#e8e0c8",
+   "rock": "#e8e4d8",
+   "hills": 4,
+   "env": {
+    "zenith": "#4a6ab8",
+    "horizon": "#ffe8b8",
+    "fog": "#f0e0c0",
+    "fogRange": [
+     100,
+     300
+    ],
+    "sun": [
+     0.3,
+     0.8,
+     0.3
+    ],
+    "sunCol": "#fff0c8",
+    "sky": "#d8e4ff",
+    "ground": "#b8a070",
+    "veil": "#ffe9a8"
+   },
+   "props": {
+    "wheat": 260,
+    "tree": 40,
+    "spire": 12,
+    "ruin": 10
+   },
+   "music": {
+    "root": 110,
+    "scale": [
+     0,
+     2,
+     4,
+     7,
+     11
+    ]
+   }
+  },
+  "archive": {
+   "name": "The Luminous Archive: The Choir Below",
+   "ground": [
+    "#e8ecf4",
+    "#d8e0ee",
+    "#f4f4f8"
+   ],
+   "path": "#ffffff",
+   "rock": "#c8d0e0",
+   "hills": 1,
+   "env": {
+    "zenith": "#e8eeff",
+    "horizon": "#ffffff",
+    "fog": "#eef2fa",
+    "fogRange": [
+     60,
+     220
+    ],
+    "sun": [
+     0.2,
+     0.9,
+     0.2
+    ],
+    "sunCol": "#ffffff",
+    "sky": "#ffffff",
+    "ground": "#c0c8d8",
+    "veil": "#ffe9a8",
+    "outline": "#5a6a8a"
+   },
+   "props": {
+    "shelf": 120,
+    "crystal": 60,
+    "spire": 16
+   },
+   "music": {
+    "root": 110,
+    "scale": [
+     0,
+     2,
+     4,
+     7,
+     11
+    ]
+   }
+  }
+ }
+}

@@ -2,5 +2,10 @@
 __pycache__/
 .DS_Store
 .godot/
-*.import
 build/
+
+# Godot regenerates these on import
+godot/.godot/
+godot/assets/characters/*/*_Image_*.png
+godot/assets/characters/*/*_Image_*.png.import
+godot/assets/music/_demucs/

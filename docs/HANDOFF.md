@@ -1,24 +1,104 @@
-# Spiritveil — Handoff for the Godot 4 rebuild
+# Spiritveil: Godot 4 rebuild, handoff
 
-Attach this whole zip in the new chat (with network access on) and say: **"Continue the Spiritveil Godot rebuild from docs/HANDOFF.md."**
+Next session: open this repo and say **"Continue the Spiritveil Godot rebuild from docs/HANDOFF.md."**
+The work lives on the `godot-rebuild` branch until it's merged.
 
-## Decisions already made
-- **Engine:** Godot 4 (Forward+ renderer). Target: Windows and web exports.
-- **Look:** Dynasty Warriors / modern anime action-RPG. Use real textured, rigged characters (Meshy), with no primitive "Roblox" figures anywhere in the final game.
-- **Meshy budget:** main heroes first. 333 of 383 credits are spent and 50 remain.
-- **Network needed in the new chat:** github.com, godotengine.org, download.blender.org, assets.meshy.ai.
+## Where it's at (11 Dec 2026)
 
-## What exists in this zip
-The browser prototype (`index.html`, `src/`, `css/`) proves the gameplay systems. Port the logic; don't port its graphics.
-- `docs/DESIGN_SPEC.md`: full design (novel analysis, factions, roster, bosses, 12-mission campaign, systems).
-- `data/*.js` (pure data; port to Godot `.tres`/JSON):
-  - characters, movesets (DW normal strings + C1–C6), enemies/officers, bosses (multi-phase pattern data), voices (14+ voice profiles + mood modifiers)
-  - biomes, and mission 1 fully scripted (trigger → action vocabulary documented at the top of `data/missions.js`)
-- `src/game/*`: combat (hit arcs, guard, launch/juggle, hitstop, projectiles, telegraphed zones), crowd AI with attack tokens, officers, bases and keepers, frontline marching, boss pattern runner, objective script runner, HUD/minimap logic. **Port this logic to GDScript.**
-- `assets/art/`: the novel's ledger illustrations, used for portraits, story frames, covers and the map.
-- Verified working in a headless browser: Mission 1 plays start to finish (bell, escort, base capture, boss).
+Mission 1, *White Splinter*, plays start to finish in Godot 4.7 with real assets. The test
+pilot wins it in about 2.5 minutes (120 to 165 KOs, 0 refugees lost) with no script errors.
 
-## Meshy assets (download with `download_model`, format glb)
+- **Engine:** Godot 4.7 stable, Forward+. The project is in `godot/`. The browser prototype is still at the repo root as reference.
+- **Characters:** all six Meshy heroes and the Haven footman are in, rigged, with every clip merged into one GLB each (`godot/assets/characters/<id>/<id>.glb`).
+- **Look:** PBR splat terrain, cascaded shadows, SSAO, volumetric fog, glow, ACES. Anime outline and rim light on heroes, officers and bosses. GPU grass field that follows the camera. CC0 Poly Haven props, textures and the castle gate.
+- **Gameplay ported:** DW normal strings and C1 to C6 charges, dodge, guard and guard break, launch and juggle, hitstop, crits, projectiles, telegraphed zones, Musou, Veil Arts, crowd AI with attack tokens, officers, base captains and capture, front-line marching, the boss pattern runner, the mission script runner, pickups, HUD, minimap and results screen.
+- **Writing rule:** all player-facing text has to read like a person wrote it. No em dashes or en dashes. `tools/export_data.mjs` strips them and holds a rewrite table for lines that sounded machine-made. Add to that table rather than editing the JSON by hand.
+
+## Running it
+
+Open `godot/project.godot` in Godot 4.7 and press F5. First click captures the mouse, Esc frees it.
+
+Controls: WASD to move, mouse or arrow keys to look, left click (J) attacks, right click (K) charges,
+Space dodges, Shift guards, L for Musou, E for the Veil Art, Tab recentres the camera. Gamepad works too.
+
+Command line test hooks (after `--`):
+
+| Flag | What it does |
+|---|---|
+| `--mission=m1 --hero=rovan` | pick mission and hero |
+| `--autoplay` | a test pilot plays the mission (kept alive so it reaches the end) |
+| `--quit-after=400` | quit after N seconds and print a progress report every 10 s |
+| `--photo=hero\|crowd\|wide --out=/tmp/x.jpg` | frame a shot, render, save, quit |
+| `--quality=low\|high\|ultra` | ultra turns on SDFGI and SSIL |
+| `--debug-scatter` | print how many props were placed |
+
+Headless logic test: `godot --headless --path godot -- --autoplay --quit-after=400`
+
+## File map (godot/)
+
+| Path | What |
+|---|---|
+| `scripts/autoload/game_data.gd` | loads `data/*.json`, input map, settings |
+| `scripts/autoload/music_director.gd` | adaptive music: per-mission cues, crossfades, intensity layer |
+| `scripts/world/world.gd` | terrain, splat, sky/fog/light, walls and gates, bases, setpieces, prop scatter, grass field |
+| `scripts/battle/battle.gd` | the battlefield: spawning, player control, camera, bases, deaths, win/lose, test pilot |
+| `scripts/battle/combat.gd` | moves, hit tests, damage, reactions, projectiles, zones |
+| `scripts/battle/ai.gd` | soldiers, archers, officers, allied heroes, civilians |
+| `scripts/battle/boss.gd` | boss phases and patterns |
+| `scripts/battle/specials.gd` | Musou and Veil Arts |
+| `scripts/battle/mission_script.gd` | trigger and action runner for `data/missions.json` |
+| `scripts/battle/char_model.gd` | GLB wrapper: height, root motion strip, clip mapping, outline, tint, weapon socket |
+| `scripts/battle/weapons.gd`, `fx.gd`, `sfx.gd`, `voice.gd` | props, effects, placeholder sounds, OS text-to-speech |
+| `scripts/ui/hud.gd` | HUD, minimap, dialogue, banners, results |
+| `shaders/` | terrain splat, grass field, outline |
+| `data/*.json` | exported from the prototype's `data/*.js` by `node tools/export_data.mjs` |
+| `data/music_cues.json` | music prompts per mission and state |
+
+## Assets and licences
+
+- Characters: Meshy (user's account). Merged with `tools/merge_glb.py`.
+- Environment: Poly Haven, CC0. Pulled with `python tools/polyhaven.py model|tex <outdir> 1k <names...>`.
+  Skip the big conifer scans (`fir_tree_01`, `pine_tree_01`, `jacaranda_tree`): they're hundreds of MB.
+- Portraits and story art: from the novels, in `godot/assets/art`.
+
+## Music
+
+The music system is built; the tracks aren't generated yet. The plan is **ElevenLabs Music**
+(trained on licensed music, cleared for commercial use on paid plans; check their Music Terms for your tier).
+
+1. Get an ElevenLabs API key on a paid plan.
+2. `export ELEVENLABS_API_KEY=...` then `python tools/make_music.py`
+3. Optional and free: `pip install demucs` first. Battle and boss cues then get split into a
+   no-drums track plus a drum layer that fades in as the fight gets heavier.
+
+Prompts live in `godot/data/music_cues.json`, one set per mission plus shared menu, story,
+victory and defeat cues. Each new mission needs `explore`, `battle` and `boss` entries.
+If the API rejects a field, check their compose docs and adjust `compose()` in the script.
+
+## Next steps, in order
+
+1. **Generate the music** (above).
+2. **Weapon props from Meshy** (50 credits left). Kaede uses a scanned CC0 sabre. Everyone else has built blade meshes. Needed: greatsword, bow, spear, hammer, orb focus. Then tune the hand offsets in `battle.gd` `_attach_hero_model`.
+3. **Boss and beast models.** Revenant Alpha and Revenant Hound are quadrupeds in the novel. Right now the Alpha is a scaled spectral footman and hounds use the footman rig. Make a wolf with Meshy (quadruped rig plus quadruped animations), then Vilebloom, Aureon and the Archive Anchor as meshy-7.1 hero assets.
+4. **Crowds:** bake the footman clips to vertex animation textures and draw troops with MultiMesh so the field can hold 300 to 600 soldiers. It's capped at 170 skinned troops for now, and distant troops already skip animation.
+5. **Grass polish:** rows are visible up close. Add per-instance jitter on the CPU side or a hex grid, plus a second, sparser tall-grass layer.
+6. **Game shell:** title, camp and roster screens, party switching (the prototype has it), save/load, the collector and roguelite layer (design spec M3).
+7. **Missions 2 to 12:** only m1 is fully scripted in data. The design spec has the campaign outline.
+8. Unported boss patterns (still, beam, pull, shield, echoes, web, ring) currently fall back to a slam.
+9. Real SFX: drop files in `godot/assets/sfx/<name>.ogg` and they replace the synthesised ones automatically.
+10. Voice: the OS text-to-speech works now. For real voices, ElevenLabs or Piper batch generation into `assets/voice/`.
+
+On Unreal: it's an option for specific things like high-end cinematics later, but moving the whole
+game would throw away the working Godot build. Godot stays the main engine unless that changes.
+
+## Prototype notes still worth knowing
+
+The browser prototype (`index.html`, `src/`, `data/`) is the reference for anything not ported yet.
+Two bugs from it were fixed in the port: delayed mission events never ran (so the victory never
+triggered), and escort refugees were attacked across the whole map at once. Enemies now only go
+for refugees when the player is close enough to defend them.
+
+### Meshy task IDs (re-download with `download_model`, format glb)
 Skeleton: Mixamo-compatible (Meshy default). Run and walk clips come with each rig (`download_model` with `animation: running|walking`).
 
 | Character | Model task | Rigged task |
@@ -41,15 +121,3 @@ Animation clips (task ids; each is one action):
 - **Haven Footman:** idle 01a262f1-f5f7-7453-8ea9-bcaae57058c3 · attack 01a262f1-f7c6-7407-8cd7-b726078a624f · hit 01a262f1-f975-7453-8d87-5cf5a84e3035 · knockdown 01a262f1-fafb-76ec-8940-e9e64b53b4b9 · dead 01a262f1-fc53-7160-b191-aaa3553b0360
 
 Weapons aren't part of the meshes, by design. Make the sabre, greatsword, bow, spear, hammer and orb as separate props attached to the right-hand bone (`BoneAttachment3D`), from Meshy props (meshy-t2) or Blender.
-
-## Godot build plan (next chat)
-1. Download Godot 4.x (Linux headless and the export templates) and Blender 4.x (for GLB cleanup, weapon props, retargeting clips into one AnimationLibrary per character).
-2. Pull every GLB above into `res://assets/characters/<id>/`, then merge the clips into an `AnimationLibrary` (Blender script or Godot import script).
-3. Rendering, the Dynasty Warriors look:
-   - Forward+ renderer, directional light with cascaded shadows, SDFGI/SSAO, glow/bloom, volumetric fog, ACES tonemap
-   - Toon-ramp or rim shader option for the anime look
-   - Terrain3D or heightmap with splat textures, and MultiMesh grass/props
-4. Crowds: `MultiMeshInstance3D` with vertex-animation textures (VAT) baked from the footman clips, giving 300–600 soldiers at 60 fps. Real skinned meshes are reserved for heroes, officers and bosses.
-5. Port the systems from `src/game` (combat, AI tokens, bases, boss runner, mission scripts), the HUD (Control nodes + minimap SubViewport), save/load (ConfigFile/JSON), and the collector and roguelite (M3).
-6. Cutscenes and voice (M4): AnimationPlayer and Camera3D sequences, and anime story frames using the novel art. Voice uses Godot's built-in `DisplayServer.tts_speak` with per-character voice and pitch/rate from `data/voices.js`, plus an optional ElevenLabs/Piper batch pipeline.
-7. Remaining Meshy roster (needs a top-up of about 48 credits per character): Pip, Edda, Milt, Maura, Tess, Zephyrion, Nymra, Valerius, Vornen and troop variants. Bosses Vilebloom, Aureon and Archive Anchor are better as bespoke Meshy meshy-7.1 hero assets.

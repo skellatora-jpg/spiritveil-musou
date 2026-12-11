@@ -1,0 +1,108 @@
+extends Node
+## Loads the game data exported from the prototype (tools/export_data.mjs) and sets up controls.
+
+var characters: Dictionary = {}
+var movesets: Dictionary = {}
+var enemy_moves: Dictionary = {}
+var troops: Dictionary = {}
+var officers: Dictionary = {}
+var factions: Dictionary = {}
+var bosses: Dictionary = {}
+var voices: Dictionary = {}
+var moods: Dictionary = {}
+var biomes: Dictionary = {}
+var missions: Array = []
+
+## Which Meshy model each character / troop uses. Troops without their own model borrow the
+## footman and get a material tint until their Meshy models exist.
+const MODEL_FOR := {
+	"kaede": "kaede", "rovan": "rovan", "gwynir": "gwynir", "rhyza": "rhyza",
+	"elias": "elias", "brom": "brom",
+}
+
+var settings := {"shake": 1.0, "dmg_numbers": true, "quality": "high", "music_volume": 0.8}
+
+func _ready() -> void:
+	_load_all()
+	_setup_input()
+
+func _json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Missing data file " + path)
+		return {}
+	var d = JSON.parse_string(f.get_as_text())
+	return d if d is Dictionary else {}
+
+func _load_all() -> void:
+	var c := _json("res://data/characters.json")
+	characters = c.get("CHARACTERS", {})
+	var m := _json("res://data/movesets.json")
+	movesets = m.get("MOVESETS", {})
+	enemy_moves = m.get("ENEMY_MOVES", {})
+	var e := _json("res://data/enemies.json")
+	troops = e.get("TROOPS", {})
+	officers = e.get("OFFICERS", {})
+	factions = e.get("FACTIONS", {})
+	bosses = _json("res://data/bosses.json").get("BOSSES", {})
+	var v := _json("res://data/voices.json")
+	voices = v.get("VOICES", {})
+	moods = v.get("MOODS", {})
+	biomes = _json("res://data/biomes.json").get("BIOMES", {})
+	missions = _json("res://data/missions.json").get("MISSIONS", [])
+
+func mission(id: String) -> Dictionary:
+	for m in missions:
+		if m.get("id") == id:
+			return m
+	return {}
+
+func hostile(fa: String, fb: String) -> bool:
+	if fa == fb:
+		return false
+	var f: Dictionary = factions.get(fa, {})
+	return fb in f.get("hostile", [])
+
+func color(hex, fallback := Color.WHITE) -> Color:
+	if hex is String and hex.begins_with("#"):
+		return Color.html(hex)
+	return fallback
+
+# ---------------------------------------------------------------- controls
+func _key(action: String, keys: Array, mouse := -1, pad := -1, axis := -1, axis_dir := 0.0) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.2)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		InputMap.action_add_event(action, ev)
+	if mouse >= 0:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = mouse
+		InputMap.action_add_event(action, mb)
+	if pad >= 0:
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = pad
+		InputMap.action_add_event(action, jb)
+	if axis >= 0:
+		var ja := InputEventJoypadMotion.new()
+		ja.axis = axis
+		ja.axis_value = axis_dir
+		InputMap.action_add_event(action, ja)
+
+func _setup_input() -> void:
+	_key("move_forward", [KEY_W], -1, -1, JOY_AXIS_LEFT_Y, -1.0)
+	_key("move_back", [KEY_S], -1, -1, JOY_AXIS_LEFT_Y, 1.0)
+	_key("move_left", [KEY_A], -1, -1, JOY_AXIS_LEFT_X, -1.0)
+	_key("move_right", [KEY_D], -1, -1, JOY_AXIS_LEFT_X, 1.0)
+	_key("cam_left", [KEY_LEFT], -1, -1, JOY_AXIS_RIGHT_X, -1.0)
+	_key("cam_right", [KEY_RIGHT], -1, -1, JOY_AXIS_RIGHT_X, 1.0)
+	_key("attack", [KEY_J], MOUSE_BUTTON_LEFT, JOY_BUTTON_X)
+	_key("charge", [KEY_K], MOUSE_BUTTON_RIGHT, JOY_BUTTON_Y)
+	_key("dodge", [KEY_SPACE], -1, JOY_BUTTON_A)
+	_key("guard", [KEY_SHIFT], -1, JOY_BUTTON_LEFT_SHOULDER)
+	_key("musou", [KEY_L], MOUSE_BUTTON_MIDDLE, JOY_BUTTON_B)
+	_key("art", [KEY_E], -1, JOY_BUTTON_RIGHT_SHOULDER)
+	_key("lock", [KEY_TAB], -1, JOY_BUTTON_RIGHT_STICK)
+	_key("pause", [KEY_ESCAPE], -1, JOY_BUTTON_START)
+	_key("advance", [KEY_ENTER], -1, JOY_BUTTON_A)

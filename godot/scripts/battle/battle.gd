@@ -1,0 +1,1135 @@
+class_name Battle
+extends Node3D
+## The live battlefield. Port of src/game/battle.js: units, player control, squads, bases,
+## front lines, scripted mission events, camera, and win/lose.
+
+signal finished(victory: bool)
+
+const MAX_SOLDIERS := 170
+const CELL := 6.0
+const FAR_DIST := 75.0
+
+var mission: Dictionary
+var char_id := "kaede"
+var cdef: Dictionary
+var world: BattleWorld
+var fx: FX
+var hud: HUD
+var mission_script: MissionScript
+var cam: Camera3D
+var cam_yaw := PI
+var cam_pos := Vector3.ZERO
+var cam_dist := 8.5
+var cam_h := 4.2
+var shake_a := 0.0
+var player: Unit
+var units: Array = []
+var grid := {}
+var tags := {}
+var projs: Array = []
+var zones: Array = []
+var pickups: Array = []
+var objectives: Array = []
+var tokens := 0
+var hitstop := 0.0
+var time := 0.0
+var combo_n := 0
+var combo_t := 0.0
+var active_boss: Unit = null
+var enemy_dmg_mul := 1.0
+var enemy_hp_mul := 1.0
+var over := false
+var autoplay := false
+var photo := ""
+var stats := {"kos": 0, "max_combo": 0, "officers": 0, "bases": 0, "civ_lost": 0, "dmg_taken": 0.0, "time": 0.0}
+var _scheduled: Array = []
+var _sfx: SFX
+var _footman_pool: Array = []
+
+func setup(m: Dictionary, hero: String) -> void:
+	mission = m
+	char_id = hero
+	cdef = GameData.characters.get(hero, {})
+
+func _ready() -> void:
+	world = BattleWorld.new()
+	add_child(world)
+	world.build(mission)
+	fx = FX.new()
+	add_child(fx)
+	_sfx = SFX.new()
+	add_child(_sfx)
+	cam = Camera3D.new()
+	cam.fov = 58.0
+	cam.near = 0.15
+	cam.far = 900.0
+	add_child(cam)
+	cam.make_current()
+	hud = HUD.new(self)
+	add_child(hud)
+	_spawn_player()
+	for b in world.bases:
+		b["spawn_t"] = 2.0 + randf() * 4.0
+		if b.owner != "neutral":
+			_spawn_keeper(b)
+	mission_script = MissionScript.new(self, mission.get("script", []))
+	Music.set_theme(mission.get("id", "m1"))
+	Music.set_state("explore")
+	hud.set_hero(cdef)
+	if mission.has("start_title"):
+		hud.banner(mission.title, "")
+
+# ---------------------------------------------------------------- spawning
+func _hero_stats(c: Dictionary) -> Dictionary:
+	return c.get("stats", {"hp": 1000, "atk": 60, "def": 20, "spd": 8, "musou": 100})
+
+func _make_unit(kind: String, faction: String, p: Vector2) -> Unit:
+	var u := Unit.new()
+	u.kind = kind
+	u.faction = faction
+	u.pos = p
+	u.y = world.height_at(p.x, p.y)
+	add_child(u)
+	units.append(u)
+	return u
+
+func _attach_hero_model(u: Unit, cid: String, ally := false) -> void:
+	var c: Dictionary = GameData.characters.get(cid, {})
+	var look: Dictionary = c.get("look", {})
+	var model_id: String = GameData.MODEL_FOR.get(cid, "footman")
+	var m := CharModel.new()
+	u.add_child(m)
+	m.setup(model_id, float(look.get("height", 1.75)), {"hero": true})
+	u.model = m
+	var wpn: Dictionary = look.get("weapon", {})
+	if not wpn.is_empty():
+		var w := Weapons.make(wpn.get("type", "sabre"), GameData.color(wpn.get("color", "#cccccc")), float(wpn.get("glow", 0.0)), float(wpn.get("len", 1.0)))
+		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+		_fit_weapon.call_deferred(m, w)
+
+func _fit_weapon(m: CharModel, w: Node3D) -> void:
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var parent := w.get_parent() as Node3D
+	Weapons.fit_to_hand(w, parent.global_transform.basis.get_scale().x)
+
+func _spawn_player() -> void:
+	var s: Array = mission.get("start", [0, 0])
+	player = _make_unit("player", "compact", Vector2(s[0], s[1]))
+	var st := _hero_stats(cdef)
+	player.unit_name = cdef.get("name", "")
+	player.max_hp = st.hp
+	player.hp = st.hp
+	player.atk = st.atk
+	player.def = st.def
+	player.spd = st.spd
+	player.musou_max = st.get("musou", 100)
+	player.char_id = char_id
+	player.face = float(mission.get("startFace", 0.0))
+	player.fx_col = GameData.color(cdef.get("fxCol", "#ffffff"))
+	player.radius = 0.55
+	player.data["crit"] = 0.15 if cdef.get("passive", {}).get("id", "") == "petalOath" else 0.05
+	player.data["super_armor"] = cdef.get("passive", {}).get("id", "") == "direPact"
+	player.data["unbreakable_guard"] = cdef.get("passive", {}).get("id", "") == "honestJoinery"
+	player.art_max = Specials.ARTS.get(cdef.get("art", ""), {"cd": 14.0}).cd
+	_attach_hero_model(player, char_id)
+	cam_yaw = player.face
+	cam_pos = player.pos3() - Vector3(sin(cam_yaw), 0, cos(cam_yaw)) * cam_dist + Vector3(0, cam_h, 0)
+
+const TROOP_LOOK := {
+	# tint, tint strength, emission, scale, weapon
+	"veil": [Color("#dfe8f4"), 0.75, Color("#8ab0ff"), 1.0, "sabre_short"],
+	"compact": [Color("#a8c4ff"), 0.35, Color.BLACK, 1.0, "spear_short"],
+	"civ": [Color("#c8a888"), 0.5, Color.BLACK, 0.95, ""],
+	"haven": [Color("#ffe6a0"), 0.3, Color.BLACK, 1.0, "spear_short"],
+}
+
+func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0) -> void:
+	var look: Array = TROOP_LOOK.get("civ" if u.kind == "civ" else faction, TROOP_LOOK.compact)
+	var m := CharModel.new()
+	u.add_child(m)
+	var tint: Color = look[0]
+	var lk: Dictionary = T.get("look", {})
+	if lk.has("outfit") and faction != "veil":
+		tint = tint.lerp(GameData.color(lk.outfit), 0.4)
+	var h = float(lk.get("height", 1.75)) * look[3] * scale_mul
+	m.setup("footman", h, {"tint": tint, "tint_strength": look[1], "emission": look[2]})
+	u.model = m
+	var role: String = T.get("role", "soldier")
+	var wtype: String = look[4]
+	if role == "archer":
+		wtype = "bow"
+	if wtype != "":
+		var col := Color("#d8e4f4") if faction == "veil" else Color("#b8b8c0")
+		var w := Weapons.make(wtype.trim_suffix("_short").replace("sabre", "blade"), col, 0.6 if faction == "veil" else 0.0, 0.7)
+		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+		_fit_weapon.call_deferred(m, w)
+
+func count_soldiers() -> int:
+	var n := 0
+	for u in units:
+		if not u.dead and u.kind in ["soldier", "beast"]:
+			n += 1
+	return n
+
+func spawn_troop(id: String, p: Vector2, faction := "", o := {}) -> Unit:
+	if count_soldiers() >= MAX_SOLDIERS and not o.get("force", false):
+		return null
+	var T: Dictionary = GameData.troops.get(id, {})
+	if T.is_empty():
+		return null
+	if faction == "":
+		faction = T.get("faction", "veil")
+	var role: String = T.get("role", "soldier")
+	var kind := "civ" if role == "civilian" else ("beast" if role == "beast" else "soldier")
+	var u := _make_unit(kind, faction, p)
+	var hp_mul := (1.0 if faction == "compact" else enemy_hp_mul) * (1.6 if o.get("elite", false) else 1.0)
+	u.unit_name = T.get("name", id)
+	u.max_hp = round(float(T.get("hp", 60)) * hp_mul)
+	u.hp = u.max_hp
+	u.atk = float(T.get("atk", 8))
+	u.def = 12.0 if role == "elite" else 0.0
+	u.spd = float(T.get("spd", 5.0))
+	u.moves = T.get("moves", ["soldierSlash"])
+	u.troop_id = id
+	u.guard_rate = float(T.get("guard", 0.0))
+	u.data["role"] = role
+	u.face = randf() * TAU
+	u.leader = o.get("leader", null)
+	u.home = o.get("home", null)
+	if o.has("route"):
+		var r := []
+		for q in o.route:
+			r.append(Vector2(q[0], q[1]))
+		if kind == "civ":
+			u.ai["route"] = r
+		else:
+			u.ai["goal"] = r.pop_front()
+			u.ai["route"] = r
+	if o.has("goal") and o.goal != null:
+		u.ai["goal"] = o.goal if o.goal is Vector2 else Vector2(o.goal[0], o.goal[1])
+	if o.has("tag"):
+		_tag(o.tag, u)
+	if kind == "civ":
+		u.ai["need_escort"] = o.get("need_escort", true)
+	_troop_model(u, T, faction, 1.12 if o.get("elite", false) or role == "elite" else 1.0)
+	return u
+
+func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
+	var O: Dictionary = GameData.officers.get(id, {})
+	if O.is_empty():
+		return null
+	var faction: String = o.get("faction", O.get("faction", "veil"))
+	var kind := "officer"
+	var char_ref: String = O.get("charRef", "")
+	if char_ref != "":
+		kind = "hero"
+	var u := _make_unit(kind, faction, p)
+	var hp_mul := 1.0 if faction == "compact" else enemy_hp_mul
+	u.unit_name = O.get("name", id)
+	u.title = O.get("title", "")
+	u.max_hp = round(float(O.get("hp", 800)) * hp_mul * float(o.get("hpMul", 1.0)))
+	u.hp = u.max_hp
+	u.atk = float(O.get("atk", 14)) * (3.2 if faction == "compact" else 1.0)
+	u.def = 14.0
+	u.spd = 6.6
+	u.officer_id = id
+	u.guard_rate = 0.25
+	u.radius = 0.6
+	u.fx_col = Color("#ff8ac4") if faction == "compact" else Color("#ffe28a")
+	u.ai["aggro"] = float(o.get("aggro", 24))
+	if o.has("post"):
+		u.ai["post"] = Vector2(o.post[0], o.post[1])
+	if o.has("goal"):
+		u.ai["goal"] = Vector2(o.goal[0], o.goal[1])
+	if o.has("route"):
+		var r := []
+		for q in o.route:
+			r.append(Vector2(q[0], q[1]))
+		u.ai["goal"] = r.pop_front()
+		u.ai["route"] = r
+	if char_ref != "" and GameData.MODEL_FOR.has(char_ref):
+		var c: Dictionary = GameData.characters[char_ref]
+		u.data["moveset"] = c.get("moves", {})
+		u.fx_col = GameData.color(c.get("fxCol", "#ffffff"))
+		_attach_hero_model(u, char_ref, true)
+	else:
+		var look: Dictionary = O.get("look", {})
+		_troop_model(u, {"look": look, "role": "officer"}, faction, 1.15)
+		u.model._anime_look(Color.WHITE)
+	_attach_nameplate(u)
+	if o.has("tag"):
+		_tag(o.tag, u)
+	_tag("officer:" + id, u)
+	var troop: String = o.get("troop", O.get("troop", ""))
+	var n: int = int(o.get("troops", 8 if troop != "" else 0))
+	for i in n:
+		var a := float(i) / n * TAU
+		var tg := {"leader": u}
+		if o.has("tag"):
+			tg["tag"] = o.tag + ":squad"
+		spawn_troop(troop if troop != "" else "revenant", p + Vector2(cos(a), sin(a)) * 4.0, faction, tg)
+	if o.get("announce", true) and faction != "compact":
+		hud.toast(u.unit_name + " is here", "enemy")
+	return u
+
+func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
+	var D: Dictionary = GameData.bosses.get(id, {})
+	var u := _make_unit("boss", D.get("faction", "veil"), p)
+	u.unit_name = D.get("name", id)
+	u.title = D.get("title", "")
+	u.max_hp = round(float(D.get("hp", 5000)) * enemy_hp_mul * float(o.get("hpMul", 1.0)))
+	u.hp = u.max_hp
+	u.atk = float(D.get("atk", 16))
+	u.def = float(D.get("def", 10))
+	u.spd = float(D.get("spd", 7))
+	u.boss_id = id
+	u.guard_rate = float(D.get("guard", 0.0))
+	var sc := float(D.get("scale", 1.6))
+	u.radius = 0.7 * sc
+	var look: Dictionary = D.get("look", {})
+	u.fx_col = GameData.color(look.get("body2", look.get("eyeCol", "#ffffff")), Color(0.8, 0.9, 1))
+	# Bosses need bespoke Meshy models (docs/HANDOFF.md). Until then they use a scaled, spectral troop rig.
+	var m := CharModel.new()
+	u.add_child(m)
+	m.setup("footman", 1.75 * sc, {"tint": GameData.color(look.get("body", "#6a7a8a")), "tint_strength": 0.8, "emission": Color("#8ab0ff")})
+	m._anime_look(Color.WHITE)
+	u.model = m
+	BossRunner.init_boss(u, id)
+	_tag("boss:" + id, u)
+	if o.has("tag"):
+		_tag(o.tag, u)
+	active_boss = u
+	_attach_nameplate(u)
+	hud.banner(u.unit_name, u.title, 3.5)
+	Music.set_state("boss")
+	sfx("alert", 1.0, null)
+	return u
+
+func _spawn_keeper(b: Dictionary) -> void:
+	var tid: String = b.get("keeper", "compactMilitia" if b.owner == "compact" else mission.get("defaultTroops", {}).get(b.owner, ["havenFootman"])[0])
+	var k := spawn_troop(tid, Vector2(b.x, b.z), b.owner, {"home": b, "force": true})
+	if k == null:
+		return
+	k.kind = "officer"
+	k.unit_name = ("Allied " if b.owner == "compact" else "") + "Base Captain"
+	k.title = b.name
+	k.max_hp = round((900.0 if b.owner == "compact" else 650.0) * (1.0 if b.owner == "compact" else enemy_hp_mul))
+	k.hp = k.max_hp
+	k.atk *= 1.3
+	k.keeper_of = b
+	k.ai["aggro"] = 14.0
+	k.model.scale *= 1.15
+	b["keeper_u"] = k
+	_attach_nameplate(k)
+
+func _attach_nameplate(u: Unit) -> void:
+	var l := Label3D.new()
+	l.text = u.unit_name
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.fixed_size = true
+	l.pixel_size = 0.0009
+	l.font_size = 30
+	l.outline_size = 8
+	l.no_depth_test = false
+	l.modulate = Color("#9ac8ff") if u.faction == "compact" else Color("#ffb0a0")
+	l.position = Vector3(0, 2.4 * u.model.scale.y / 1.03, 0)
+	u.add_child(l)
+	u.nameplate = l
+
+func _tag(t: String, u: Unit) -> void:
+	if not tags.has(t):
+		tags[t] = []
+	tags[t].append(u)
+	u.tag_name = t
+
+func tagged(t: String) -> Array:
+	return tags.get(t, [])
+
+func base_by_id(id: String):
+	for b in world.bases:
+		if b.get("id") == id:
+			return b
+	return null
+
+# ---------------------------------------------------------------- queries
+func hostile(a: Unit, b: Unit) -> bool:
+	return GameData.hostile(a.faction, b.faction)
+
+func query(c: Vector2, r: float) -> Array:
+	var out := []
+	var x0 := int(floor((c.x - r) / CELL))
+	var x1 := int(floor((c.x + r) / CELL))
+	var z0 := int(floor((c.y - r) / CELL))
+	var z1 := int(floor((c.y + r) / CELL))
+	for i in range(x0, x1 + 1):
+		for j in range(z0, z1 + 1):
+			var k := Vector2i(i, j)
+			if grid.has(k):
+				out.append_array(grid[k])
+	return out
+
+func _rebuild_grid() -> void:
+	grid.clear()
+	for u in units:
+		if u.dead:
+			continue
+		var k := Vector2i(int(floor(u.pos.x / CELL)), int(floor(u.pos.y / CELL)))
+		if not grid.has(k):
+			grid[k] = []
+		grid[k].append(u)
+
+func nearest_hostile(u: Unit, r: float, prefer_officers := false, skip_civ := false):
+	var best = null
+	var bd := r * r
+	for t in query(u.pos, r):
+		if t.dead or t == u or not hostile(u, t):
+			continue
+		if skip_civ and t.kind == "civ":
+			continue
+		var d = (t.pos - u.pos).length_squared()
+		if prefer_officers and t.kind in ["officer", "boss"]:
+			d *= 0.4
+		if d < bd:
+			bd = d
+			best = t
+	return best
+
+func nearest_hostile_pos(p: Vector2, faction: String, r: float):
+	var best = null
+	var bd := r * r
+	for t in query(p, r):
+		if t.dead or not GameData.hostile(faction, t.faction):
+			continue
+		var d = (t.pos - p).length_squared()
+		if d < bd:
+			bd = d
+			best = t
+	return best
+
+func auto_target(u: Unit, r: float, cone := 1.2):
+	var best = null
+	var bs := 1e9
+	for t in query(u.pos, r):
+		if t.dead or not hostile(u, t):
+			continue
+		var d = t.pos.distance_to(u.pos)
+		if d > r:
+			continue
+		var a := absf(angle_difference(u.face, atan2(t.pos.x - u.pos.x, t.pos.y - u.pos.y)))
+		if a > cone:
+			continue
+		var s = d + a * 6.0 - (3.0 if t.kind in ["boss", "officer"] else 0.0)
+		if s < bs:
+			bs = s
+			best = t
+	return best
+
+func allies_near(u: Unit, r: float) -> Array:
+	var out := []
+	for a in units:
+		if not a.dead and a.faction == u.faction and a.kind in ["player", "hero", "soldier", "civ", "officer"] and a.pos.distance_to(u.pos) < r:
+			out.append(a)
+	return out
+
+func hero_units() -> Array:
+	return units.filter(func(u): return not u.dead and u.kind in ["player", "hero"])
+
+func dmg_mul(att, t: Unit, m: Dictionary) -> float:
+	var k := 1.0
+	if t.kind == "civ":
+		k *= 0.5
+	if att is Unit and att.data.get("ember_t", 0.0) > 0.0:
+		k *= 1.5
+	if att is Unit and att.kind == "player" and att.char_id == "rhyza" and att.hp_pct() < 0.5:
+		k *= 1.3
+	return k
+
+func zone_attacker(z: Dictionary) -> Unit:
+	var u := Unit.new()
+	u.atk = float(z.get("atk", 15))
+	u.faction = z.faction
+	u.kind = "zone"
+	u.pos = z.pos
+	return u
+
+# ---------------------------------------------------------------- feedback hooks
+func sfx(n: String, v := 1.0, at = null) -> void:
+	if at != null and player and at != player:
+		var d: float = (at.pos if at is Unit else Vector2.ZERO).distance_to(player.pos)
+		v *= clampf(1.0 - d / 60.0, 0.0, 1.0)
+		if v < 0.03:
+			return
+	_sfx.play(n, v)
+
+func shake(a: float) -> void:
+	shake_a = maxf(shake_a, a * GameData.settings.shake)
+
+func add_combo() -> void:
+	combo_n += 1
+	combo_t = 2.2
+	stats.max_combo = maxi(stats.max_combo, combo_n)
+	if combo_n >= 5:
+		hud.combo(combo_n)
+
+func dmg_number(t: Unit, n: int, crit: bool, mine: bool, hurt := false) -> void:
+	if not GameData.settings.dmg_numbers and not hurt:
+		return
+	var col := Color("#ff6a6a") if hurt else (Color("#ffe04a") if crit else (Color.WHITE if mine else Color(0.8, 0.8, 0.85)))
+	fx.text(t.pos3() + Vector3(randf_range(-0.4, 0.4), 1.9 * t.model.scale.y / 1.03, randf_range(-0.4, 0.4)), str(n), col, 56 if crit else 40)
+
+func pop_text(u: Unit, s: String, c: Color) -> void:
+	fx.text(u.pos3() + Vector3(0, 2.6 * u.model.scale.y / 1.03, 0), s, c, 42, 1.0, 1.2)
+
+func bark(who: String, text: String, voice := "", mood := "battle") -> void:
+	var c: Dictionary = GameData.characters.get(who, {})
+	var nm: String = c.get("name", who)
+	var portrait: String = c.get("portrait", "")
+	var col := GameData.color(c.get("color", "#ffe0c0"), Color("#ffe0c0"))
+	hud.bark(nm, text, portrait, col)
+	Voice.speak(voice if voice != "" else who, text, mood)
+
+func musou_cut_in(u: Unit, d: Dictionary) -> void:
+	if u.kind == "player":
+		hud.banner(d.name, "", 1.8)
+		Voice.speak(cdef.get("voice", char_id), d.line, "shout")
+
+func on_player_hurt(d: float) -> void:
+	stats.dmg_taken += d
+	combo_n = 0
+
+# ---------------------------------------------------------------- animation glue
+func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
+	if u.model == null:
+		return
+	var dur: float = m.get("dur", 0.5)
+	if u.kind in ["player", "hero"]:
+		if src == "normal":
+			u.model.play_segment("combo", idx, 6, dur)
+		elif src == "charge":
+			u.model.play_segment("special", idx, 6, dur * 1.3)
+		else:
+			u.model.play_segment("combo", randi() % 6, 6, dur)
+	else:
+		u.model.play("attack", dur * 1.15)
+
+func play_react(u: Unit, st: String) -> void:
+	if u.model == null:
+		return
+	match st:
+		"hit":
+			u.model.play("hit", 0.5, 0.05)
+		"down":
+			u.model.play("down", 1.2, 0.05)
+		"special":
+			if u.model.has_clip("special"):
+				u.model.play("special", 1.0)
+			else:
+				u.model.play("attack", 0.9)
+
+# ---------------------------------------------------------------- deaths, bases, gates
+func kill(t: Unit, att) -> void:
+	if t.dead:
+		return
+	t.dead = true
+	t.hp = 0.0
+	t.dead_t = 0.0
+	t.state = "dead"
+	t.move = null
+	AI.release_token(self, t)
+	if t.model:
+		t.model.play("dead" if t.model.has_clip("dead") else "down", 1.1)
+	if t.nameplate:
+		t.nameplate.visible = false
+	if t == player:
+		end(false, "%s has fallen." % player.unit_name)
+		return
+	var hero_side: bool = att != null and att.faction == "compact"
+	if hero_side and t.faction != "compact":
+		stats.kos += 1
+		if att.kind == "player":
+			att.ko_count += 1
+		if att.kind == "player" and att.char_id == "elias":
+			for a in allies_near(att, 8.0):
+				Combat.heal(self, a, a.max_hp * 0.005)
+		if stats.kos % 100 == 0:
+			hud.banner("%d KOs" % stats.kos, "", 1.6)
+			sfx("capture", 0.7, null)
+	if t.kind in ["officer", "hero"]:
+		if t.faction != "compact":
+			stats.officers += 1
+			hud.toast(t.unit_name + " is down", "good")
+			sfx("capture", 0.8, null)
+			for u in units:
+				if u.leader == t and not u.dead:
+					u.leader = null
+					u.ai.cd += 2.5
+					u.atk *= 0.7
+					u.spd *= 0.85
+		else:
+			hud.toast("We lost " + t.unit_name, "bad")
+		if t.keeper_of != null:
+			_capture_base(t.keeper_of, att.faction if att != null else "neutral")
+		if t.officer_id != "":
+			mission_script.fire("officerDefeated:" + t.officer_id)
+	if t.kind == "boss":
+		mission_script.fire("bossDefeated:" + t.boss_id)
+		active_boss = null
+		hud.banner(t.unit_name + " defeated", t.title, 3.0)
+		Music.stinger("victory_sting")
+		Music.set_state("battle")
+		hitstop = 0.35
+		shake(1.0)
+		fx.pillar(t.pos3(), 20.0, t.fx_col)
+	if t.tag_name != "":
+		mission_script.fire("died:" + t.tag_name)
+	if t.kind == "civ":
+		stats.civ_lost += 1
+		if OS.is_debug_build() and autoplay:
+			print("[test] refugee lost at %s to %s (%s) t=%.1f" % [t.pos, att.unit_name if att else "?", att.kind if att else "", time])
+		mission_script.fire("civLost")
+	if hero_side and (t.kind == "officer" or randf() < 0.025):
+		_drop_pickup(t.pos, "bun" if randf() < 0.6 else "orb")
+
+func remove_unit(u: Unit) -> void:
+	u.dead = true
+	u.dead_t = 99.0
+
+func _capture_base(b: Dictionary, by: String) -> void:
+	if by == "neutral" or by == "":
+		return
+	var old: String = b.owner
+	world.set_base_owner(b, by)
+	b["keeper_u"] = null
+	if old != b.owner:
+		if b.owner == "compact":
+			stats.bases += 1
+			hud.toast(b.name + " is ours", "good")
+			hud.banner("Base captured", b.name, 2.0)
+			sfx("capture", 1.0, null)
+		else:
+			hud.toast(b.name + " has fallen", "bad")
+			sfx("alert", 0.8, null)
+		mission_script.fire("baseCaptured:" + b.id)
+		mission_script.fire("baseOwner:%s:%s" % [b.id, b.owner])
+		schedule(18.0, _respawn_keeper.bind(b))
+
+func _respawn_keeper(b: Dictionary) -> void:
+	if b.get("keeper_u") == null and b.owner != "neutral":
+		_spawn_keeper(b)
+
+func open_gate(id: String) -> void:
+	for w in world.walls:
+		if w.get("id") == id and not w.get("open", false):
+			world.set_gate_open(id, true)
+			hud.toast(w.get("name", "The gate") + " is open", "good")
+			sfx("boom", 0.8, null)
+			shake(0.3)
+			mission_script.fire("gateOpened:" + id)
+
+func schedule(t: float, f: Callable) -> void:
+	_scheduled.append([time + t, f])
+
+func _drop_pickup(p: Vector2, type: String) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.28
+	sm.height = 0.56
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	var col := Color(1, 0.8, 0.5) if type == "bun" else Color(0.5, 0.75, 1)
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 1.6
+	mi.material_override = mat
+	add_child(mi)
+	pickups.append({"pos": p, "y": world.height_at(p.x, p.y) + 0.7, "type": type, "t": 0.0, "node": mi})
+
+func objective_target():
+	# main objectives first, then optional ones
+	var ordered := objectives.filter(func(o): return o.get("main", false))
+	ordered.append_array(objectives.filter(func(o): return not o.get("main", false)))
+	for o in ordered:
+		if o.get("done", false) or o.get("failed", false):
+			continue
+		var t = o.get("target", null)
+		if t is Array:
+			return Vector2(t[0], t[1])
+		if t is String:
+			if t.begins_with("base:"):
+				var b = base_by_id(t.substr(5))
+				if b:
+					return Vector2(b.x, b.z)
+			# escorts: point at the straggler furthest from safety, not at people already home
+			var eg: Array = mission.get("escortGoal", [])
+			var best = null
+			var bd := -1.0
+			for u in tagged(t):
+				if u.dead:
+					continue
+				var d := 0.0
+				if eg.size() == 3:
+					d = u.pos.distance_to(Vector2(eg[0], eg[1]))
+					if d < float(eg[2]):
+						continue
+				if d > bd:
+					bd = d
+					best = u.pos
+			if best != null:
+				return best
+	return null
+
+func end(victory: bool, reason: String) -> void:
+	if over:
+		return
+	over = true
+	stats.time = time
+	Music.set_state("victory" if victory else "defeat")
+	hud.show_end(victory, reason, stats)
+	finished.emit(victory)
+
+# ---------------------------------------------------------------- main loop
+func _physics_process(dt_raw: float) -> void:
+	if over:
+		if Input.is_action_just_pressed("advance"):
+			get_tree().reload_current_scene()
+		_camera(dt_raw)
+		return
+	var dt := dt_raw
+	if hitstop > 0.0:
+		hitstop -= dt_raw
+		dt = dt_raw * 0.08
+	time += dt
+	stats.time = time
+	for i in range(_scheduled.size() - 1, -1, -1):
+		if time >= _scheduled[i][0]:
+			var f: Callable = _scheduled[i][1]
+			_scheduled.remove_at(i)
+			f.call()
+	_rebuild_grid()
+	mission_script.update(dt)
+	if autoplay:
+		_autopilot(dt)
+	else:
+		_player_control(dt)
+	var cam_p := cam.global_position
+	for u in units:
+		u.far = u.pos.distance_to(Vector2(cam_p.x, cam_p.z)) > FAR_DIST
+		_tick_status(u, dt)
+		if u.dead:
+			continue
+		if u.kind == "boss":
+			BossRunner.update(self, u, dt)
+		elif u != player:
+			AI.update(self, u, dt)
+		if u.state == "atk":
+			Combat.update_move(self, u, dt)
+		elif u.state == "musou":
+			Specials.update_musou(self, u, dt)
+	for u in units:
+		_physics(u, dt)
+	_separate()
+	Combat.update_projs(self, dt)
+	Combat.update_zones(self, dt)
+	_bases(dt)
+	_pickups(dt)
+	_cleanup(dt)
+	for u in units:
+		u.sync_visual(dt)
+		if u.model:
+			var vis: bool = not u.far or u.kind in ["boss", "officer", "hero", "player"]
+			u.model.visible = vis
+			u.model.anim.active = vis
+	combo_t -= dt
+	if combo_t <= 0.0:
+		combo_n = 0
+	_music(dt)
+	_camera(dt_raw)
+
+func _tick_status(u: Unit, dt: float) -> void:
+	u.stun = maxf(0.0, u.stun - dt)
+	u.inv = maxf(0.0, u.inv - dt)
+	u.frozen = maxf(0.0, u.frozen - dt)
+	u.art = maxf(0.0, u.art - dt)
+	if u.data.has("ember_t"):
+		u.data.ember_t -= dt
+	if u.burn > 0.0 and not u.dead:
+		u.burn -= dt
+		u.data["burn_tick"] = u.data.get("burn_tick", 0.0) - dt
+		if u.data.burn_tick <= 0.0:
+			u.data.burn_tick = 0.5
+			Combat.damage_raw(self, u, u.max_hp * 0.012 + 4.0, u.data.get("last_hit_by"))
+	if u.dead:
+		u.dead_t += dt
+		return
+	if u.state in ["hit", "down"] and u.stun <= 0.0 and not u.air:
+		u.state = "idle"
+	if u.state == "dodge":
+		u.data["dodge_t"] = u.data.get("dodge_t", 0.0) - dt
+		if u.data.dodge_t <= 0.0:
+			u.state = "idle"
+
+func _physics(u: Unit, dt: float) -> void:
+	var v := u.vel
+	if not u.dead and not u.busy() and not u.rooted:
+		var k := minf(1.0, dt * 12.0)
+		u.mv = u.mv.lerp(u.des, k)
+		v += u.mv
+		if u.face_to != null:
+			u.face += angle_difference(u.face, u.face_to) * minf(1.0, dt * 10.0)
+		elif u.mv.length() > 0.5:
+			u.face += angle_difference(u.face, atan2(u.mv.x, u.mv.y)) * minf(1.0, dt * 10.0)
+	else:
+		u.mv = Vector2.ZERO
+	if u.frozen > 0.0:
+		v = u.vel
+	u.pos += v * dt
+	var fr := minf(1.0, dt * (1.5 if u.air else 7.0))
+	u.vel -= u.vel * fr
+	var gy := world.height_at(u.pos.x, u.pos.y)
+	if u.air or u.y > gy + 0.05 or u.vy > 0.0:
+		u.vy -= 30.0 * dt
+		u.y += u.vy * dt
+		if u.y <= gy:
+			u.y = gy
+			if u.air and u.vy < -6.0:
+				fx.burst(Vector3(u.pos.x, gy + 0.2, u.pos.y), Color(0.55, 0.5, 0.45), 6, 3.0, 6.0)
+				if u.kind in ["soldier", "beast"] and not u.dead:
+					u.state = "down"
+					u.stun = maxf(u.stun, 0.7)
+			u.vy = 0.0
+			u.air = false
+	else:
+		u.y = lerpf(u.y, gy, minf(1.0, dt * 20.0))
+	if not u.dead:
+		world.resolve(u)
+
+func _separate() -> void:
+	for u in units:
+		if u.dead or u.rooted or u.far:
+			continue
+		for o in query(u.pos, 2.5):
+			if o == u or o.dead:
+				continue
+			var d: Vector2 = u.pos - o.pos
+			var rr: float = u.radius + o.radius
+			var d2 := d.length_squared()
+			if d2 >= rr * rr or d2 < 0.000001:
+				continue
+			var dist := sqrt(d2)
+			var push := (rr - dist) * (1.0 if o.rooted or o.kind == "boss" else 0.5)
+			u.pos += d / dist * push
+
+func _bases(dt: float) -> void:
+	for b in world.bases:
+		if b.owner == "neutral" or b.get("noSpawn", false):
+			continue
+		b.spawn_t -= dt
+		if b.spawn_t > 0.0:
+			continue
+		b.spawn_t = float(b.get("rate", 9)) * (1.2 if b.owner == "compact" else 1.0)
+		var alive := 0
+		for u in units:
+			if not u.dead and u.home == b:
+				alive += 1
+		var mx: int = int(b.get("max", 8))
+		if alive >= mx:
+			continue
+		var list: Array = b.get("allyTroops", ["compactMilitia", "compactMilitia"]) if b.owner == "compact" else b.get("troops", mission.get("defaultTroops", {}).get(b.owner, ["havenFootman"]))
+		for i in mini(3, mx - alive):
+			var a := randf() * TAU
+			var s := spawn_troop(list[randi() % list.size()], Vector2(b.x, b.z) + Vector2(cos(a), sin(a)) * 3.0, b.owner, {"home": b})
+			if s:
+				var goal = b.get("push", null)
+				if goal == null:
+					goal = _frontline(b)
+				if goal != null:
+					s.ai["goal"] = goal + Vector2(randf_range(-5, 5), randf_range(-5, 5))
+
+func _frontline(b: Dictionary):
+	var best = null
+	var bd := 170.0
+	for o in world.bases:
+		if o == b or not GameData.hostile(b.owner, o.owner):
+			continue
+		var d := Vector2(o.x - b.x, o.z - b.z).length()
+		if d < bd:
+			bd = d
+			best = Vector2(o.x, o.z)
+	if best == null and b.owner != "compact" and randf() < 0.5:
+		return player.pos
+	return best
+
+func _pickups(dt: float) -> void:
+	for i in range(pickups.size() - 1, -1, -1):
+		var k: Dictionary = pickups[i]
+		k.t += dt
+		var d: float = player.pos.distance_to(k.pos)
+		if d < 7.0 and k.t > 0.4:
+			k.pos = k.pos.lerp(player.pos, minf(1.0, dt * 6.0))
+		if d < 2.4 and k.t > 0.4:
+			if k.type == "bun":
+				Combat.heal(self, player, player.max_hp * 0.25)
+			else:
+				player.musou = minf(player.musou_max, player.musou + player.musou_max * 0.5)
+			sfx("loot", 0.6, null)
+			k.node.queue_free()
+			pickups.remove_at(i)
+			continue
+		if k.t > 40.0:
+			k.node.queue_free()
+			pickups.remove_at(i)
+			continue
+		k.node.position = Vector3(k.pos.x, k.y + sin(k.t * 4.0) * 0.15, k.pos.y)
+
+func _cleanup(_dt: float) -> void:
+	for i in range(units.size() - 1, -1, -1):
+		var u: Unit = units[i]
+		if u.dead and u.dead_t > (6.0 if u.kind in ["boss", "officer", "hero"] else 2.6) and u != player:
+			units.remove_at(i)
+			# AI targets, squads and the mission script may still point at this unit, so keep the
+			# (tiny) node and free only the model, which is the expensive part.
+			u.visible = false
+			u.set_process(false)
+			if u.model:
+				u.model.queue_free()
+				u.model = null
+
+func _music(_dt: float) -> void:
+	var threat := 0.0
+	for t in query(player.pos, 22.0):
+		if not t.dead and hostile(player, t):
+			threat += 3.0 if t.kind in ["officer", "boss"] else 1.0
+	Music.set_intensity(clampf(threat / 14.0, 0.0, 1.0) + (0.4 if active_boss else 0.0))
+	if active_boss == null and Music.state in ["explore", "battle"]:
+		Music.set_state("battle" if threat > 4.0 else ("explore" if threat < 1.0 and mission_script.t > 5.0 else Music.state))
+
+# ---------------------------------------------------------------- player
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not over:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e.is_action_pressed("pause"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		cam_yaw -= e.relative.x * 0.004 * GameData.settings.get("mouse_sens", 1.0)
+		cam_h = clampf(cam_h + e.relative.y * 0.01, 1.5, 9.0)
+		_mouse_look_t = 1.5
+
+var _mouse_look_t := 0.0
+
+func _input_dir() -> Vector2:
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+func _player_control(dt: float) -> void:
+	var u := player
+	if u.dead:
+		return
+	var inp := _input_dir()
+	cam_yaw += Input.get_axis("cam_left", "cam_right") * dt * 2.4
+	# camera-relative movement on the ground plane
+	var fwd := Vector2(sin(cam_yaw), cos(cam_yaw))
+	var rgt := Vector2(-cos(cam_yaw), sin(cam_yaw))
+	var w := rgt * inp.x - fwd * inp.y
+	_drive_player(dt, w, Input.is_action_just_pressed("attack"), Input.is_action_just_pressed("charge"),
+		Input.is_action_just_pressed("dodge"), Input.is_action_pressed("guard"), Input.is_action_just_pressed("musou"),
+		Input.is_action_just_pressed("art"))
+
+func _drive_player(dt: float, w: Vector2, atk: bool, chg: bool, dodge: bool, guard: bool, mus: bool, art: bool) -> void:
+	var u := player
+	var mag := w.length()
+	var ms: Dictionary = cdef.get("moves", {})
+	var can_act := not (u.state in ["musou", "hit", "down"] or u.stun > 0.0 or u.frozen > 0.0)
+	if dodge and can_act and u.state != "dodge" and (u.state != "atk" or u.atk_p > float(u.move.get("s1", 0.5)) if u.move else true):
+		u.state = "dodge"
+		u.move = null
+		u.data["dodge_t"] = 0.38
+		u.inv = 0.32
+		var a := atan2(w.x, w.y) if mag > 0.2 else u.face + PI
+		if mag > 0.2:
+			u.face = a
+		u.vel = Vector2(sin(a), cos(a)) * 19.0
+		u.model.play("dodge", 0.45, 0.04)
+		sfx("dodge", 0.8, null)
+		u.combo = 0
+		return
+	if mus and u.musou >= u.musou_max and u.state != "musou" and u.state != "down":
+		Specials.start_musou(self, u, cdef.get("musou", "petalStorm"), u.hp_pct() < 0.2)
+		u.stun = 0.0
+		return
+	if art and can_act and u.art <= 0.0 and u.state != "atk":
+		Specials.use_art(self, u, cdef.get("art", ""))
+		u.art = u.art_max
+		u.model.play_segment("special", 2, 6, 0.4)
+		return
+	if atk:
+		u.queued = "n"
+		u.queued_t = 0.0
+	if chg:
+		u.queued = "c"
+		u.queued_t = 0.0
+	if u.queued != "":
+		u.queued_t += dt
+		if u.queued_t > 0.45:
+			u.queued = ""
+	var in_window: bool = u.state == "atk" and u.move != null and u.atk_p > maxf(0.45, float(u.move.get("s1", 0.5)) - 0.05)
+	if u.queued != "" and can_act and (u.state != "atk" or in_window) and u.state != "dodge":
+		var tg = auto_target(u, 7.0, 1.4)
+		if mag > 0.3:
+			u.face = atan2(w.x, w.y)
+		elif tg:
+			u.face = atan2(tg.pos.x - u.pos.x, tg.pos.y - u.pos.y)
+		if u.state != "atk" and u.combo_t <= 0.0:
+			u.combo = 0
+		var normal: Array = ms.get("normal", [])
+		var charge: Array = ms.get("charge", [])
+		var mv: Dictionary
+		var src := "normal"
+		var idx := 0
+		if u.queued == "n" or charge.is_empty():
+			idx = u.combo % normal.size()
+			mv = normal[idx]
+			u.combo = (u.combo + 1) % normal.size()
+		else:
+			idx = mini(u.combo, charge.size() - 1)
+			mv = charge[idx]
+			src = "charge"
+			u.combo = 0
+		if tg and tg.pos.distance_to(u.pos) > 2.5 and not mv.has("proj"):
+			mv = mv.duplicate()
+			mv["lunge"] = float(mv.get("lunge", 0.0)) + minf(3.0, tg.pos.distance_to(u.pos) - 2.2)
+		Combat.start_move(self, u, mv, src, idx)
+		u.queued = ""
+		u.guarding = false
+		u.combo_t = 0.7
+		return
+	if u.state == "atk":
+		u.combo_t = 0.7
+		return
+	u.combo_t -= dt
+	u.guarding = guard and can_act and u.state != "dodge"
+	if not can_act or u.state == "dodge":
+		u.des = Vector2.ZERO
+		return
+	var sp := u.spd * (0.35 if u.guarding else 1.0)
+	u.des = w * sp
+	u.face_to = null
+	if u.guarding:
+		var t = auto_target(u, 12.0, 3.2)
+		if t:
+			u.face_to = atan2(t.pos.x - u.pos.x, t.pos.y - u.pos.y)
+
+## Test pilot used by --autoplay: heads for the current objective and fights whatever is near.
+func _autopilot(dt: float) -> void:
+	var u := player
+	if u.dead:
+		return
+	var goal = objective_target()
+	if goal != null:
+		goal = _route_around_walls(u.pos, goal)
+	var near = nearest_hostile(u, 9.0, true)
+	var w := Vector2.ZERO
+	var atk := false
+	if near:
+		var d: Vector2 = near.pos - u.pos
+		if d.length() > 2.8:
+			w = d.normalized()
+		atk = true
+	elif goal != null:
+		var d2: Vector2 = goal - u.pos
+		if d2.length() > 4.0:
+			w = d2.normalized()
+	if u.hp_pct() < 0.5:
+		u.hp = u.max_hp      # keep the pilot alive so a test run covers the whole mission
+	# unstick: if we've barely moved for a few seconds, sidestep
+	u.data["pilot_t"] = u.data.get("pilot_t", 0.0) + dt
+	if u.data.pilot_t > 3.0:
+		if u.pos.distance_to(u.data.get("pilot_p", Vector2.ZERO)) < 1.5 and w.length() > 0.1:
+			u.data["pilot_side"] = 1.2
+		u.data["pilot_t"] = 0.0
+		u.data["pilot_p"] = u.pos
+	if u.data.get("pilot_side", 0.0) > 0.0:
+		u.data.pilot_side -= dt
+		w = w.rotated(PI * 0.5) if int(time) % 2 == 0 else w.rotated(-PI * 0.5)
+	var mus := u.musou >= u.musou_max and near != null
+	var chg := atk and u.combo >= 4 and randf() < 0.3
+	_drive_player(dt, w, atk and not chg, chg, false, false, mus, atk and u.art <= 0.0 and randf() < 0.02)
+	if w.length() > 0.1:
+		cam_yaw += angle_difference(cam_yaw, atan2(w.x, w.y)) * minf(1.0, dt * 1.5)
+
+## If a closed wall is in the way, head for the nearest open gate (or the wall's end) first.
+func _route_around_walls(from: Vector2, to: Vector2) -> Vector2:
+	for w in world.walls:
+		if w.get("gate", false) and w.get("open_t", 0.0) > 0.6:
+			continue
+		var r := Rect2(Vector2(w.x - w.w * 0.5 - 1.0, w.z - w.d * 0.5 - 1.0), Vector2(w.w + 2.0, w.d + 2.0))
+		if not _seg_hits_rect(from, to, r):
+			continue
+		var best = null
+		var bd := 1e9
+		for g in world.walls:
+			if g.get("gate", false) and g.get("open_t", 0.0) > 0.6:
+				var gp := Vector2(g.x, g.z)
+				var d := from.distance_to(gp) + gp.distance_to(to)
+				if d < bd:
+					bd = d
+					best = gp
+		if best != null:
+			# aim a little past the gate so the pilot walks through it
+			# aim through the gate to the far side so the pilot never parks in the doorway
+			var side := signf(from.y - best.y) if absf(from.y - best.y) > 0.5 else 1.0
+			return best - Vector2(0, side * 6.0)
+	return to
+
+func _seg_hits_rect(a: Vector2, b: Vector2, r: Rect2) -> bool:
+	if r.has_point(a) or r.has_point(b):
+		return true
+	var c := [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]
+	for i in 4:
+		if Geometry2D.segment_intersects_segment(a, b, c[i], c[(i + 1) % 4]) != null:
+			return true
+	return false
+
+func _photo_camera() -> bool:
+	var u := player
+	var f := Vector3(sin(u.face), 0, cos(u.face))
+	match photo:
+		"hero":
+			cam.global_position = u.pos3() + f * 3.2 + Vector3(0.8, 1.5, 0)
+			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
+		"crowd":
+			cam.global_position = u.pos3() - f * 7.0 + Vector3(0, 4.0, 0)
+			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
+		"wide":
+			cam.global_position = u.pos3() + Vector3(30, 28, -40)
+			cam.look_at(u.pos3() + Vector3(0, 0, -40))
+		_:
+			return false
+	return true
+
+func _camera(dt: float) -> void:
+	if photo != "" and _photo_camera():
+		world.follow(player.pos3())
+		return
+	var u := player
+	var dist := cam_dist * (0.85 if u.state == "musou" else 1.0)
+	var h := cam_h
+	if active_boss and not active_boss.dead:
+		dist *= 1.25
+		h *= 1.2
+	# drift behind the player while running forward, like the musou games
+	_mouse_look_t -= dt
+	if absf(Input.get_axis("cam_left", "cam_right")) < 0.05 and _mouse_look_t <= 0.0 and u.mv.length() > 2.0 and not autoplay:
+		cam_yaw += angle_difference(cam_yaw, u.face) * minf(1.0, dt * 0.9)
+	if Input.is_action_pressed("lock"):
+		cam_yaw += angle_difference(cam_yaw, u.face) * minf(1.0, dt * 8.0)
+	var target := Vector3(u.pos.x - sin(cam_yaw) * dist, 0, u.pos.y - cos(cam_yaw) * dist)
+	var gy := maxf(world.height_at(target.x, target.z) + 1.5, u.y + h)
+	target.y = gy
+	cam_pos = cam_pos.lerp(target, minf(1.0, dt * 6.0))
+	shake_a = maxf(0.0, shake_a - dt * 2.2)
+	var s := shake_a * shake_a * 0.8
+	var off := Vector3(randf_range(-0.5, 0.5) * s, randf_range(-0.5, 0.5) * s, 0)
+	cam.global_position = cam_pos + off
+	cam.look_at(u.pos3() + Vector3(0, 1.5, 0) + off * 0.5, Vector3.UP)
+	world.follow(u.pos3())
