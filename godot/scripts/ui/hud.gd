@@ -38,6 +38,7 @@ func _init(battle) -> void:
 	layer = 5
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -96,15 +97,91 @@ func _build_player_panel() -> void:
 	v.add_child(musou_bar)
 	art_lbl = _label(16, Color("#d8d0ff"), 4)
 	v.add_child(art_lbl)
+	chain_lbl = _label(16, Color("#ffd9ea"), 4)
+	v.add_child(chain_lbl)
 	party_box = HBoxContainer.new()
 	party_box.position = Vector2(480, 30)
 	party_box.add_theme_constant_override("separation", 10)
 	root.add_child(party_box)
 
+# ---------------------------------------------------------------- pause
+var pause_panel: PanelContainer
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause") and B and not B.over and not B.cine and B.photo == "" and not B.autoplay:
+		set_paused(not B.paused)
+		get_viewport().set_input_as_handled()
+
+func set_paused(on: bool) -> void:
+	B.paused = on
+	get_tree().paused = on
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
+	if pause_panel:
+		pause_panel.queue_free()
+		pause_panel = null
+	if not on:
+		return
+	pause_panel = PanelContainer.new()
+	pause_panel.add_theme_stylebox_override("panel", _style(Color(0.04, 0.03, 0.07, 0.92), 14, Color(1, 1, 1, 0.2)))
+	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
+	pause_panel.position = Vector2(-360, -290)
+	pause_panel.custom_minimum_size = Vector2(720, 580)
+	root.add_child(pause_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var mg := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		mg.add_theme_constant_override("margin_" + side, 28)
+	pause_panel.add_child(mg)
+	mg.add_child(v)
+	var t := _label(40, Color("#fff0f6"))
+	t.text = "Paused"
+	v.add_child(t)
+	var normal: Array = B.cdef.get("moves", {}).get("normal", [])
+	var lines := [
+		["Left click, tapped", "Light attacks. %d in a row." % normal.size()],
+		["Left click, held", "Finisher. Which one you get depends on how many lights came first."],
+		["Right click", "Heavy attacks. Three in a row. Slow, hard to block, and the third lifts the crowd."],
+		["Space", "Dodge"], ["Shift", "Guard"], ["E", "Art"], ["L or middle click", "Musou, when the gauge is full"],
+		["W A S D and mouse", "Move and look"], ["Tab", "Lock on"], ["Esc", "Pause"],
+	]
+	for ln in lines:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 16)
+		var k := _label(18, Color("#ffc0dc"), 4)
+		k.text = ln[0]
+		k.custom_minimum_size = Vector2(190, 0)
+		h.add_child(k)
+		var d := _label(18, Color(0.92, 0.92, 0.96), 4)
+		d.text = ln[1]
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(450, 0)
+		h.add_child(d)
+		v.add_child(h)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	v.add_child(row)
+	for def in [["Back to the fight", 0], ["Start this battle again", 1], ["Leave for the title screen", 2]]:
+		var b := Button.new()
+		b.text = def[0]
+		b.custom_minimum_size = Vector2(210, 48)
+		b.add_theme_font_size_override("font_size", 18)
+		var what: int = def[1]
+		b.pressed.connect(func():
+			set_paused(false)
+			if what == 1:
+				B.won = false
+				B.leave.emit(true)
+			elif what == 2:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				B.leave.emit(false))
+		row.add_child(b)
+
+var chain_lbl: Label
 var party_box: HBoxContainer
 var _party_bars := []
 
-## The little row of other heroes under your portrait. Press Q to swap to the next one.
+## The little row of commanders fighting on your side, with their health.
 func party_changed() -> void:
 	if party_box == null:
 		return
@@ -143,7 +220,7 @@ func party_changed() -> void:
 		v.add_child(b)
 		_party_bars.append([u, b])
 	var k := _label(14, Color(1, 1, 1, 0.7), 4)
-	k.text = "Q to swap"
+	k.text = "Commanders"
 	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	party_box.add_child(k)
 
@@ -160,12 +237,14 @@ func _build_right() -> void:
 	ko_lbl.position = Vector2(-278, 284)
 	ko_lbl.custom_minimum_size = Vector2(250, 0)
 	ko_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ko_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(ko_lbl)
 	combo_lbl = _label(54, Color("#fff4d0"), 10)
 	combo_lbl.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	combo_lbl.position = Vector2(-320, -60)
 	combo_lbl.custom_minimum_size = Vector2(290, 0)
 	combo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	combo_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(combo_lbl)
 	toast_box = VBoxContainer.new()
 	toast_box.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
@@ -251,6 +330,8 @@ func toast(text: String, kind := "") -> void:
 	var l := _label(20, col, 5)
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(430, 0)
 	toast_box.add_child(l)
 	if toast_box.get_child_count() > 6:
 		toast_box.get_child(0).queue_free()
@@ -360,6 +441,14 @@ func _process(dt: float) -> void:
 	mf.bg_color = Color("#ffd04a").lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)) if p.musou >= p.musou_max else Color("#ff9a3a")
 	art_lbl.text = "Art ready (E)" if p.art <= 0.0 else "Art in %ds" % ceili(p.art)
 	ko_lbl.text = "%d KOs   %d shards" % [B.stats.kos, int(B.stats.shards)]
+	var ch: int = p.data.get("chain", 0)
+	var hc: int = p.data.get("hchain", 0)
+	if p.combo_t > 0.0 and ch > 0:
+		chain_lbl.text = "Light %d of %d. Hold for the finisher." % [ch, B.cdef.get("moves", {}).get("normal", []).size()]
+	elif p.combo_t > 0.0 and hc > 0:
+		chain_lbl.text = "Heavy %d of 3" % hc
+	else:
+		chain_lbl.text = ""
 	var stale := false
 	for pb in _party_bars:
 		if not is_instance_valid(pb[0]) or pb[0].dead or pb[0] == p:

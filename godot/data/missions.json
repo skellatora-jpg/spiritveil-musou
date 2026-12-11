@@ -305,7 +305,7 @@
        }
       },
       {
-       "hint": "WASD to move, mouse to look. Left click attacks, right click charges. Space to dodge, Shift to guard, L for Musou, E for your Art."
+       "hint": "WASD to move, mouse to look. Tap left click for light attacks and hold it to end the string with a finisher. Right click is your heavy attack. Space to dodge, Shift to guard, L for Musou, E for your Art."
       }
      ]
     },

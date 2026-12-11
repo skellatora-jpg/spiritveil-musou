@@ -27,6 +27,9 @@ const ELEMENT_COL := {"petals": Color("#ff8ac4"), "petalBurst": Color("#ff8ac4")
 
 func _ready() -> void:
 	_arc_mesh = _build_arc(2.2, 24)
+	_build_shapes()
+	for i in POOL_SHAPED:
+		_shaped.append(_make_shaped())
 	for i in POOL_PARTICLES:
 		_parts.append(_make_emitter())
 	for i in POOL_SLASH:
@@ -327,6 +330,265 @@ func zone_burst(z: Dictionary) -> void:
 		burst(at + Vector3(0, 0.4, 0), z.col, 24, 10.0, 6.0)
 		ring(at, z.r, z.col, 0.4)
 
+# ---------------------------------------------------------------- hero-themed particles
+## Each hero's attacks throw something of their own: Kaede sheds blossom, Rhyza spits flame and embers,
+## Gwynir cracks off ice, Rovan's swings leave claw marks, Brom strikes forge sparks, Elias trails gold motes.
+const POOL_SHAPED := 36
+var _shaped: Array[GPUParticles3D] = []
+var _shaped_i := 0
+var _shapes := {}
+var _hit_budget := 0
+
+func _shape_tex(fn: Callable) -> ImageTexture:
+	var n := 48
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var u := (x + 0.5) / n * 2.0 - 1.0
+			var v := (y + 0.5) / n * 2.0 - 1.0
+			var c: Color = fn.call(u, v)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+func _build_shapes() -> void:
+	# a petal: a leaning almond, paler down the middle
+	_shapes["petal"] = _shape_tex(func(u: float, v: float) -> Color:
+		var a := u * 0.8 + v * 0.6
+		var b := -u * 0.6 + v * 0.8
+		var d := (a * a) / 0.85 + (b * b) / (0.2 * (1.05 - a * 0.6))
+		var k := clampf((1.0 - d) * 3.0, 0.0, 1.0)
+		var mid := clampf(1.0 - absf(b) * 5.0, 0.0, 1.0) * 0.35
+		return Color(1.0, 0.86 + mid * 0.14, 0.92 + mid * 0.08, k))
+	# a flame: teardrop, hot at the base
+	_shapes["flame"] = _shape_tex(func(u: float, v: float) -> Color:
+		var w := 0.55 * clampf((v + 1.0) * 0.5, 0.0, 1.0)
+		var d := absf(u) / maxf(0.05, w) + maxf(0.0, v - 0.55) * 2.5 + maxf(0.0, -v - 0.85) * 6.0
+		var k := clampf((1.0 - d) * 1.6, 0.0, 1.0)
+		return Color(1.0, 1.0, 1.0, k * k))
+	# an ice shard: a long diamond with a bright edge
+	_shapes["shard"] = _shape_tex(func(u: float, v: float) -> Color:
+		var d := absf(u) / 0.32 + absf(v) / 0.95
+		var k := clampf((1.0 - d) * 6.0, 0.0, 1.0)
+		var edge := clampf(1.0 - absf(1.0 - d - 0.12) * 9.0, 0.0, 1.0)
+		return Color(1.0, 1.0, 1.0, k * (0.55 + edge * 0.45)))
+	# a four-point glint
+	_shapes["star"] = _shape_tex(func(u: float, v: float) -> Color:
+		var k := clampf(0.06 / (absf(u * v) * 6.0 + 0.05) - (u * u + v * v) * 0.9, 0.0, 1.0)
+		return Color(1.0, 1.0, 1.0, k))
+	# a spark: a short hot streak
+	_shapes["spark"] = _shape_tex(func(u: float, v: float) -> Color:
+		var d := (u * u) / 0.02 + (v * v) / 0.8
+		return Color(1.0, 1.0, 1.0, clampf((1.0 - d) * 2.0, 0.0, 1.0)))
+	# a soft mote
+	_shapes["mote"] = _shape_tex(func(u: float, v: float) -> Color:
+		var k := clampf(1.0 - sqrt(u * u + v * v), 0.0, 1.0)
+		return Color(1.0, 1.0, 1.0, k * k))
+	# a droplet
+	_shapes["drop"] = _shape_tex(func(u: float, v: float) -> Color:
+		var w := 0.5 * clampf((1.0 - v) * 0.5, 0.0, 1.0)
+		var d := absf(u) / maxf(0.05, w) + maxf(0.0, v - 0.7) * 3.0 + maxf(0.0, -v - 0.9) * 8.0
+		var k := clampf((1.0 - d) * 2.0, 0.0, 1.0)
+		return Color(0.9, 0.97, 1.0, k))
+	# a little disc with holes, for Pip
+	_shapes["button"] = _shape_tex(func(u: float, v: float) -> Color:
+		var r := sqrt(u * u + v * v)
+		var k := clampf((0.85 - r) * 8.0, 0.0, 1.0)
+		var hole := 0.0
+		for h in [Vector2(-0.22, -0.22), Vector2(0.22, -0.22), Vector2(-0.22, 0.22), Vector2(0.22, 0.22)]:
+			hole = maxf(hole, clampf((0.12 - Vector2(u, v).distance_to(h)) * 20.0, 0.0, 1.0))
+		var rim := clampf(1.0 - absf(r - 0.7) * 8.0, 0.0, 1.0) * 0.3
+		return Color(1.0 - rim, 1.0 - rim, 1.0 - rim, k * (1.0 - hole)))
+
+func _make_shaped() -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = false
+	p.amount = 20
+	p.lifetime = 0.8
+	p.explosiveness = 0.92
+	p.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.spread = 70.0
+	pm.damping_min = 1.0
+	pm.damping_max = 3.0
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.hue_variation_min = -0.03
+	pm.hue_variation_max = 0.03
+	var curve := CurveTexture.new()
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0.6))
+	c.add_point(Vector2(0.15, 1.0))
+	c.add_point(Vector2(0.7, 0.9))
+	c.add_point(Vector2(1, 0))
+	curve.curve = c
+	pm.scale_curve = curve
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.3, 0.3)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	q.material = m
+	p.draw_pass_1 = q
+	p.visibility_aabb = AABB(Vector3(-10, -10, -10), Vector3(20, 20, 20))
+	add_child(p)
+	return p
+
+## One puff of shaped particles. o: dir, spread, grav, life, size, spin, add (glow), up (start lift).
+func shaped(at: Vector3, shape: String, col: Color, n: int, speed: float, o := {}) -> void:
+	var p := _shaped[_shaped_i]
+	_shaped_i = (_shaped_i + 1) % _shaped.size()
+	p.global_position = at
+	p.amount_ratio = clampf(n / 20.0, 0.1, 1.0)
+	p.lifetime = float(o.get("life", 0.8))
+	var pm: ParticleProcessMaterial = p.process_material
+	var add: bool = o.get("add", true)
+	pm.color = col * (1.9 if add else 1.0)
+	pm.color.a = 1.0
+	pm.direction = o.get("dir", Vector3.UP)
+	pm.spread = float(o.get("spread", 70.0))
+	pm.initial_velocity_min = speed * 0.35
+	pm.initial_velocity_max = speed
+	pm.gravity = o.get("grav", Vector3(0, -6, 0))
+	var sz := float(o.get("size", 1.0))
+	pm.scale_min = sz * 0.6
+	pm.scale_max = sz * 1.25
+	var spin := float(o.get("spin", 0.0))
+	pm.angular_velocity_min = -spin
+	pm.angular_velocity_max = spin
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = float(o.get("radius", 0.5))
+	var m: StandardMaterial3D = (p.draw_pass_1 as QuadMesh).material
+	m.albedo_texture = _shapes.get(shape, _shapes.mote)
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if add else BaseMaterial3D.BLEND_MODE_MIX
+	p.restart()
+	p.emitting = true
+
+func _process(_dt: float) -> void:
+	_hit_budget = 5
+
+static func element_of(u: Unit) -> String:
+	if u.char_id == "":
+		return ""
+	if not u.data.has("element"):
+		u.data["element"] = str(GameData.characters.get(u.char_id, {}).get("element", ""))
+	return u.data.element
+
+## What flies off the weapon on a swing. big = held finishers and the last heavy.
+func themed_swing(u: Unit, m: Dictionary, big: bool) -> void:
+	var el := element_of(u)
+	if el == "":
+		return
+	var R: float = minf(float(m.get("range", 3.0)), 5.0)
+	var fwd := Vector3(sin(u.face), 0, cos(u.face))
+	var wide: bool = float(m.get("arc", 2.0)) >= 6.0 or m.has("aoe")
+	var at := u.pos3() + Vector3(0, 1.1 * u.scale.y, 0) + (Vector3.ZERO if wide else fwd * R * 0.45)
+	var dir := Vector3.UP if wide else (fwd + Vector3(0, 0.35, 0)).normalized()
+	var spr := 180.0 if wide else 55.0
+	var k := 2 if big else 1
+	match el:
+		"petal":
+			shaped(at, "petal", Color("#ff9fd0"), 9 * k, 5.5 + R, {"dir": dir, "spread": spr, "grav": Vector3(0.6, -2.2, 0.3), "life": 1.25, "size": 1.0, "spin": 260.0, "add": false, "radius": R * 0.35})
+			shaped(at, "petal", Color("#ffe3f1"), 5 * k, 3.5 + R, {"dir": dir, "spread": spr, "grav": Vector3(-0.4, -1.6, 0.2), "life": 1.5, "size": 0.75, "spin": 320.0, "add": false, "radius": R * 0.4})
+			if big:
+				shaped(at, "star", Color("#ffc4e2"), 10, 7.0, {"spread": 180.0, "grav": Vector3.ZERO, "life": 0.5, "size": 1.3})
+		"fire":
+			shaped(at, "flame", Color("#ff7a1e"), 9 * k, 4.0 + R * 0.6, {"dir": dir, "spread": spr, "grav": Vector3(0, 5.5, 0), "life": 0.6, "size": 1.5, "radius": R * 0.3})
+			shaped(at, "spark", Color("#ffd75a"), 8 * k, 9.0 + R, {"dir": dir, "spread": spr + 10.0, "grav": Vector3(0, -7, 0), "life": 0.7, "size": 0.55, "radius": R * 0.25})
+			if big:
+				shaped(at - Vector3(0, 0.8, 0), "flame", Color("#ffb03a"), 18, 6.0, {"spread": 180.0, "grav": Vector3(0, 8, 0), "life": 0.8, "size": 2.1, "radius": R * 0.6})
+		"ice":
+			shaped(at, "shard", Color("#cfefff"), 8 * k, 8.0 + R, {"dir": dir, "spread": spr, "grav": Vector3(0, -11, 0), "life": 0.7, "size": 1.1, "spin": 90.0, "radius": R * 0.25})
+			shaped(at, "mote", Color("#e8f8ff"), 6 * k, 2.0, {"dir": dir, "spread": 180.0, "grav": Vector3(0, 0.6, 0), "life": 1.1, "size": 1.8, "radius": R * 0.4})
+			if big:
+				shaped(at, "star", Color("#ffffff"), 10, 6.0, {"spread": 180.0, "grav": Vector3.ZERO, "life": 0.45, "size": 1.2})
+		"wolf":
+			# three claw marks instead of one clean arc
+			if not m.has("proj"):
+				for i in 3:
+					var mi := _slashes[_slash_i]
+					_slash_i = (_slash_i + 1) % _slashes.size()
+					mi.visible = true
+					mi.global_position = u.pos3() + Vector3(0, (0.75 + i * 0.32) * u.scale.y, 0)
+					mi.rotation = Vector3(0.0, u.face, -0.5)
+					mi.scale = Vector3(R * 0.62, 1, R * 0.74)
+					var mat: StandardMaterial3D = mi.material_override
+					mat.albedo_color = Color(0.75, 1.5, 2.4, 0.9)
+					var tw := create_tween()
+					tw.tween_property(mat, "albedo_color:a", 0.0, 0.24)
+					tw.tween_callback(func(): mi.visible = false)
+			shaped(at, "mote", Color("#7fd0ff"), 6 * k, 3.5, {"dir": dir, "spread": spr, "grav": Vector3(0, 1.5, 0), "life": 0.9, "size": 1.5, "radius": R * 0.35})
+			if big:
+				shaped(at, "shard", Color("#a8dcff"), 12, 9.0, {"spread": 180.0, "grav": Vector3(0, -6, 0), "life": 0.6, "size": 0.9})
+		"forge":
+			shaped(at, "spark", Color("#ffb347"), 12 * k, 11.0 + R, {"dir": dir, "spread": spr, "grav": Vector3(0, -15, 0), "life": 0.75, "size": 0.6, "radius": 0.3})
+			shaped(at, "star", Color("#fff0c0"), 3 * k, 2.0, {"dir": dir, "spread": 40.0, "grav": Vector3.ZERO, "life": 0.25, "size": 1.6, "radius": 0.2})
+			if big:
+				shaped(at - Vector3(0, 0.9, 0), "mote", Color("#8a7a6a"), 12, 4.0, {"spread": 180.0, "grav": Vector3(0, 2, 0), "life": 1.0, "size": 2.4, "add": false, "radius": R * 0.5})
+		"light":
+			shaped(at, "star", Color("#fff0b0"), 7 * k, 3.0, {"dir": dir, "spread": spr, "grav": Vector3(0, 2.5, 0), "life": 0.9, "size": 1.1, "radius": R * 0.4})
+			shaped(at, "mote", Color("#ffe9a0"), 6 * k, 1.5, {"spread": 180.0, "grav": Vector3(0, 3.2, 0), "life": 1.2, "size": 0.9, "radius": R * 0.45})
+		"steel":
+			shaped(at, "spark", Color("#f4f0e0"), 8 * k, 10.0, {"dir": dir, "spread": spr, "grav": Vector3(0, -12, 0), "life": 0.5, "size": 0.5})
+		"luck":
+			shaped(at, "button", Color("#ffd75a"), 6 * k, 7.0, {"dir": dir, "spread": spr, "grav": Vector3(0, -10, 0), "life": 0.9, "size": 0.8, "spin": 400.0, "add": false})
+			shaped(at, "star", Color("#fff2a8"), 4 * k, 3.0, {"spread": 180.0, "grav": Vector3.ZERO, "life": 0.4, "size": 1.0})
+		"blast":
+			shaped(at, "flame", Color("#ffb04a"), 8 * k, 6.0, {"dir": dir, "spread": spr, "grav": Vector3(0, 4, 0), "life": 0.5, "size": 1.6})
+			shaped(at, "mote", Color("#5a5048"), 6 * k, 3.0, {"spread": 180.0, "grav": Vector3(0, 2.5, 0), "life": 1.1, "size": 2.2, "add": false})
+		"stew":
+			shaped(at, "mote", Color("#b8e07a"), 8 * k, 2.5, {"spread": 180.0, "grav": Vector3(0, 3, 0), "life": 1.1, "size": 1.6, "add": false})
+			shaped(at, "drop", Color("#d8c070"), 5 * k, 7.0, {"dir": dir, "spread": spr, "grav": Vector3(0, -12, 0), "life": 0.7, "size": 0.8, "add": false})
+		"hex":
+			shaped(at, "mote", Color("#c79aff"), 8 * k, 3.0, {"dir": dir, "spread": spr, "grav": Vector3(0, 1.5, 0), "life": 1.0, "size": 1.4})
+			shaped(at, "star", Color("#9affc0"), 4 * k, 4.0, {"spread": 180.0, "grav": Vector3.ZERO, "life": 0.5, "size": 1.0})
+		"time":
+			shaped(at, "shard", Color("#cfe2ff"), 7 * k, 5.0, {"dir": dir, "spread": spr, "grav": Vector3.ZERO, "life": 0.7, "size": 0.9, "spin": 200.0})
+			shaped(at, "star", Color("#ffffff"), 4 * k, 2.0, {"spread": 180.0, "grav": Vector3.ZERO, "life": 0.5, "size": 0.9})
+		"silk":
+			shaped(at, "spark", Color("#f0e0ff"), 10 * k, 8.0, {"dir": dir, "spread": spr, "grav": Vector3(0, -1.5, 0), "life": 0.9, "size": 0.7})
+		"tide":
+			shaped(at, "drop", Color("#8aa8ff"), 10 * k, 8.0, {"dir": dir, "spread": spr, "grav": Vector3(0, -13, 0), "life": 0.8, "size": 1.0, "add": false})
+			shaped(at, "mote", Color("#b0a0ff"), 5 * k, 2.0, {"spread": 180.0, "grav": Vector3(0, 1, 0), "life": 0.9, "size": 1.6})
+
+## What comes off the enemy when a hero's blow lands. Returns false for anyone without a theme.
+func themed_hit(att: Unit, at: Vector3, crit: bool) -> bool:
+	var el := element_of(att)
+	if el == "":
+		return false
+	if _hit_budget <= 0:
+		return true
+	_hit_budget -= 1
+	var n := 9 if crit else 4
+	match el:
+		"petal":
+			shaped(at, "petal", Color("#ffa6d4"), n, 5.0, {"spread": 180.0, "grav": Vector3(0, -2.5, 0), "life": 1.0, "size": 0.8, "spin": 300.0, "add": false})
+		"fire":
+			shaped(at, "spark", Color("#ffc040"), n + 2, 8.0, {"spread": 180.0, "grav": Vector3(0, -6, 0), "life": 0.5, "size": 0.5})
+			shaped(at, "flame", Color("#ff6a1a"), n - 1, 2.5, {"spread": 180.0, "grav": Vector3(0, 6, 0), "life": 0.45, "size": 1.2})
+		"ice":
+			shaped(at, "shard", Color("#d8f2ff"), n, 7.0, {"spread": 180.0, "grav": Vector3(0, -10, 0), "life": 0.55, "size": 0.8, "spin": 120.0})
+		"wolf":
+			shaped(at, "mote", Color("#7fd0ff"), n, 5.0, {"spread": 180.0, "grav": Vector3(0, 1, 0), "life": 0.6, "size": 1.1})
+		"forge", "steel":
+			shaped(at, "spark", Color("#ffb347") if el == "forge" else Color("#f4f0e0"), n + 3, 10.0, {"spread": 180.0, "grav": Vector3(0, -15, 0), "life": 0.55, "size": 0.5})
+		"light":
+			shaped(at, "star", Color("#fff0b0"), n, 4.0, {"spread": 180.0, "grav": Vector3(0, 2, 0), "life": 0.6, "size": 0.9})
+		"luck":
+			shaped(at, "button", Color("#ffd75a"), n, 6.0, {"spread": 180.0, "grav": Vector3(0, -10, 0), "life": 0.7, "size": 0.7, "spin": 400.0, "add": false})
+		"tide", "stew":
+			shaped(at, "drop", Color("#8aa8ff") if el == "tide" else Color("#c8d070"), n, 6.0, {"spread": 180.0, "grav": Vector3(0, -12, 0), "life": 0.6, "size": 0.8, "add": false})
+		"blast":
+			shaped(at, "flame", Color("#ffb04a"), n, 4.0, {"spread": 180.0, "grav": Vector3(0, 4, 0), "life": 0.4, "size": 1.3})
+		_:
+			shaped(at, "mote", att.fx_col, n, 5.0, {"spread": 180.0, "grav": Vector3(0, 1, 0), "life": 0.6, "size": 1.0})
+	return true
+
 # ---------------------------------------------------------------- per-move visuals
 func move_fx(u: Unit, m: Dictionary) -> void:
 	var kind: String = m.get("fx", "slash")
@@ -335,6 +597,10 @@ func move_fx(u: Unit, m: Dictionary) -> void:
 	var arc: float = m.get("arc", 2.0)
 	var anim: String = m.get("anim", "")
 	var dir := -1 if anim == "slashR" else 1
+	if u.char_id != "":
+		themed_swing(u, m, u.data.get("move_src", "") == "charge" or int(m.get("heavy", 0)) == 3)
+		if kind == "slash":
+			col = u.fx_col      # plain cuts take the hero's own colour instead of white
 	match kind:
 		"slash", "frost", "flameArc", "light", "hex":
 			if not m.has("proj"):

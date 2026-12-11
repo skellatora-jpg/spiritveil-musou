@@ -734,3 +734,6 @@ CHAPTERS = {'m2': 'Vol. I, Ch. 3', 'm4': 'Vol. I, Ch. 10-11', 'm5': 'Vol. I, Ch.
 for m in M:
     if m['id'] in CHAPTERS:
         m['chapter'] = CHAPTERS[m['id']]
+    # these two are about Rhyza going in alone; her friends turn up part way through, in the script
+    if m['id'] in ('v1ember', 'v3purge'):
+        m['solo'] = True

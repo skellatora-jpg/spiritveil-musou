@@ -180,9 +180,9 @@ static func make(type: String, col: Color, glow: float, length_mul := 1.0) -> No
 			root.add_child(mi)
 			var l := OmniLight3D.new()
 			l.light_color = col
-			l.light_energy = 1.2
-			l.omni_range = 4.0
-			l.position = mi.position
+			l.light_energy = 0.4
+			l.omni_range = 3.0
+			l.position = mi.position + Vector3(0, 0.35, 0.45)
 			root.add_child(l)
 		_:
 			root.add_child(_blade(0.8 * length_mul, 0.08, 0.04, _metal(col, 0.3, glow)))

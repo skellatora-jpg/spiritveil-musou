@@ -43,6 +43,13 @@ static func update(B, u: Unit, dt: float) -> void:
 	Bref = B
 	u.des = Vector2.ZERO
 	u.face_to = null
+	if u.data.has("down_until") and B.time >= float(u.data.down_until):
+		u.data.erase("down_until")
+		u.hp = u.max_hp * 0.5
+		u.stun = 0.0
+		u.state = "idle"
+		u.inv = 2.0
+		B.hud.toast(u.unit_name + " is back on their feet", "good")
 	if u.busy() or u.dead:
 		release_token(B, u)
 		return
@@ -180,6 +187,19 @@ static func _hero(B, u: Unit, dt: float) -> void:
 	var p: Unit = B.player
 	var t = ai.target
 	var anchor = ai.post if ai.has("post") else (p.pos if p and not p.dead else null)
+	if not ai.has("post") and u.data.get("role", "") == "assault":
+		# the vanguard commander goes for the objective instead of standing behind you
+		ai["obj_t"] = ai.get("obj_t", 0.0) - 0.5 if ai.t >= 0.49 else ai.get("obj_t", 0.0)
+		if ai.get("obj_t", 0.0) <= 0.0:
+			ai["obj_t"] = 2.0
+			var g = B.objective_target()
+			ai["obj"] = g if g is Vector2 else null
+		if ai.get("obj") != null:
+			# stay within shouting distance of you, so the fight is shared
+			var og: Vector2 = ai.obj
+			if p and not p.dead and og.distance_to(p.pos) > 45.0:
+				og = p.pos + (og - p.pos).normalized() * 45.0
+			anchor = og
 	if anchor != null and (t == null or t.dead or t.pos.distance_to(anchor) > 30.0):
 		if u.pos.distance_to(anchor) > 9.0:
 			steer(u, anchor, 1.1, 6.0)
@@ -198,9 +218,23 @@ static func _hero(B, u: Unit, dt: float) -> void:
 	if ai.cd <= 0.0:
 		var n: int = ai.get("combo", 0)
 		var charge: Array = ms.get("charge", [])
-		if n >= 3 and randf() < 0.5 and charge.size() > 0:
-			Combat.start_move(B, u, charge[mini(n, charge.size() - 1)], "charge", mini(n, charge.size() - 1))
+		var heavy: Array = ms.get("heavy", [])
+		var hn: int = ai.get("hchain", 0)
+		if hn > 0 and hn < heavy.size():
+			Combat.start_move(B, u, heavy[hn], "heavy", hn)
+			ai["hchain"] = hn + 1
+			ai.cd = 0.1 if hn + 1 < heavy.size() else 1.2 + randf()
+			if hn + 1 >= heavy.size():
+				ai["hchain"] = 0
+		elif n == 0 and heavy.size() > 0 and randf() < 0.2:
+			Combat.start_move(B, u, heavy[0], "heavy", 0)
+			ai["hchain"] = 1
+			ai.cd = 0.1
+		elif n >= ai.get("fin_at", 3) and charge.size() > 0:
+			var ci := clampi(n - 1, 0, charge.size() - 1)
+			Combat.start_move(B, u, charge[ci], "charge", ci)
 			ai.combo = 0
+			ai["fin_at"] = 2 + randi() % maxi(1, normal.size() - 1)
 			ai.cd = 0.9 + randf()
 		else:
 			Combat.start_move(B, u, normal[n % normal.size()], "normal", n % normal.size())

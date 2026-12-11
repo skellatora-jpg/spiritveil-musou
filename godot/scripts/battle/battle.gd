@@ -45,6 +45,14 @@ var active_boss: Unit = null
 var enemy_dmg_mul := 1.0
 var enemy_hp_mul := 1.0
 var over := false
+var won := false
+var story_mode := false
+var skip_intro := false
+var paused := false
+
+func next_mission() -> String:
+	var ul: Array = mission.get("unlocks", [])
+	return str(ul[0]) if ul.size() > 0 else ""
 var autoplay := false
 var crowd_variants := {}
 var photo := ""
@@ -99,7 +107,8 @@ func _ready() -> void:
 	hud.set_hero(cdef)
 	if mission.has("start_title"):
 		hud.banner(mission.title, "")
-	if photo == "" and not GameData.scene(mission.get("intro", [])).is_empty():
+	_spawn_commanders()
+	if photo == "" and not skip_intro and not GameData.scene(mission.get("intro", [])).is_empty():
 		_intro.call_deferred()
 
 func _intro() -> void:
@@ -241,7 +250,7 @@ func _spawn_player() -> void:
 const TROOP_LOOK := {
 	# tint, tint strength, emission, scale, weapon
 	"veil": [Color("#dfe8f4"), 0.75, Color("#8ab0ff"), 1.0, "sabre_short"],
-	"compact": [Color("#a8c4ff"), 0.35, Color.BLACK, 1.0, "spear_short"],
+	"compact": [Color("#d2567f"), 0.72, Color.BLACK, 1.0, "spear_short"],
 	"civ": [Color("#8a6a4a"), 0.85, Color.BLACK, 0.95, ""],
 	"haven": [Color("#fff0c8"), 0.45, Color.BLACK, 1.0, "spear_short"],
 	"rot": [Color("#9a6ab0"), 0.7, Color("#8aff5a"), 1.0, "sabre_short"],
@@ -344,6 +353,12 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		kind = "hero"
 		if player and char_ref == player.char_id:
 			return null      # you're already on the field
+		# a friend who is already here as a commander just takes the new orders
+		for ex in units:
+			if not ex.dead and ex.kind == "hero" and ex.char_id == char_ref and ex.faction == faction:
+				if o.has("post"):
+					ex.ai["post"] = Vector2(o.post[0], o.post[1])
+				return ex
 	var u := _make_unit(kind, faction, p)
 	var hp_mul := 1.0 if faction == "compact" else enemy_hp_mul
 	u.unit_name = o.get("name", O.get("name", id))
@@ -383,7 +398,13 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 	_attach_nameplate(u)
 	if o.has("tag"):
 		_tag(o.tag, u)
-	_tag("officer:" + id, u)
+	if o.get("commander", false):
+		# field commanders are not part of the mission script, so they must not trip its signals
+		u.officer_id = ""
+		u.data["commander"] = true
+		_banner_pole(u, GameData.color(GameData.factions.get(faction, {}).get("col", "#d04040"), Color("#d04040")) if faction != "compact" else Color("#ff8ac4"))
+	else:
+		_tag("officer:" + id, u)
 	var troop: String = o.get("troop", O.get("troop", ""))
 	var n: int = int(o.get("troops", 8 if troop != "" else 0))
 	for i in n:
@@ -395,6 +416,113 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 	if o.get("announce", true) and faction != "compact":
 		hud.toast(u.unit_name + " is here", "enemy")
 	return u
+
+# ---------------------------------------------------------------- commanders
+## Who rides with whom. The first two who have joined the story by this mission come along.
+const COMPANIONS := {
+	"kaede": ["rhyza", "rovan", "gwynir", "brom"], "rovan": ["kaede", "gwynir", "brom", "rhyza"],
+	"gwynir": ["kaede", "rovan", "rhyza", "brom"], "rhyza": ["kaede", "gwynir", "brom", "rovan"],
+	"brom": ["rovan", "kaede", "rhyza", "gwynir"], "elias": ["kaede", "rhyza", "brom", "rovan"],
+}
+## The mission number each friend joins at. Elias spends two books on the other side.
+const JOINS := {"kaede": 1, "rovan": 1, "rhyza": 2, "gwynir": 4, "brom": 12, "elias": 27}
+const ELIAS_EARLY := ["m8", "v2tide", "v2summit"]
+const COMMANDER_NAMES := {
+	"haven": [["Deacon Orlan", "Tithe Commander"], ["Sister Hale", "Sun-Cantor Commander"], ["Captain Merrow", "Purgation Commander"], ["Proctor Vane", "Synod Commander"], ["Warden Sable", "Archive Commander"]],
+	"rot": [["The Lily Priest", "Thorn Commander"], ["Bramble-Mother", "Thorn Commander"], ["Old Rootjaw", "Thorn Commander"]],
+	"veil": [["The Hollow Sergeant", "Revenant Commander"], ["Grey Bellman", "Revenant Commander"], ["Widow of Blackbriar", "Revenant Commander"]],
+	"traitor": [["Hask's Second", "Raider Commander"], ["Irongut Dren", "Raider Commander"], ["Varga Twice-Sold", "Raider Commander"]],
+	"web": [["Krix", "Web-Court Commander"], ["Silk-Warden Ysa", "Web-Court Commander"]],
+	"unmoored": [["A Tomorrow That Lost", "Unmoored Commander"], ["The Second Draft", "Unmoored Commander"]],
+}
+const COMMANDER_STOCK := {"haven": "havenLieutenant", "rot": "rotHerald", "veil": "hollowCaptain", "traitor": "raiderChief"}
+
+func companions_for(hero: String) -> Array:
+	var num := int(mission.get("num", 1))
+	var out := []
+	for c in COMPANIONS.get(hero, ["kaede", "rovan", "rhyza", "gwynir"]):
+		if c == hero or not GameData.MODEL_FOR.has(c):
+			continue
+		var ok := num >= int(JOINS.get(c, 1))
+		if c == "elias":
+			ok = ok or mission.get("id", "") in ELIAS_EARLY
+		if ok:
+			out.append(c)
+		if out.size() >= 2:
+			break
+	return out
+
+## Your friends take the field with a squad each, and the other side gets named commanders of its own.
+func _spawn_commanders() -> void:
+	if photo != "":
+		return
+	var st: Array = mission.get("start", [0, 0])
+	var sp := Vector2(st[0], st[1])
+	var f: float = mission.get("startFace", 0.0)
+	var side := Vector2(cos(f), -sin(f))
+	if not mission.get("solo", false):
+		var i := 0
+		for c in companions_for(char_id):
+			var u := spawn_officer("ally" + c.capitalize(), sp + side * (5.0 if i == 0 else -5.0) - Vector2(sin(f), cos(f)) * 3.0,
+				{"faction": "compact", "troops": 5, "troop": "compactMilitia", "announce": false, "commander": true})
+			if u:
+				u.face = f
+				u.data["role"] = "assault" if i == 0 else "escort"
+			i += 1
+	# enemy commanders sit on the strongest bases that are not a boss arena
+	var cands := []
+	for b in world.bases:
+		if b.owner in ["compact", "neutral"] or b.get("noSpawn", false):
+			continue
+		cands.append(b)
+	cands.sort_custom(func(a, b): return Vector2(a.x, a.z).distance_to(sp) > Vector2(b.x, b.z).distance_to(sp))
+	var used := {}
+	var n := 0
+	for b in cands:
+		if n >= 2:
+			break
+		var names: Array = COMMANDER_NAMES.get(b.owner, COMMANDER_NAMES.veil)
+		var k := (int(mission.get("num", 1)) + n * 2) % names.size()
+		if used.has(names[k][0]):
+			k = (k + 1) % names.size()
+		used[names[k][0]] = true
+		var troop: String = mission.get("defaultTroops", {}).get(b.owner, ["revenant"])[0]
+		var e := spawn_officer(COMMANDER_STOCK.get(b.owner, "hollowCaptain"), Vector2(b.x, b.z) + Vector2(9, 7),
+			{"faction": b.owner, "name": names[k][0], "title": names[k][1], "troops": 7, "troop": troop,
+			"post": [b.x + 9, b.z + 7], "announce": false, "commander": true, "hpMul": 1.5, "aggro": 30})
+		if e:
+			e.atk *= 1.25
+		n += 1
+
+## A back-banner, so you can pick a commander out of the crowd from across the field.
+func _banner_pole(u: Unit, col: Color) -> void:
+	var root := Node3D.new()
+	root.position = Vector3(0, 0, -0.32)
+	u.add_child(root)
+	var pole := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.025
+	cm.bottom_radius = 0.025
+	cm.height = 2.0
+	pole.mesh = cm
+	pole.position = Vector3(0, 1.3, 0)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.2, 0.16, 0.12)
+	pole.material_override = pm
+	root.add_child(pole)
+	var flag := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.42, 0.7)
+	flag.mesh = qm
+	flag.position = Vector3(0.23, 1.93, 0)
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = col
+	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fm.emission_enabled = true
+	fm.emission = col
+	fm.emission_energy_multiplier = 0.35
+	flag.material_override = fm
+	root.add_child(flag)
 
 const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan",
 	"valerius": "brom", "paragon": "brom", "seraphTwin": "rovan", "nymra": "rhyza", "zephyrion": "elias", "aureon": "elias"}
@@ -720,16 +848,19 @@ func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
 		return
 	var dur: float = m.get("dur", 0.5)
 	if u.kind in ["player", "hero"] and u.model.has_method("play_slice"):
-		# normals walk the combo clip; charge attacks branch into the special and musou clips,
-		# so each C-move has its own body language
-		var real: float
+		var real := -1.0
 		var st: Dictionary = _hero_string(u.char_id if u.char_id != "" else "x")
 		if src == "normal":
-			var p: Array = st.normal[idx % st.normal.size()]
-			real = u.model.play_slice(p[0], p[1], dur * (1.0 if p[0] == "combo" else 1.15))
+			# lights run through the combo clip in the order it was recorded, so each swing
+			# starts where the last one ended
+			real = u.model.play_slice("combo", idx % 6, dur)
 		elif src == "charge":
-			var q: Array = st.charge[idx % st.charge.size()]
-			real = u.model.play_slice(q[0], q[1], dur * 1.2)
+			var q: Array = st.finish[idx % st.finish.size()]
+			real = u.model.play_slice(q[0], q[1], dur * 1.15)
+		elif src == "heavy":
+			real = u.model.play_clip(str(st.heavy[idx % st.heavy.size()]), dur * 1.05)
+			if real < 0.0:
+				real = u.model.play_slice("special", idx % 4, dur * 1.2)
 		else:
 			real = u.model.play_slice("combo", randi() % 6, dur)
 		# let the hit timing follow the animation a little, so swings connect when they look like they do
@@ -740,38 +871,29 @@ func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
 	else:
 		u.model.play("attack", dur * 1.15)
 
-## Every hero shares Meshy's combo clip, so each one gets their own order of pieces drawn from
-## all three clips: same hero, same string every time (so it can be learned), different between heroes.
+## What each hero's body does for held finishers and right-click heavies. Lights are shared (they all
+## have the same recorded combo), so this is where the heroes move differently from each other.
+const HEAVY_CLIPS := {
+	"kaede": ["sword_a", "sword_b", "leap_land"], "rovan": ["sword_b", "shield_bash", "sword_c"],
+	"gwynir": ["hook", "cast", "throw"], "rhyza": ["cast", "hook", "throw"],
+	"brom": ["shield_bash", "sword_b", "leap_land"], "elias": ["sword_a", "cast", "sword_c"],
+}
 var _strings := {}
 func _hero_string(cid: String) -> Dictionary:
 	if _strings.has(cid):
 		return _strings[cid]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(cid)
-	var pool := []
-	for i in 6:
-		pool.append(["combo", i])
-	for i in 4:
-		pool.append(["special", i])
-	# opener and finisher stay recognisable: a quick cut to start, a heavy piece to end on
-	var body := pool.slice(1, 9)
-	body.shuffle()
-	var normal := [["combo", rng.randi() % 2]]
-	for k in body:
-		if normal.size() >= 5:
-			break
-		if not k in normal:
-			normal.append(k)
-	normal.append(["musou", rng.randi() % 2])
-	var charge := []
-	var sp := [["special", 0], ["special", 1], ["special", 2], ["special", 3], ["musou", 0], ["musou", 1], ["musou", 2]]
+	# finishers: the four special pieces in an order of the hero's own, then the two big musou pieces
+	var sp := [["special", 0], ["special", 1], ["special", 2], ["special", 3]]
 	for i in sp.size():
 		var j := rng.randi() % sp.size()
 		var tmp = sp[i]
 		sp[i] = sp[j]
 		sp[j] = tmp
-	charge = sp.slice(0, 6)
-	_strings[cid] = {"normal": normal, "charge": charge}
+	sp.append(["musou", rng.randi() % 2])
+	sp.append(["musou", 2])
+	_strings[cid] = {"finish": sp, "heavy": HEAVY_CLIPS.get(cid, ["sword_a", "sword_b", "sword_c"])}
 	return _strings[cid]
 
 func play_react(u: Unit, st: String) -> void:
@@ -791,6 +913,20 @@ func play_react(u: Unit, st: String) -> void:
 # ---------------------------------------------------------------- deaths, bases, gates
 func kill(t: Unit, att) -> void:
 	if t.dead:
+		return
+	if t.kind == "hero" and t.faction == "compact" and t.char_id != "" and t != player:
+		# friends don't die in a skirmish. They go down, catch their breath and get back up.
+		if not t.data.has("down_until"):
+			t.hp = 1.0
+			t.data["down_until"] = time + 12.0
+			t.inv = 12.5
+			t.stun = 12.0
+			t.state = "down"
+			t.move = null
+			play_react(t, "down")
+			hud.toast(t.unit_name + " is down. Hold on for them.", "bad")
+			var cn: Dictionary = GameData.characters.get(t.char_id, {})
+			Voice.speak(cn.get("voice", t.char_id), "I need a minute!", "worried")
 		return
 	t.dead = true
 	t.hp = 0.0
@@ -834,6 +970,15 @@ func kill(t: Unit, att) -> void:
 					u.ai.cd += 2.5
 					u.atk *= 0.7
 					u.spd *= 0.85
+			if t.data.get("commander", false):
+				stats["commanders"] = int(stats.get("commanders", 0)) + 1
+				hud.banner("Enemy commander defeated", t.unit_name, 2.2)
+				add_shards(6)
+				mission_script.fire("commanderDefeated")
+				# their people lose heart: everyone near staggers
+				for u2 in query(t.pos, 16.0):
+					if not u2.dead and u2.faction == t.faction and u2.kind in ["soldier", "beast"]:
+						u2.stun = maxf(u2.stun, 1.2)
 		else:
 			hud.toast("We lost " + t.unit_name, "bad")
 		if t.keeper_of != null:
@@ -994,6 +1139,9 @@ func end(victory: bool, reason: String) -> void:
 	stats.shards = floor(stats.shards)
 	stats.time = time
 	Music.set_state("victory" if victory else "defeat")
+	won = victory
+	if victory and story_mode and hud.end_hint.begins_with("Enter to play again"):
+		hud.end_hint = "Enter for the next chapter, Esc for the title screen" if next_mission() != "" else "Enter or Esc for the title screen"
 	hud.show_end(victory, reason, stats)
 	finished.emit(victory)
 
@@ -1086,6 +1234,7 @@ func _prof(k: String, t0: int) -> void:
 func _tick_status(u: Unit, dt: float) -> void:
 	u.stun = maxf(0.0, u.stun - dt)
 	u.inv = maxf(0.0, u.inv - dt)
+	u.super_armor = maxf(0.0, u.super_armor - dt)
 	u.frozen = maxf(0.0, u.frozen - dt)
 	u.art = maxf(0.0, u.art - dt)
 	if u.data.has("ember_t"):
@@ -1248,10 +1397,9 @@ func _music(_dt: float) -> void:
 
 # ---------------------------------------------------------------- player
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not over:
+	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not over and not paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif e.is_action_pressed("pause") and not over:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= e.relative.x * 0.004 * GameData.settings.get("mouse_sens", 1.0)
 		cam_h = clampf(cam_h + e.relative.y * 0.01, 1.5, 9.0)
@@ -1262,7 +1410,7 @@ var _mouse_look_t := 0.0
 func _input_dir() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
-## Heroes on your side that you could swap into right now.
+## You, then the commanders fighting on your side.
 func party() -> Array:
 	var out := [player]
 	for u in units:
@@ -1270,95 +1418,36 @@ func party() -> Array:
 			out.append(u)
 	return out
 
-var _switch_cd := 0.0
-
-## Tag out: you take over another hero on the field, and the one you were playing fights on as an ally.
-func switch_hero(step := 1) -> bool:
-	if _switch_cd > 0.0 or over or player.dead or player.state in ["musou", "down"]:
-		return false
-	var p := party()
-	if p.size() < 2:
-		return false
-	p.sort_custom(func(a, b): return a.char_id < b.char_id)
-	var nu: Unit = p[posmod(p.find(player) + step, p.size())]
-	var old := player
-	var ost := _hero_stats(cdef)
-	# the old hero goes back to fighting on their own
-	var o_pct := old.hp_pct()
-	var ai_stats: Array = old.data.get("ai_stats", [])
-	if ai_stats.is_empty():
-		ai_stats = [ost.hp, ost.atk * 0.9, ost.def, 6.6]
-	old.kind = "hero"
-	old.max_hp = ai_stats[0]
-	old.hp = maxf(1.0, old.max_hp * o_pct)
-	old.atk = ai_stats[1]
-	old.def = ai_stats[2]
-	old.spd = ai_stats[3]
-	old.guard_rate = 0.25
-	old.data["moveset"] = cdef.get("moves", {})
-	old.ai = {"t": 0.0, "target": null, "cd": 0.5, "token": false, "token_t": 0.0, "strafe": 1, "mi": 0, "aggro": 24.0}
-	old.state = "idle" if old.state in ["atk", "dodge", "guard"] else old.state
-	old.move = null
-	if old.nameplate == null:
-		_attach_nameplate(old)
-	old.nameplate.visible = true
-	# the new one gets your hands on them
-	var n_pct := nu.hp_pct()
-	nu.data["ai_stats"] = [nu.max_hp, nu.atk, nu.def, nu.spd]
-	char_id = nu.char_id
-	cdef = GameData.characters.get(char_id, {})
-	var st := _player_stats(char_id)
-	nu.kind = "player"
-	nu.max_hp = st.hp
-	nu.hp = maxf(1.0, st.hp * n_pct)
-	nu.atk = st.atk
-	nu.def = st.def
-	nu.spd = st.spd
-	nu.musou_max = st.get("musou", 100)
-	nu.musou = minf(nu.musou, nu.musou_max)
-	nu.unit_name = cdef.get("name", nu.unit_name)
-	nu.data["crit"] = 0.15 if cdef.get("passive", {}).get("id", "") == "petalOath" else 0.05
-	nu.data["super_armor"] = cdef.get("passive", {}).get("id", "") == "direPact"
-	nu.data["unbreakable_guard"] = cdef.get("passive", {}).get("id", "") == "honestJoinery"
-	nu.art_max = Specials.ARTS.get(cdef.get("art", ""), {"cd": 14.0}).cd
-	_apply_extras(nu, char_id)
-	nu.combo = 0
-	nu.move = null
-	if nu.state in ["atk", "guard"]:
-		nu.state = "idle"
-	if nu.nameplate:
-		nu.nameplate.visible = false
-	nu.inv = maxf(nu.inv, 0.6)
-	player = nu
-	cam_yaw = nu.face
-	hud.set_hero(cdef)
-	hud.party_changed()
-	hud.toast(nu.unit_name + " takes over", "good")
-	if autoplay:
-		print("[test] switched to ", char_id)
-	fx.ring(nu.pos3(), 4.0, nu.fx_col)
-	sfx("capture", 0.6, null)
-	_switch_cd = 1.5
-	return true
-
 func _player_control(dt: float) -> void:
 	var u := player
 	if u.dead:
 		return
-	_switch_cd -= dt
-	if Input.is_action_just_pressed("switch_hero"):
-		switch_hero(1)
 	var inp := _input_dir()
 	cam_yaw += Input.get_axis("cam_left", "cam_right") * dt * 2.4
 	# camera-relative movement on the ground plane
 	var fwd := Vector2(sin(cam_yaw), cos(cam_yaw))
 	var rgt := Vector2(-cos(cam_yaw), sin(cam_yaw))
 	var w := rgt * inp.x - fwd * inp.y
-	_drive_player(dt, w, Input.is_action_just_pressed("attack"), Input.is_action_just_pressed("charge"),
+	# Tap for lights. Keep the button down and the string ends on the finisher for that step.
+	var tap := Input.is_action_just_pressed("attack")
+	var fin := false
+	if Input.is_action_pressed("attack"):
+		_hold_t += dt
+		if _hold_t >= HOLD_TIME and not _hold_used:
+			_hold_used = true
+			fin = true
+	else:
+		_hold_t = 0.0
+		_hold_used = false
+	_drive_player(dt, w, tap, fin, Input.is_action_just_pressed("heavy"),
 		Input.is_action_just_pressed("dodge"), Input.is_action_pressed("guard"), Input.is_action_just_pressed("musou"),
 		Input.is_action_just_pressed("art"))
 
-func _drive_player(dt: float, w: Vector2, atk: bool, chg: bool, dodge: bool, guard: bool, mus: bool, art: bool) -> void:
+const HOLD_TIME := 0.24
+var _hold_t := 0.0
+var _hold_used := false
+
+func _drive_player(dt: float, w: Vector2, atk: bool, fin: bool, hvy: bool, dodge: bool, guard: bool, mus: bool, art: bool) -> void:
 	var u := player
 	var mag := w.length()
 	var ms: Dictionary = cdef.get("moves", {})
@@ -1375,6 +1464,8 @@ func _drive_player(dt: float, w: Vector2, atk: bool, chg: bool, dodge: bool, gua
 		u.model.play("dodge", 0.45, 0.04)
 		sfx("dodge", 0.8, null)
 		u.combo = 0
+		u.data["chain"] = 0
+		u.data["hchain"] = 0
 		return
 	if mus and u.musou >= u.musou_max and u.state != "musou" and u.state != "down":
 		Specials.start_musou(self, u, cdef.get("musou", "petalStorm"), u.hp_pct() < 0.2)
@@ -1388,12 +1479,15 @@ func _drive_player(dt: float, w: Vector2, atk: bool, chg: bool, dodge: bool, gua
 	if atk:
 		u.queued = "n"
 		u.queued_t = 0.0
-	if chg:
+	if fin:
 		u.queued = "c"
+		u.queued_t = 0.0
+	if hvy:
+		u.queued = "h"
 		u.queued_t = 0.0
 	if u.queued != "":
 		u.queued_t += dt
-		if u.queued_t > 0.45:
+		if u.queued_t > 0.5:
 			u.queued = ""
 	var in_window: bool = u.state == "atk" and u.move != null and u.atk_p > maxf(0.45, float(u.move.get("s1", 0.5)) - 0.05)
 	if u.queued != "" and can_act and (u.state != "atk" or in_window) and u.state != "dodge":
@@ -1404,30 +1498,54 @@ func _drive_player(dt: float, w: Vector2, atk: bool, chg: bool, dodge: bool, gua
 			u.face = atan2(tg.pos.x - u.pos.x, tg.pos.y - u.pos.y)
 		if u.state != "atk" and u.combo_t <= 0.0:
 			u.combo = 0
+			u.data["chain"] = 0
+			u.data["hchain"] = 0
 		var normal: Array = ms.get("normal", [])
 		var charge: Array = ms.get("charge", [])
+		var heavy: Array = ms.get("heavy", [])
+		var chain: int = u.data.get("chain", 0)
 		var mv: Dictionary
 		var src := "normal"
 		var idx := 0
-		if u.queued == "n" or charge.is_empty():
-			idx = u.combo % normal.size()
-			mv = normal[idx]
-			u.combo = (u.combo + 1) % normal.size()
-		else:
-			idx = mini(u.combo, charge.size() - 1)
+		if u.queued == "h" and not heavy.is_empty():
+			# right click: its own three-hit string, and you can cut into it from any light
+			idx = int(u.data.get("hchain", 0)) % heavy.size()
+			mv = heavy[idx]
+			src = "heavy"
+			u.data["hchain"] = idx + 1
+			u.data["chain"] = 0
+			u.combo = 0
+		elif u.queued == "c" and not charge.is_empty() and chain > 0:
+			# held: the ender that belongs to how many lights you got out first
+			idx = clampi(chain - 1, 0, charge.size() - 1)
 			mv = charge[idx]
 			src = "charge"
 			u.combo = 0
+			u.data["chain"] = 0
+			u.data["hchain"] = 0
+			if chain >= normal.size():
+				# the whole string, then the ender: it earns a little extra
+				mv = mv.duplicate()
+				mv["dmg"] = float(mv.get("dmg", 1.0)) * 1.25
+		elif u.queued == "c":
+			u.queued = ""
+			return
+		else:
+			idx = u.combo % normal.size()
+			mv = normal[idx]
+			u.combo = (u.combo + 1) % normal.size()
+			u.data["chain"] = 1 if idx == 0 else chain + 1
+			u.data["hchain"] = 0
 		if tg and tg.pos.distance_to(u.pos) > 2.5 and not mv.has("proj"):
 			mv = mv.duplicate()
 			mv["lunge"] = float(mv.get("lunge", 0.0)) + minf(3.0, tg.pos.distance_to(u.pos) - 2.2)
 		Combat.start_move(self, u, mv, src, idx)
 		u.queued = ""
 		u.guarding = false
-		u.combo_t = 0.7
+		u.combo_t = 0.75
 		return
 	if u.state == "atk":
-		u.combo_t = 0.7
+		u.combo_t = 0.75
 		return
 	u.combo_t -= dt
 	u.guarding = guard and can_act and u.state != "dodge"
@@ -1483,13 +1601,11 @@ func _autopilot(dt: float) -> void:
 	if u.data.get("pilot_side", 0.0) > 0.0:
 		u.data.pilot_side -= dt
 		w = w.rotated(PI * 0.5) if int(time) % 2 == 0 else w.rotated(-PI * 0.5)
-	_switch_cd -= dt
-	if OS.get_environment("SV_TEST_SWITCH") != "" and fmod(time, 40.0) < dt and time > 5.0:
-		if switch_hero(1):
-			return
 	var mus := u.musou >= u.musou_max and near != null
-	var chg := atk and u.combo >= 4 and randf() < 0.3
-	_drive_player(dt, w, atk and not chg, chg, false, false, mus, atk and u.art <= 0.0 and randf() < 0.02)
+	var chain: int = u.data.get("chain", 0)
+	var fin := atk and chain >= 3 and randf() < 0.3
+	var hvy := atk and not fin and (int(u.data.get("hchain", 0)) in [1, 2] or randf() < 0.012)
+	_drive_player(dt, w, atk and not fin and not hvy, fin, hvy, false, false, mus, atk and u.art <= 0.0 and randf() < 0.02)
 	if w.length() > 0.1:
 		cam_yaw += angle_difference(cam_yaw, atan2(w.x, w.y)) * minf(1.0, dt * 1.5)
 

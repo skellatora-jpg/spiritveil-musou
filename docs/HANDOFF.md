@@ -102,7 +102,7 @@ so if the first real run complains, the fix will be in `ace_step()` in the scrip
 ## Next steps, in order
 
 1. **Generate the music** on your PC (above), then listen in game and tweak prompts.
-2. **Party switching** (the prototype has it): bring a second hero and swap mid-battle.
+2. ~~Party switching~~ Dropped on purpose. Friends fight as AI commanders instead (session 5).
 3. **Missions 2 to 12:** only m1 is scripted. The design spec has the campaign outline. Each needs map data, a script, music cues and a boss model.
 4. **Boss models** for Vilebloom, Aureon and the Archive Anchor (meshy-7.1 hero assets), once there are Meshy credits again. The other bosses use a spectral footman stand-in. Revenant hounds also still use the footman rig.
 5. **More crowd types:** only the footman is baked. Bake archers with a bow and unarmed refugees as separate crowds (`bake_vat.py --weapon none`) so they stop carrying swords.
@@ -187,3 +187,21 @@ Meshy credits left: 1.
 Still to do: Meshy models for the bosses that borrow hero rigs (the user is doing these), real music tracks from
 ACE-Step (`tools/make_music.py` on the user's PC, then drop the mp3s into `assets/music`), and a visual pass on the
 cutscenes on a real GPU.
+
+## Session 5: commanders, the three-button moveset, hero effects (12 Dec 2026)
+
+- **No hero swapping.** The Q swap is gone. `_spawn_commanders()` in `battle.gd` puts two friends on the field with a
+  squad each, picked from `COMPANIONS` for the chosen hero and gated by `JOINS` (the mission number each one joins the
+  story at). The first goes for the objective, the second stays with you. They go down for 12 seconds instead of dying.
+  Missions marked `solo` skip this. A mission script calling `ally('allyX')` for someone already present just re-posts them.
+- **Enemy commanders.** Two named officers (`COMMANDER_NAMES`) sit on the enemy bases furthest from the start, each
+  with a squad and a back-banner. They carry no `officer_id`, so they never trip mission signals; beating one fires
+  `commanderDefeated` and staggers their troops.
+- **Controls.** Tap left click: lights (`moves.normal`). Hold left click: the finisher for that step (`moves.charge`,
+  indexed by how many lights came first). Right click: heavies (`moves.heavy`, three hits, built in
+  `GameData._build_heavy` from the hero's lights). Lights play the recorded combo pieces in order so they link;
+  finishers use the special and musou pieces; heavies use retargeted library clips per hero (`HEAVY_CLIPS`).
+- **Hero effects.** `FX.themed_swing` and `FX.themed_hit` throw shaped particles by the hero's `element`
+  (petals, flames and embers, ice shards, claw marks, forge sparks, gold motes and so on). Shapes are drawn in code.
+- **Also.** Esc now pauses properly and shows the controls. Enter after a story win goes to the next chapter.
+  Allied troops wear rose so they can't be mistaken for Haven. KO counter and toasts no longer run off the screen.

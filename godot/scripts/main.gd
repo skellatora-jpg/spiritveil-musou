@@ -41,9 +41,12 @@ func _show_title(page := "") -> void:
 		title.open_run.call_deferred()
 	title.start.connect(func(mid, hero):
 		var run := title.mode == "run"
+		_mode = title.mode
 		title.queue_free()
 		title = null
 		_start_battle(mid, hero, run))
+
+var _mode := "story"
 
 func _start_battle(mid: String, hero: String, run := false) -> void:
 	var m := GameData.mission(mid)
@@ -58,6 +61,8 @@ func _start_battle(mid: String, hero: String, run := false) -> void:
 		battle.enemy_hp_mul = 1.0 + 0.2 * float(Progress.run().get("stage", 0))
 	battle.autoplay = args.has("autoplay")
 	battle.photo = args.get("photo", "")
+	battle.story_mode = _mode == "story" and not run
+	battle.skip_intro = args.has("no-intro")
 	add_child(battle)
 	battle.finished.connect(_on_finished)
 	if run:
@@ -66,9 +71,18 @@ func _start_battle(mid: String, hero: String, run := false) -> void:
 		if in_run:
 			_show_title("run")
 		elif again:
+			var go: Array = _last
+			var nxt: String = battle.next_mission()
+			if battle.won and _mode == "story" and nxt != "":
+				# straight on to the next chapter, as whoever that chapter belongs to
+				var req: Array = GameData.mission(nxt).get("party", {}).get("required", [])
+				go = [nxt, req[0] if req.size() > 0 else _last[1]]
+			elif battle.won and _mode == "story":
+				_show_title()
+				return
 			battle.queue_free()
 			battle = null
-			_start_battle.call_deferred(_last[0], _last[1])
+			_start_battle.call_deferred(go[0], go[1])
 		else:
 			_show_title())
 	if args.has("scene-test"):
@@ -84,6 +98,10 @@ func _start_battle(mid: String, hero: String, run := false) -> void:
 			{"walk": ["player", sp.x + 6, sp.y + 6, "walk_formal"]}, {"wait": 2.0},
 		]
 		(func(): battle.play_scene(test_scene)).call_deferred()
+	if args.has("fx-test"):
+		for i in 16:
+			var a2 := float(i) / 16.0 * TAU
+			battle.spawn_troop("revenant", battle.player.pos + Vector2(sin(a2), cos(a2)) * (2.5 + (i % 3)), "veil", {})
 	if args.has("boss-test"):
 		var bt = battle.spawn_boss(args["boss-test"], battle.player.pos + Vector2(0, 10))
 		bt.data["test_patterns"] = true

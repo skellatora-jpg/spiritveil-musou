@@ -3303,7 +3303,8 @@
    "num": 10,
    "unlocks": [
     "m5"
-   ]
+   ],
+   "solo": true
   },
   {
    "id": "m5",
@@ -10654,7 +10655,8 @@
    "num": 31,
    "unlocks": [
     "v3ascent"
-   ]
+   ],
+   "solo": true
   },
   {
    "id": "v3ascent",

@@ -13,6 +13,10 @@ static func start_move(B, u: Unit, m: Dictionary, src := "", idx := 0) -> void:
 	u.atk_p = 0.0
 	u.move_t = 0.0
 	u.hits_done = 0
+	u.data["move_src"] = src
+	if int(m.get("heavy", 0)) > 0:
+		# a heavy swing is committed: light hits will not knock you out of it
+		u.super_armor = maxf(u.super_armor, float(m.get("dur", 0.6)) * 0.8)
 	B.play_move_anim(u, m, src, idx)
 	if m.get("telegraph", false):
 		B.fx.ring(u.pos3(), float(m.get("aoe", m.get("range", 3))), Color(1, 0.3, 0.2), float(m.dur) * float(m.get("s0", 0.3)))
@@ -187,7 +191,8 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 	# feedback
 	var hp3 := t.pos3() + Vector3(0, 1.2 * t.scale.y, 0)
 	if hero_att:
-		B.fx.burst(hp3, Color(1, 0.9, 0.5) if crit else att.fx_col, 12 if crit else 6, 7.0)
+		if not (att is Unit and B.fx.themed_hit(att, hp3, crit)) or crit:
+			B.fx.burst(hp3, Color(1, 0.9, 0.5) if crit else att.fx_col, 12 if crit else 6, 7.0)
 		if att.kind == "player":
 			B.add_combo()
 			att.musou = minf(att.musou_max, att.musou + float(m.get("musouGain", 1.2)) * (1.0 + B.pbonus("musou_gain")))

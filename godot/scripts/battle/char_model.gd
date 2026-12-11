@@ -327,6 +327,21 @@ func play_slice(src: String, idx: int, dur: float) -> float:
 		anim.seek(0.0, false)
 	return length / speed
 
+## Play one of the retargeted library clips ("sword_a", "cast"...) squeezed or stretched toward dur.
+## Returns how long it will really take, or -1 if this model has no such clip.
+func play_clip(clip: String, dur: float, lo := 0.75, hi := 2.4) -> float:
+	var nm := "ual/" + clip
+	if anim == null or not anim.has_animation(nm):
+		return -1.0
+	var length := anim.get_animation(nm).length
+	var speed := clampf(length / maxf(0.05, dur), lo, hi)
+	current = nm
+	_seg_end = -1.0
+	anim.play(nm, 0.1, speed)
+	if anim.current_animation == nm:
+		anim.seek(0.0, false)
+	return length / speed
+
 ## Play part of a clip (used to cut the long Meshy combo clip into a DW normal string).
 func play_segment(n: String, seg: int, segs: int, dur: float) -> void:
 	var clip := _resolve(n)
