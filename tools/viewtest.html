@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000"><canvas id="gl" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="module">
+import { Renderer } from '/src/engine/gl.js'; import { registerLibrary } from '/src/engine/meshes.js'; import { Viewer } from '/src/ui/viewer.js';
+import { CHARACTERS } from '/data/characters.js'; import { BOSSES } from '/data/bosses.js'; import { TROOPS } from '/data/enemies.js';
+const r = new Renderer(document.getElementById('gl')); registerLibrary(r); const v = new Viewer(r);
+const q = new URLSearchParams(location.search); const ids = (q.get('ids')||'kaede').split(',');
+const look = (id) => CHARACTERS[id]?.look || (BOSSES[id] ? {...BOSSES[id].look, scale:(BOSSES[id].look.scale||1)} : TROOPS[id]?.look);
+v.show(ids.map((id,i)=>({key:id, look:look(id), x:(i-(ids.length-1)/2)*1.7, face:0.35})), {cam:{dist: 2.8+ids.length*1.25, h:1.5, look:1.0}, env:{zenith:'#2a2448',horizon:'#9a8aa8',fog:'#5a4a6a',fogRange:[40,120]}});
+if(q.get('anim')) v.pose(q.get('anim'));
+let last=performance.now(); function loop(t){ v.update((t-last)/1000); last=t; r.resize(); v.draw(); requestAnimationFrame(loop);} requestAnimationFrame(loop);
+</script></body></html>

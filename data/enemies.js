@@ -1,0 +1,98 @@
+// Troop and officer archetypes. Factions: compact (player side), haven, rot, highland_traitor, web, neutral
+// role: soldier | archer | officer | beast | elite. moves reference ENEMY_MOVES keys.
+export const FACTIONS = {
+  compact: { name: 'Free Roads Compact', col: '#ff8ac4', minimap: '#4ad0ff', hostile: ['haven', 'rot', 'traitor', 'web', 'unmoored', 'veil'] },
+  haven: { name: 'Radiant Synod', col: '#ffe28a', minimap: '#ff4a4a', hostile: ['compact', 'rot', 'veil'] },
+  rot: { name: 'Verdant Rot', col: '#8aff5a', minimap: '#c04aff', hostile: ['compact', 'haven', 'traitor'] },
+  traitor: { name: "Vornen's Raiders", col: '#9a7a5a', minimap: '#ff4a4a', hostile: ['compact', 'rot'] },
+  web: { name: 'Web-Court', col: '#c58aff', minimap: '#ff4aff', hostile: ['compact'] },
+  unmoored: { name: 'The Unmoored', col: '#e6ecff', minimap: '#ff4a4a', hostile: ['compact'] },
+  veil: { name: 'Restless Dead', col: '#dfe8ff', minimap: '#ff4a4a', hostile: ['compact', 'haven'] },
+};
+
+const haven = { skin: '#efd6c4', outfit: '#e8e4da', outfit2: '#e8c35a', boots: '#b8b0a0', belt: '#e8c35a', hair: '#8a6a4a', hairStyle: 'short' };
+export const TROOPS = {
+  // ---- Haven / Radiant Synod
+  havenFootman: { name: 'Synod Footman', faction: 'haven', role: 'soldier', hp: 70, atk: 9, spd: 5.6, moves: ['soldierThrust'], drops: 'trooper',
+    look: { ...haven, height: 1.72, weapon: { type: 'spear', color: '#e0e6ee', len: 0.9 } } },
+  purgationInfantry: { name: 'Purgation Infantry', faction: 'haven', role: 'soldier', hp: 90, atk: 11, spd: 5.4, moves: ['soldierSlash'], drops: 'trooper',
+    look: { ...haven, outfit: '#d8d2c4', outfit2: '#b04a2a', mask: '#f0ead8', height: 1.75, weapon: { type: 'mace', color: '#c9a84a', len: 0.9 } } },
+  havenArcher: { name: 'Synod Bowman', faction: 'haven', role: 'archer', hp: 55, atk: 8, spd: 5.4, moves: ['soldierShoot'], drops: 'trooper',
+    look: { ...haven, outfit2: '#c9b98a', hairStyle: 'hood', hood: '#e8e4da', weapon: { type: 'bow', color: '#c9a84a', len: 0.8 } } },
+  measuredRifle: { name: 'Measured Hand Rifleman', faction: 'haven', role: 'archer', hp: 70, atk: 12, spd: 5.4, moves: ['soldierRifle'], drops: 'trooper',
+    look: { ...haven, outfit: '#2a2a32', outfit2: '#c0c4cc', belt: '#c0c4cc', hair: '#2a2a2a', weapon: { type: 'rifle', color: '#1a1a20' } } },
+  sunKnight: { name: 'Sun-Knight', faction: 'haven', role: 'elite', hp: 260, atk: 15, spd: 5.8, moves: ['soldierSlash', 'soldierThrust'], drops: 'elite', guard: 0.4,
+    look: { ...haven, outfit: '#f0e6c8', outfit2: '#e8c35a', pauldrons: '#e8c35a', cloak: '#fff4d0', height: 1.85, girth: 1.15, weapon: { type: 'sword', color: '#fff4c8', glow: 0.4, len: 1.1 } } },
+  archiveWarden: { name: 'Archive Warden', faction: 'haven', role: 'archer', hp: 120, atk: 12, spd: 5.0, moves: ['soldierCast'], drops: 'elite',
+    look: { ...haven, outfit: '#f6f4f0', outfit2: '#cfe8ff', mask: '#ffffff', skirt: '#f6f4f0', skirtLen: 0.8, weapon: { type: 'staff', color: '#cfe8ff', glow: 1.2 } } },
+  seraphKnight: { name: 'Seraphim Knight', faction: 'haven', role: 'elite', hp: 420, atk: 18, spd: 7.5, moves: ['soldierThrust', 'soldierSlash'], drops: 'elite', guard: 0.5,
+    look: { ...haven, outfit: '#ffffff', outfit2: '#cfe8ff', mask: '#e6eef8', wings: '#fff6d8', height: 1.95, weapon: { type: 'spear', color: '#fff6d8', glow: 1.0, len: 1.2 } } },
+  // ---- Verdant Rot
+  bloomWight: { name: 'Bloom-wight', faction: 'rot', role: 'soldier', hp: 85, atk: 11, spd: 4.6, moves: ['soldierSlash'], drops: 'rot',
+    look: { skin: '#7a8a5a', hair: '#5a1a3a', hairStyle: 'wild', outfit: '#3a2a3a', outfit2: '#5a7a2a', belt: '#8aff5a', eyes: '#c4ff4a', eyeGlow: 1.5, height: 1.75, weapon: { type: 'claws', color: '#8aff5a', glow: 0.6 } } },
+  bloomspawn: { name: 'Bloomspawn', faction: 'rot', role: 'beast', hp: 60, atk: 9, spd: 6.5, moves: ['bite'], drops: 'rot',
+    look: { kind: 'plant', body: '#7a1a4a', body2: '#2a4a1a', petal: '#b0204a', maw: '#c4ff4a', glow: 0.3, scale: 0.55 } },
+  thornCaster: { name: 'Thorn Choir', faction: 'rot', role: 'archer', hp: 70, atk: 10, spd: 4.4, moves: ['soldierCast'], drops: 'rot',
+    look: { skin: '#6a7a4a', hairStyle: 'hood', hood: '#4a1a3a', outfit: '#3a1a2a', outfit2: '#6a8a2a', skirt: '#3a1a2a', eyes: '#c4ff4a', eyeGlow: 1.5, weapon: { type: 'staff', color: '#8aff5a', glow: 1 } } },
+  // ---- Spirit / beasts
+  revenant: { name: 'White Splinter Revenant', faction: 'veil', role: 'soldier', hp: 65, atk: 9, spd: 5.2, moves: ['soldierSlash'], drops: 'trooper',
+    look: { skin: '#dfe8f4', hair: '#c8d4e4', hairStyle: 'long', outfit: '#9aa8bc', outfit2: '#e8f0ff', eyes: '#ffffff', eyeGlow: 2, height: 1.75, weapon: { type: 'sword', color: '#e8f4ff', glow: 0.8 } } },
+  revenantArcher: { name: 'Grave-hill Wailer', faction: 'veil', role: 'archer', hp: 55, atk: 8, spd: 5.0, moves: ['soldierCast'], drops: 'trooper',
+    look: { skin: '#dfe8f4', hairStyle: 'hood', hood: '#8a98ac', outfit: '#8a98ac', outfit2: '#e8f0ff', skirt: '#8a98ac', eyes: '#ffffff', eyeGlow: 2, weapon: { type: 'staff', color: '#e8f4ff', glow: 1 } } },
+  revenantHound: { name: 'Revenant Hound', faction: 'veil', role: 'beast', hp: 70, atk: 10, spd: 8.5, moves: ['bite'], drops: 'trooper',
+    look: { kind: 'quad', body: '#4a5a6a', body2: '#2a3440', len: 1.3, legH: 0.5, ears: true, glow: 0.4, eyeCol: '#e8f4ff' } },
+  corruptWolf: { name: 'Severed Wolf', faction: 'traitor', role: 'beast', hp: 90, atk: 11, spd: 8.8, moves: ['bite'], drops: 'trooper',
+    look: { kind: 'quad', body: '#5a2a3a', body2: '#2a1a20', len: 1.3, legH: 0.55, ears: true, glow: 0.7, eyeCol: '#ff4a4a' } },
+  spiderling: { name: 'Web-Court Spiderling', faction: 'web', role: 'beast', hp: 55, atk: 9, spd: 7.5, moves: ['bite'], drops: 'trooper',
+    look: { kind: 'spider', body: '#2a1a3a', body2: '#4a3a5a', eyeCol: '#e6b8ff', scale: 0.55 } },
+  echo: { name: 'Sold Tomorrow', faction: 'unmoored', role: 'soldier', hp: 90, atk: 13, spd: 7, moves: ['soldierSlash'], drops: 'trooper',
+    look: { height: 1.82, hair: '#f0f0ff', hairStyle: 'spiky', skin: '#cfd8ff', outfit: '#8a9acf', outfit2: '#cfd8ff', eyes: '#8ac8ff', eyeGlow: 1, weapon: { type: 'sabre', color: '#dfe6ff', glow: 1 } } },
+  // ---- Vornen's highland traitors
+  graveRaider: { name: 'Grave-iron Raider', faction: 'traitor', role: 'soldier', hp: 80, atk: 10, spd: 5.6, moves: ['soldierSlash'], drops: 'trooper',
+    look: { skin: '#d9b9a4', hair: '#2a1a10', hairStyle: 'wild', outfit: '#4a3a2a', outfit2: '#6a5a40', fur: '#5a4a3a', weapon: { type: 'mace', color: '#4a4a4a' } } },
+  raiderArcher: { name: 'Raider Slinger', faction: 'traitor', role: 'archer', hp: 60, atk: 9, spd: 5.4, moves: ['soldierShoot'], drops: 'trooper',
+    look: { skin: '#d9b9a4', hair: '#3a2a1a', hairStyle: 'hood', hood: '#4a3a2a', outfit: '#4a3a2a', outfit2: '#6a5a40', weapon: { type: 'bow', color: '#6a4a2a' } } },
+  // ---- Allied troops
+  compactMilitia: { name: 'Compact Militia', faction: 'compact', role: 'soldier', hp: 80, atk: 9, spd: 5.6, moves: ['soldierThrust'],
+    look: { skin: '#e9c9b0', hair: '#4a3a2a', hairStyle: 'short', outfit: '#4a4a5a', outfit2: '#ff8ac4', belt: '#ff8ac4', weapon: { type: 'spear', color: '#c0c4cc', len: 0.9 } } },
+  mothknife: { name: 'Mothknife Mercenary', faction: 'compact', role: 'soldier', hp: 95, atk: 11, spd: 5.8, moves: ['soldierSlash'],
+    look: { skin: '#e2c2a8', hair: '#6a3a2a', hairStyle: 'short', outfit: '#5a4632', outfit2: '#c9b26a', pauldrons: '#4a3a2a', weapon: { type: 'sword', color: '#d0d4dc' } } },
+  mothknifeXbow: { name: 'Mothknife Crossbow', faction: 'compact', role: 'archer', hp: 70, atk: 9, spd: 5.6, moves: ['soldierShoot'],
+    look: { skin: '#e2c2a8', hair: '#3a2a1a', hairStyle: 'short', outfit: '#5a4632', outfit2: '#c9b26a', weapon: { type: 'crossbow', color: '#6a5a4a' } } },
+  karthanGuard: { name: 'Karthan Forge-guard', faction: 'compact', role: 'soldier', hp: 110, atk: 10, spd: 5.0, moves: ['soldierSlash'],
+    look: { height: 1.4, girth: 1.5, skin: '#d9a98c', hair: '#3a2a1a', beard: '#3a2a1a', outfit: '#3a2c22', outfit2: '#b87333', weapon: { type: 'hammer', color: '#8a8f9a', len: 0.8 } } },
+  highlander: { name: 'Fanghold Loyalist', faction: 'compact', role: 'soldier', hp: 100, atk: 11, spd: 5.8, moves: ['soldierSlash'],
+    look: { skin: '#d9b9a4', hair: '#1a1a20', hairStyle: 'wild', outfit: '#23232b', outfit2: '#4a6a8a', fur: '#3a3640', weapon: { type: 'greatsword', color: '#4a5060', len: 0.8 } } },
+  slimeGuard: { name: 'Crown-reef Gel-guard', faction: 'compact', role: 'soldier', hp: 120, atk: 9, spd: 4.8, moves: ['bite'],
+    look: { kind: 'slime', body: '#5a6cff', body2: '#a8c8ff', glow: 0.3, scale: 0.7 } },
+  refugee: { name: 'Refugee', faction: 'compact', role: 'civilian', hp: 60, atk: 0, spd: 3.4, moves: [],
+    look: { skin: '#e9c9b0', hair: '#5a4a3a', hairStyle: 'hood', hood: '#7a6a5a', outfit: '#6a5a4a', outfit2: '#8a7a6a', pack: '#5a4a3a', height: 1.6 } },
+};
+
+// Named officers (non-boss). Officers lead squads, have health bars, combos and a telegraphed special.
+export const OFFICERS = {
+  gerrick: { name: 'Gerrick', title: 'Bell-warden of Sere', faction: 'compact', hp: 900, atk: 12, troop: 'compactMilitia', look: { height: 1.7, hair: '#8a8a8a', hairStyle: 'short', beard: '#8a8a8a', skin: '#e2c2a8', outfit: '#5a5a6a', outfit2: '#7a7a8a', weapon: { type: 'spear', color: '#c0c4cc' } } },
+  halen: { name: 'Halen', title: 'Sere Militia Captain', faction: 'compact', hp: 1100, atk: 13, troop: 'compactMilitia', look: { height: 1.78, hair: '#4a3a2a', hairStyle: 'short', skin: '#e9c9b0', outfit: '#4a4a5a', outfit2: '#ff8ac4', pauldrons: '#5a5a6a', weapon: { type: 'sword', color: '#d0d4dc' } } },
+  hollowCaptain: { name: 'Hollow Bell-knight', title: 'Revenant of Blackbriar', faction: 'veil', hp: 1400, atk: 13, troop: 'revenant', drops: 'officer', look: { skin: '#dfe8f4', hairStyle: 'bald', outfit: '#7a889c', outfit2: '#e8f0ff', pauldrons: '#aab8cc', cloak: '#c8d4e4', mask: '#f0f4ff', eyes: '#fff', eyeGlow: 2, height: 1.9, weapon: { type: 'greatsword', color: '#e8f4ff', glow: 0.9 } } },
+  valerius: { name: 'Captain Valerius', title: 'Vigilant Deacon', faction: 'haven', hp: 2600, atk: 16, troop: 'purgationInfantry', drops: 'officer', look: { ...haven, height: 1.9, girth: 1.25, outfit: '#e8e4da', outfit2: '#b04a2a', pauldrons: '#e8c35a', cloak: '#b04a2a', hairStyle: 'bald', weapon: { type: 'mace', color: '#e8c35a', glow: 0.6, len: 1.1 } } },
+  havenLieutenant: { name: 'Synod Lieutenant', title: 'Tax-captain', faction: 'haven', hp: 1500, atk: 13, troop: 'havenFootman', drops: 'officer', look: { ...haven, height: 1.8, pauldrons: '#e8c35a', cloak: '#e8c35a', weapon: { type: 'sword', color: '#fff4c8', glow: 0.3 } } },
+  havenPriestess: { name: 'Sun-Cantor', title: 'Synod Choir', faction: 'haven', hp: 1300, atk: 14, troop: 'havenArcher', drops: 'officer', look: { ...haven, hair: '#e8d8a8', hairStyle: 'long', skirt: '#f6f4f0', skirtLen: 0.85, halo: '#ffe9a8', weapon: { type: 'staff', color: '#ffe9a8', glow: 1.2 } } },
+  rotHerald: { name: 'Thorn Herald', title: 'Voice of the Garden', faction: 'rot', hp: 1600, atk: 14, troop: 'bloomWight', drops: 'officer', look: { skin: '#6a7a4a', hair: '#7a1a4a', hairStyle: 'wild', outfit: '#3a1a2a', outfit2: '#5a7a2a', cloak: '#5a1a3a', eyes: '#c4ff4a', eyeGlow: 1.6, height: 1.95, weapon: { type: 'claws', color: '#8aff5a', glow: 1 } } },
+  raiderChief: { name: 'Hask the Ironmonger', title: 'Grave-iron Raider Chief', faction: 'traitor', hp: 2200, atk: 15, troop: 'graveRaider', drops: 'officer', look: { height: 1.95, girth: 1.35, skin: '#d9b9a4', hair: '#2a1a10', hairStyle: 'wild', beard: '#2a1a10', outfit: '#4a3a2a', outfit2: '#6a5a40', fur: '#5a4a3a', pauldrons: '#3a3a3a', weapon: { type: 'hammer', color: '#4a4a4a', len: 1.1 } } },
+  engineFore: { name: 'Forge-Proctor Ashe', title: 'Synod Engineer', faction: 'haven', hp: 1800, atk: 14, troop: 'measuredRifle', drops: 'officer', look: { ...haven, outfit: '#2a2a32', outfit2: '#c0c4cc', mask: '#c0c4cc', weapon: { type: 'hammer', color: '#c0c4cc', glow: 0.4 } } },
+  kaelen: { name: 'Kaelen', title: 'Civil Order Brigade Captain', faction: 'haven', hp: 2000, atk: 15, troop: 'sunKnight', drops: 'officer', look: { ...haven, height: 1.85, hair: '#3a3a3a', outfit: '#d8d2c4', outfit2: '#e8c35a', pauldrons: '#c0c4cc', weapon: { type: 'sword', color: '#fff4c8', glow: 0.3 } } },
+  // Allies that fight as officers in story missions
+  allyMaura: { name: 'Maura Mournreed', title: 'of the Third Lantern', faction: 'compact', charRef: 'maura', hp: 3000, atk: 16 },
+  allyTess: { name: 'Tess Rooke', title: 'Mothknife Captain', faction: 'compact', charRef: 'tess', hp: 3000, atk: 15, troop: 'mothknife' },
+  allyBrom: { name: 'Brom Gravenchant', title: 'Engineer', faction: 'compact', charRef: 'brom', hp: 3500, atk: 15, troop: 'karthanGuard' },
+  allyOrphion: { name: 'Orphion IX', title: 'Slime King', faction: 'compact', charRef: 'orphion', hp: 5000, atk: 14, troop: 'slimeGuard' },
+  allyElias: { name: 'Elias Mercer', title: 'the Measured Hand', faction: 'compact', charRef: 'elias', hp: 3500, atk: 15 },
+  allyRovan: { name: 'Rovan Direfang', title: 'Exiled Commander', faction: 'compact', charRef: 'rovan', hp: 4000, atk: 16, troop: 'highlander' },
+  allyGwynir: { name: 'Gwynir Sablehorn', title: 'Winter Witness', faction: 'compact', charRef: 'gwynir', hp: 3000, atk: 15 },
+  allyRhyza: { name: 'Rhyza Emberveil', title: 'Purgation Witch', faction: 'compact', charRef: 'rhyza', hp: 3000, atk: 16 },
+  allyNymra: { name: 'Queen Nymra', title: 'Dangerous Alliance', faction: 'compact', charRef: 'nymra', hp: 4500, atk: 17, troop: 'spiderling' },
+  allyPip: { name: 'Pip Puddlefoot', title: 'Goblin Scout', faction: 'compact', charRef: 'pip', hp: 2000, atk: 12 },
+  allyEdda: { name: 'Edda Nacre', title: 'Demolitionist', faction: 'compact', charRef: 'edda', hp: 2500, atk: 14 },
+  allyMilt: { name: 'Brother Milt', title: 'Keeper of the Stew', faction: 'compact', charRef: 'milt', hp: 4000, atk: 12 },
+  allyKaede: { name: 'Kaede Vale', title: 'the Bloomblade', faction: 'compact', charRef: 'kaede', hp: 3500, atk: 16 },
+};
