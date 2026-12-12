@@ -7,7 +7,7 @@ signal finished(victory: bool)
 signal leave(play_again: bool)
 
 const MAX_SOLDIERS := 170       # cap without the baked crowd
-const MAX_CROWD := 450          # cap when troops draw through Crowd
+const MAX_CROWD := 1500          # cap when troops draw through Crowd
 const CELL := 6.0
 const FAR_DIST := 75.0
 const CROWD_FAR := 130.0
@@ -323,7 +323,7 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 		if own:
 			cr = crowd_variants[body + "_bow"] if role == "archer" and crowd_variants.get(body + "_bow", crowd).ready_ok else crowd_variants[body]
 			# the dead keep a little of their ghost-light; everyone else wears their own colours as painted
-			var hm = cr.make_model(h, Color.WHITE.lerp(tint, 0.15) if faction == "veil" else Color.WHITE, 0.12 if faction == "veil" else 0.0, show_w)
+			var hm = cr.make_model(h, Color(0.74, 0.76, 0.84) if faction == "veil" else Color.WHITE, 0.0, show_w)
 			u.add_child(hm)
 			u.model = hm
 			return
@@ -363,6 +363,10 @@ func count_soldiers() -> int:
 			n += 1
 	return n
 
+## How many rank and file take the field for every one the mission data asks for.
+static func troop_mul() -> float:
+	return 2.0 if GameData.settings.quality == "low" else 4.0
+
 func spawn_troop(id: String, p: Vector2, faction := "", o := {}) -> Unit:
 	if count_soldiers() >= (MAX_CROWD if crowd.ready_ok else MAX_SOLDIERS) and not o.get("force", false):
 		return null
@@ -376,9 +380,11 @@ func spawn_troop(id: String, p: Vector2, faction := "", o := {}) -> Unit:
 	var u := _make_unit(kind, faction, p)
 	var hp_mul := (1.0 if faction == "compact" else enemy_hp_mul) * (1.6 if o.get("elite", false) else 1.0)
 	u.unit_name = T.get("name", id)
-	u.max_hp = round(float(T.get("hp", 60)) * hp_mul)
+	# four times the bodies, so each one is lighter: the field should feel crowded, not unwinnable
+	var fodder: bool = kind == "soldier" and role != "elite" and not o.get("elite", false)
+	u.max_hp = round(float(T.get("hp", 60)) * hp_mul * (0.6 if fodder else (3.0 if kind == "civ" else 1.0)))
 	u.hp = u.max_hp
-	u.atk = float(T.get("atk", 8))
+	u.atk = float(T.get("atk", 8)) * (0.5 if fodder else 1.0)
 	u.def = 12.0 if role == "elite" else 0.0
 	u.spd = float(T.get("spd", 5.0))
 	u.moves = T.get("moves", ["soldierSlash"])
@@ -488,13 +494,13 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 	else:
 		_tag("officer:" + id, u)
 	var troop: String = o.get("troop", O.get("troop", ""))
-	var n: int = int(o.get("troops", 8 if troop != "" else 0))
+	var n: int = int(int(o.get("troops", 8 if troop != "" else 0)) * minf(troop_mul(), 3.0))
 	for i in n:
-		var a := float(i) / n * TAU
+		var a := float(i) / n * TAU * 2.0
 		var tg := {"leader": u}
 		if o.has("tag"):
 			tg["tag"] = o.tag + ":squad"
-		spawn_troop(troop if troop != "" else "revenant", p + Vector2(cos(a), sin(a)) * 4.0, faction, tg)
+		spawn_troop(troop if troop != "" else "revenant", p + Vector2(cos(a), sin(a)) * (3.5 + 4.0 * float(i) / n), faction, tg)
 	if o.get("announce", true) and faction != "compact":
 		hud.toast(u.unit_name + " is here", "enemy")
 	return u
@@ -1508,13 +1514,13 @@ func _bases(dt: float) -> void:
 			if not u.dead and u.home == b:
 				alive += 1
 		# the baked crowd can afford a proper musou-sized garrison
-		var mx: int = int(int(b.get("max", 8)) * (2.5 if crowd.ready_ok else 1.0))
+		var mx: int = int(int(b.get("max", 8)) * (2.5 * troop_mul() * 0.75 if crowd.ready_ok else 1.0))
 		if alive >= mx:
 			continue
 		var list: Array = b.get("allyTroops", ["compactMilitia", "compactMilitia"]) if b.owner == "compact" else b.get("troops", mission.get("defaultTroops", {}).get(b.owner, ["havenFootman"]))
-		for i in mini(5 if crowd.ready_ok else 3, mx - alive):
+		for i in mini(int(5 * troop_mul() * 0.6) if crowd.ready_ok else 3, mx - alive):
 			var a := randf() * TAU
-			var s := spawn_troop(list[randi() % list.size()], Vector2(b.x, b.z) + Vector2(cos(a), sin(a)) * 3.0, b.owner, {"home": b})
+			var s := spawn_troop(list[randi() % list.size()], Vector2(b.x, b.z) + Vector2(cos(a), sin(a)) * randf_range(2.0, 7.0), b.owner, {"home": b})
 			if s:
 				var goal = b.get("push", null)
 				if goal == null:
@@ -1568,6 +1574,15 @@ func _start_ragdoll(t: Unit, att) -> void:
 	dir = dir.rotated(randf_range(-0.5, 0.5))
 	var hard: float = clampf(t.vel.length() / 8.0, 0.0, 1.0)
 	var sp := randf_range(3.5, 6.5) + hard * 5.0
+	if t.kind in ["soldier", "civ"] and t.model and cam and Ragdoll.can_spawn(t.model, t.pos3(), cam.global_position):
+		# near the camera the body is a real one: limbs, weight, the lot
+		var tint := Color.WHITE
+		if t.model is CrowdModel:
+			tint = t.model.tint
+		Ragdoll.spawn(self, Ragdoll.body_id(t.model), t.pos3(), t.face, 1.75, tint, Vector3(dir.x * sp, randf_range(3.5, 6.0) + hard * 3.0, dir.y * sp))
+		t.model.visible = false
+		t.data["rag_body"] = true
+		return
 	# tumble about the axis across the direction of travel, so it goes head over heels the way it was hit
 	var local_dir := dir.rotated(t.face)          # into the unit's own space
 	var axis := Vector3(local_dir.y, 0, -local_dir.x).normalized()
@@ -1578,7 +1593,12 @@ func _start_ragdoll(t: Unit, att) -> void:
 		"hold": 0.3, "scale": t.model.scale if t.model else Vector3.ONE}
 	t.vy = 0.0
 	if t.model:
-		t.model.play("down" if t.model.has_clip("down") else "dead", 0.9)
+		if t.model is PropModel:
+			t.model.play("down" if t.model.has_clip("down") else "dead", 0.9)
+		else:
+			# caught mid-flinch and held there: the throw lays the body down, so the falling-over clip must not as well
+			t.model.play("hit", 0.5)
+			t.data.rag.hold = 0.16
 		if t.model is PropModel:
 			t.model._down_to = 0.0      # the throw lays it down; no need to tip over as well
 
@@ -1622,7 +1642,7 @@ func _ragdoll(u: Unit, dt: float) -> void:
 func _cleanup(_dt: float) -> void:
 	for i in range(units.size() - 1, -1, -1):
 		var u: Unit = units[i]
-		if u.dead and u.dead_t > (6.0 if u.kind in ["boss", "officer", "hero"] else (4.2 if u.data.has("rag") else 2.6)) and u != player:
+		if u.dead and u.dead_t > (6.0 if u.kind in ["boss", "officer", "hero"] else (1.0 if u.data.has("rag_body") else (4.2 if u.data.has("rag") else 2.6))) and u != player:
 			units.remove_at(i)
 			# AI targets, squads and the mission script may still point at this unit, so keep the
 			# (tiny) node and free only the model, which is the expensive part.
@@ -2025,6 +2045,20 @@ func _photo_camera() -> bool:
 			var sp: Vector3 = st[st.size() - 1].pos3()
 			cam.global_position = sp + Vector3(5.0, 3.0, -7.0)
 			cam.look_at(sp + Vector3(0, 1.0, 0))
+		"road":
+			# stand on a road and look along it: --road=<which> --road-at=<point index>
+			var ra := {}
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--road"):
+					ra[a.get_slice("=", 0)] = int(a.get_slice("=", 1))
+			var rp: PackedVector2Array = world.paths[clampi(ra.get("--road", 0), 0, world.paths.size() - 1)]
+			var ri := clampi(ra.get("--road-at", 10), 0, rp.size() - 9)
+			var r0 := rp[ri]
+			var r1 := rp[ri + 8]
+			cam.global_position = Vector3(r0.x, world.height_at(r0.x, r0.y) + 2.6, r0.y)
+			cam.look_at(Vector3(r1.x, world.height_at(r1.x, r1.y) + 1.4, r1.y))
+			cam.fov = 62.0
+			hud.visible = false
 		"wide":
 			cam.global_position = u.pos3() + Vector3(30, 28, -40)
 			cam.look_at(u.pos3() + Vector3(0, 0, -40))

@@ -220,6 +220,19 @@ func _process(dt: float) -> void:
 		return
 	if battle.photo != "":
 		_frames += 1
+		if args.has("rag-test"):
+			# cut down everyone standing near the hero, then photograph the bodies in the air and on the ground
+			if _frames == 10:
+				for u in battle.units.duplicate():
+					if u != battle.player and not u.dead and u.kind == "soldier" and u.pos.distance_to(battle.player.pos) < 14.0:
+						battle.kill(u, battle.player)
+				print("[rag] active bodies ", Ragdoll.active)
+			for k in [12, 14, 18, 30]:
+				if _frames == k:
+					get_viewport().get_texture().get_image().save_jpg("/tmp/ragshot_%d.jpg" % k, 0.9)
+			if _frames == 31:
+				get_tree().quit()
+			return
 		if _frames == int(args.get("photo-frames", "6")):
 			var img := get_viewport().get_texture().get_image()
 			img.save_jpg(args.get("out", "/tmp/photo.jpg"), 0.9)

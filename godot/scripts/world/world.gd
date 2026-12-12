@@ -52,7 +52,10 @@ func build(m: Dictionary) -> void:
 	for w in m.get("walls", []):
 		walls.append(w.duplicate())
 	_base_list = m.get("bases", [])
+	_wind_roads(0)
 	_add_side_roads()
+	_wind_roads(main_paths)
+	_build_seg_grid()
 	for b in m.get("bases", []):
 		var bd: Dictionary = b.duplicate()
 		bd["r"] = float(b.get("r", 12))
@@ -66,16 +69,33 @@ func build(m: Dictionary) -> void:
 	_scatter_props()
 	_build_grass_field()
 	_build_obstacle_grid()
+	_build_ground_body()
+
+## Ground that physics bodies can land on. Only the fallen use it; everything else walks by height_at().
+func _build_ground_body() -> void:
+	var n := int(size) + 1
+	var data := PackedFloat32Array()
+	data.resize(n * n)
+	for j in n:
+		for i in n:
+			data[j * n + i] = height_at(-half + i * size / (n - 1), -half + j * size / (n - 1))
+	var hm := HeightMapShape3D.new()
+	hm.map_width = n
+	hm.map_depth = n
+	hm.map_data = data
+	var cs := CollisionShape3D.new()
+	cs.shape = hm
+	var body := StaticBody3D.new()
+	body.collision_layer = Ragdoll.TERRAIN_LAYER
+	body.collision_mask = 0
+	body.add_child(cs)
+	# the height map is one unit per cell; stretch the little that is left over
+	body.scale = Vector3(size / (n - 1), 1.0, size / (n - 1))
+	add_child(body)
 
 # ---------------------------------------------------------------- height field
 func path_amount(x: float, z: float) -> float:
-	var p := Vector2(x, z)
-	var best := 1e9
-	for pv in paths:
-		for i in pv.size() - 1:
-			var c := Geometry2D.get_closest_point_to_segment(p, pv[i], pv[i + 1])
-			best = minf(best, c.distance_to(p))
-	return clampf(1.0 - (best - 3.5) / 4.0, 0.0, 1.0)
+	return clampf(1.0 - (path_dist(x, z) - 2.4) / 3.2, 0.0, 1.0)
 
 var _base_list: Array = []
 var main_paths := 0
@@ -124,18 +144,89 @@ func _add_side_roads() -> void:
 				var bend: Vector2 = (a + c2) * 0.5 + (c2 - a).orthogonal().normalized() * nd * 0.12
 				paths.append(PackedVector2Array([a, bend, c2]))
 
-## How close a spot is to any road, in metres.
+## How close a spot is to any road, in metres. Anything further than about 28 m reports as far away.
 func path_dist(x: float, z: float) -> float:
+	var segs = _seg_grid.get(Vector2i(int(floor(x / SEG_CELL)), int(floor(z / SEG_CELL))))
+	if segs == null:
+		return 999.0
 	var p := Vector2(x, z)
-	var best := 1e9
+	var best := 999.0
+	var i := 0
+	while i < segs.size():
+		best = minf(best, Geometry2D.get_closest_point_to_segment(p, segs[i], segs[i + 1]).distance_to(p))
+		i += 2
+	return best
+
+const SEG_CELL := 16.0
+const SEG_REACH := 28.0
+var _seg_grid := {}
+
+func _build_seg_grid() -> void:
+	_seg_grid.clear()
 	for pv in paths:
 		for i in pv.size() - 1:
-			best = minf(best, Geometry2D.get_closest_point_to_segment(p, pv[i], pv[i + 1]).distance_to(p))
-	return best
+			var a: Vector2 = pv[i]
+			var b: Vector2 = pv[i + 1]
+			var x0 := int(floor((minf(a.x, b.x) - SEG_REACH) / SEG_CELL))
+			var x1 := int(floor((maxf(a.x, b.x) + SEG_REACH) / SEG_CELL))
+			var z0 := int(floor((minf(a.y, b.y) - SEG_REACH) / SEG_CELL))
+			var z1 := int(floor((maxf(a.y, b.y) + SEG_REACH) / SEG_CELL))
+			for cz in range(z0, z1 + 1):
+				for cx in range(x0, x1 + 1):
+					var key := Vector2i(cx, cz)
+					if not _seg_grid.has(key):
+						_seg_grid[key] = PackedVector2Array()
+					_seg_grid[key].append(a)
+					_seg_grid[key].append(b)
+
+## How far a road may wander at this spot: not at all inside a camp or at a wall gate, freely in open country.
+func _wander_room(p: Vector2) -> float:
+	var k := 1.0
+	for b in _base_list:
+		var r := float(b.get("r", 12))
+		k = minf(k, smoothstep(r + 3.0, r + 32.0, p.distance_to(Vector2(b.x, b.z))))
+	for w in walls:
+		var d := maxf(absf(p.x - w.x) - w.w * 0.5, absf(p.y - w.z) - w.d * 0.5)
+		k = minf(k, smoothstep(5.0, 30.0, d))
+	var edge := maxf(absf(p.x), absf(p.y))
+	return k * (1.0 - smoothstep(half - 34.0, half - 14.0, edge))
+
+## Roads in the mission data are a few straight legs. Nobody builds a road like that over hills, so each leg
+## is bent into one or more sweeping curves. The ends of every leg stay where the mission put them, which
+## keeps junctions, gates and camps on the road.
+func _wind_roads(from: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(mission.get("id", "x")) + "roads") + from
+	for pi in range(from, paths.size()):
+		var src: PackedVector2Array = paths[pi]
+		var out := PackedVector2Array()
+		for i in src.size() - 1:
+			var a: Vector2 = src[i]
+			var b: Vector2 = src[i + 1]
+			var len := a.distance_to(b)
+			var nrm := (b - a).orthogonal().normalized()
+			var waves := maxi(1, int(round(len / 55.0)))
+			var amp := minf(15.0, len * 0.17) * rng.randf_range(0.65, 1.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+			if pi >= main_paths and from > 0:
+				amp *= 0.6
+			var n := maxi(2, int(ceil(len / 4.0)))
+			for k in n:
+				var t := float(k) / n
+				var q := a.lerp(b, t)
+				out.append(q + nrm * amp * sin(PI * waves * t) * _wander_room(q))
+		out.append(src[src.size() - 1])
+		# round off what is left of the corners
+		for pass_i in 3:
+			var sm := PackedVector2Array([out[0]])
+			for k in range(1, out.size() - 1):
+				sm.append(out[k - 1] * 0.25 + out[k] * 0.5 + out[k + 1] * 0.25)
+			sm.append(out[out.size() - 1])
+			out = sm
+		paths[pi] = out
 
 func _flat_amount(x: float, z: float) -> float:
 	# the ground eases down to a road over twenty metres, so there is never a bank or a trench beside it
-	var k := smoothstep(0.0, 1.0, clampf(1.0 - (path_dist(x, z) - 4.0) / 20.0, 0.0, 1.0))
+	var k := smoothstep(0.0, 1.0, clampf(1.0 - (path_dist(x, z) - 3.0) / 13.0, 0.0, 1.0))
 	for b in bases:
 		var d := Vector2(x - b.x, z - b.z).length()
 		k = maxf(k, smoothstep(0.0, 1.0, clampf(1.0 - (d - b.r - 4.0) / 16.0, 0.0, 1.0)))
@@ -249,7 +340,7 @@ func _make_splat() -> ImageTexture:
 			var z := -half + (j + 0.5) / n * size
 			# wobble the edge so a road looks trodden, not ruled
 			var wob := detail.get_noise_2d(x * 1.7, z * 1.7) * 1.6
-			var p := clampf(1.0 - (path_dist(x, z) + wob - 3.2) / 2.6, 0.0, 1.0)
+			var p := clampf(1.0 - (path_dist(x, z) + wob - 2.3) / 2.4, 0.0, 1.0)
 			for b in bases:
 				var d := Vector2(x - b.x, z - b.z).length()
 				p = maxf(p, clampf(1.0 - (d - b.r * 0.7) / 4.0, 0.0, 1.0) * 0.8)
@@ -761,7 +852,8 @@ func _scatter_scenery() -> void:
 		if not ResourceLoader.exists(MESHY + str(row[0]) + ".glb"):
 			continue
 		var small: bool = float(row[5]) > 0.0 and float(row[5]) < 100.0
-		_scatter(MESHY + str(row[0]) + ".glb", int(int(row[1]) * (dens if small else 1.0)), Vector2(row[2], row[3]), true, float(row[4]), 0.6 if float(row[4]) > 0.3 else 0.72, 0.0, float(row[5]))
+		var is_tree: bool = float(row[4]) >= 0.15 and float(row[4]) <= 0.3
+		_scatter(MESHY + str(row[0]) + ".glb", int(int(row[1]) * (dens if small else (1.7 if is_tree else 1.0))), Vector2(row[2], row[3]), true, float(row[4]), 0.6 if float(row[4]) > 0.3 else 0.72, -0.08 if is_tree else 0.0, float(row[5]))
 
 ## Dress a base for whoever holds it when the battle starts, and for the land it stands in.
 func _dress_base(b: Dictionary, root: Node3D, gap_ang: float, first_camp: bool) -> void:
@@ -967,8 +1059,91 @@ func _scatter(path: String, count: int, scale_range: Vector2, avoid_paths := tru
 				mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			add_child(mmi)
 
+## Things people put beside a road, and what grows where carts do not go: trees crowding in on some stretches,
+## a run of fence on others, a lantern post now and then, a signpost where a track turns off.
+func _dress_roads() -> void:
+	if OS.get_cmdline_user_args().has("--no-scenery"):
+		return
+	var land: String = mission.get("biome", "thornward")
+	var trees := []
+	for row in SCENERY.get(land, []):
+		if float(row[4]) >= 0.15 and float(row[4]) <= 0.3 and not _prop_set(str(row[0])).is_empty():
+			trees.append(row)
+	var settled: bool = not land in ["slimeSea", "caldera", "archive", "mire"]
+	var root := Node3D.new()
+	root.name = "RoadDress"
+	add_child(root)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(mission.get("id", "x")) + "roadside")
+	var zone := FastNoiseLite.new()
+	zone.seed = rng.seed & 0xffff
+	zone.frequency = 0.011
+	var free_at := func(q: Vector2, margin: float) -> bool:
+		if absf(q.x) > half - 8.0 or absf(q.y) > half - 8.0:
+			return false
+		for b in bases:
+			if q.distance_to(Vector2(b.x, b.z)) < b.r + margin:
+				return false
+		for w in walls:
+			if absf(q.x - w.x) < w.w * 0.5 + 5.0 and absf(q.y - w.z) < w.d * 0.5 + 5.0:
+				return false
+		return true
+	var put := func(set_name: String, idx: int, scl: float, q: Vector2, rot: float, far: float) -> void:
+		var mi := _piece(root, set_name, idx, scl, Vector3(q.x, height_at(q.x, q.y) - 0.06, q.y), rot)
+		if mi != null and far > 0.0:
+			mi.visibility_range_end = far
+			mi.visibility_range_end_margin = 14.0
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	for pi in paths.size():
+		var pv: PackedVector2Array = paths[pi]
+		var walked := 0.0
+		var next_at := 6.0
+		var posts := 0
+		var fence_side := 1.0 if rng.randf() < 0.5 else -1.0
+		if pi >= main_paths and settled and pv.size() > 3 and free_at.call(pv[2], 4.0):
+			# a track turns off here
+			var t0: Vector2 = (pv[3] - pv[1]).normalized()
+			put.call("redshield", 8, 6.0, pv[2] + t0.orthogonal() * 3.4, atan2(t0.x, t0.y), 200.0)
+		for i in pv.size() - 1:
+			var seg := pv[i].distance_to(pv[i + 1])
+			walked += seg
+			if walked < next_at:
+				continue
+			next_at = walked + rng.randf_range(8.0, 12.0)
+			var p := pv[i]
+			var tan := (pv[i + 1] - pv[i]).normalized()
+			var nrm := tan.orthogonal()
+			var z := zone.get_noise_2d(p.x + pi * 311.0, p.y)
+			if z > -0.04 and not trees.is_empty():
+				# wooded stretch: trunks close on both sides, thicker the deeper into the wood
+				for side in [-1.0, 1.0]:
+					var count := 1 + int(z > 0.22) + int(rng.randf() < 0.5)
+					for c in count:
+						var q: Vector2 = p + nrm * side * rng.randf_range(5.0, 7.0 + c * 6.0) + tan * rng.randf_range(-4.5, 4.5)
+						if free_at.call(q, 5.0) and path_dist(q.x, q.y) > 4.2 and normal_at(q.x, q.y).y > 0.6:
+							var tree: Array = trees[rng.randi() % trees.size()]
+							var sc := rng.randf_range(float(tree[2]), float(tree[3])) * rng.randf_range(0.8, 1.1)
+							put.call(str(tree[0]), rng.randi(), sc, q, rng.randf() * TAU, 0.0)
+							obstacles.append([q, 0.55])
+			elif z < -0.16 and settled and not _prop_set("fence").is_empty():
+				# farmed or claimed land: a fence keeps to one side
+				for k in 2:
+					var q: Vector2 = p + tan * (k * 5.2) + nrm * fence_side * 4.4
+					if free_at.call(q, 3.0) and path_dist(q.x, q.y) > 3.4:
+						put.call("fence", rng.randi(), 5.4, q, atan2(tan.x, tan.y) + PI * 0.5, 190.0)
+			elif rng.randf() < 0.4 and not _prop_set("timberstone").is_empty():
+				var q: Vector2 = p + nrm * (1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(4.2, 7.5)
+				if free_at.call(q, 3.0) and path_dist(q.x, q.y) > 3.6:
+					put.call("timberstone", rng.randi(), rng.randf_range(1.8, 2.8), q, rng.randf() * TAU, 170.0)
+			posts += 1
+			if settled and pi < main_paths and posts % 7 == 3:
+				var q: Vector2 = p + nrm * (1.0 if (posts / 7) % 2 == 0 else -1.0) * 3.3
+				if free_at.call(q, 2.0):
+					put.call("redshield", 0, 6.0, q, atan2(tan.x, tan.y), 200.0)
+
 func _scatter_props() -> void:
 	_scatter_scenery()
+	_dress_roads()
 	var p: Dictionary = biome.get("props", {})
 	var q: String = GameData.settings.quality
 	var dens := 0.4 if q == "low" else (1.0 if q == "high" else 1.6)

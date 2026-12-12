@@ -263,9 +263,16 @@ func exec(a: Dictionary) -> void:
 
 func _spawn_troops(s: Dictionary) -> void:
 	var n: int = int(s.get("n", 1))
+	var mul := 1.0
+	var first = s.troop[0] if s.troop is Array else s.troop
+	var role: String = GameData.troops.get(first, {}).get("role", "soldier")
+	# soldiers come in musou numbers; townsfolk, escorts and the stilled keep the count the mission wrote
+	if role in ["soldier", "archer"] and n > 1 and not s.has("stilled") and not s.has("needEscort") and not s.has("route"):
+		mul = Battle.troop_mul()
+	n = int(n * mul)
 	for i in n:
-		var ang := float(i) / n * TAU
-		var r := sqrt(float(i) / n) * float(s.get("spread", 6.0))
+		var ang := float(i) / n * TAU * (1.0 if mul == 1.0 else 2.6)
+		var r := sqrt(float(i) / n) * float(s.get("spread", 6.0)) * sqrt(mul)
 		var troop = s.troop[i % s.troop.size()] if s.troop is Array else s.troop
 		var o := {}
 		for k in ["tag", "force", "elite"]:

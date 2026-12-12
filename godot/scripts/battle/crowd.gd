@@ -4,7 +4,7 @@ extends Node3D
 ## Officers, heroes and bosses keep their full skinned CharModel; troops get a CrowdModel,
 ## which looks like a CharModel to the rest of the game but only holds animation state.
 
-const MAX := 720
+const MAX := 1500
 
 var meta: Dictionary
 var mmi: MultiMeshInstance3D

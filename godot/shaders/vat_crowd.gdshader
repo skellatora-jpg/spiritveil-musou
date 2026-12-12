@@ -2,7 +2,7 @@
 // Per instance: COLOR.rgb = tint, COLOR.a = hit flash.
 // INSTANCE_CUSTOM = (frame row A, frame row B, blend A->B, flags) where flags = emission (0..1) + 2 if the weapon shows.
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_disabled;
 
 uniform sampler2D vat_pos : filter_nearest;
 uniform sampler2D vat_nrm : filter_nearest;
@@ -37,11 +37,12 @@ void vertex() {
 }
 
 void fragment() {
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	vec3 base = is_weapon ? weapon_col.rgb : texture(albedo_tex, UV).rgb * v_tint.rgb;
 	ALBEDO = base;
 	METALLIC = is_weapon ? weapon_metal : 0.1;
 	ROUGHNESS = is_weapon ? mix(0.8, 0.3, weapon_metal) : 0.75;
-	RIM = 0.4;
+	RIM = 0.12;
 	RIM_TINT = 0.4;
 	EMISSION = glow_col.rgb * v_emit * 0.6 * (is_weapon ? 2.0 : 1.0) + vec3(v_tint.a * 1.2);
 }
