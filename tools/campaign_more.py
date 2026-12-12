@@ -1,5 +1,5 @@
 # Extra missions, run from make_campaign.py with exec() so they share its helpers and the M list.
-# Story beats are pulled from the three novels; see docs/STORY_MAP.md for which chapter each one covers.
+# See docs/STORY_MAP.md for which chapter each story beat covers.
 # Rule for every line a player reads: it should sound like a person wrote it. No em or en dashes.
 
 def mk(id, vol, title, chapter, biome, art, desc, req, start, face, troops_, paths, bases_, script, size=360, maxp=3, walls=None, sets=None, **kw):

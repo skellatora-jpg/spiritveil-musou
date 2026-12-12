@@ -26,6 +26,13 @@ CAST = {  # speaker -> (voice, speed)
     'gully': ('am_santa', 0.98), 'horgar': ('bm_lewis', 1.0), 'kaelen': ('am_liam', 1.0), 'vornen': ('am_adam', 1.0),
     'paragon': ('am_onyx', 0.95), 'seraph': ('af_aoede', 0.95),
 }
+# Voices mixed from two stock ones, and what is done to the sound afterwards. Rovan is a big, tired highland
+# commander: two deep voices blended, taken down in pitch, with weight in the chest and a little grit on top.
+BLEND = {'rovan': [('am_onyx', 0.6), ('am_fenrir', 0.4)]}
+FX = {'rovan': 'asetrate=24000*0.93,aresample=24000,atempo=1.0753,highpass=f=55,bass=g=5:f=115:w=0.7,equalizer=f=2600:t=q:w=1.2:g=2.5,'
+               'volume=1.9,asoftclip=type=tanh:threshold=0.75,acompressor=threshold=-20dB:ratio=3:attack=8:release=120'}
+# Sentences are spoken one at a time at slightly different speeds, so a long line rises and falls instead of droning.
+VARY = {'rovan': 0.92}
 FEMALE = {'sister verna', 'woman on the boat', 'captain varra', 'sanctifier', 'pilgrim', 'greyfell elder'}
 POOL_F = ['af_sarah', 'af_jessica', 'bf_lily', 'af_alloy']
 POOL_M = ['am_eric', 'am_liam', 'am_adam', 'bm_lewis', 'bm_daniel', 'am_santa']
@@ -74,7 +81,12 @@ for bid, b in json.load(open(os.path.join(D, 'bosses.json')))['BOSSES'].items():
 ap = argparse.ArgumentParser()
 ap.add_argument('--model-dir', default='/home/claude/kokoro')
 ap.add_argument('--list', action='store_true')
+ap.add_argument('--redo', default='', help='speaker to record again from scratch')
 a = ap.parse_args()
+if a.redo:
+    for k, v in lines.items():
+        if v[0] == a.redo and os.path.exists(os.path.join(OUT, k + '.mp3')):
+            os.unlink(os.path.join(OUT, k + '.mp3'))
 todo = [(k, v) for k, v in lines.items() if not os.path.exists(os.path.join(OUT, k + '.mp3'))]
 print(len(lines), 'lines,', len(todo), 'to make', flush=True)
 if a.list or not todo:
@@ -92,13 +104,28 @@ for i, (k, (sp, text, mood)) in enumerate(todo):
         voice, speed = pool[int(hashlib.md5(sp.encode()).hexdigest(), 16) % len(pool)], 1.0
     lang = 'en-gb' if voice[0] == 'b' else 'en-us'
     try:
-        s, sr = tts.create(text, voice=voice, speed=speed * MOOD.get(mood, 1.0), lang=lang)
+        if sp in BLEND:
+            voice = sum(tts.get_voice_style(v) * w for v, w in BLEND[sp])
+        if sp in VARY:
+            import numpy as np, re as _re
+            parts = [x.strip() for x in _re.split(r'(?<=[.!?])\s+', text) if x.strip()]
+            chunks = []
+            for n, part in enumerate(parts):
+                # questions lift, short barks land hard, the last sentence slows into the full stop
+                kf = 1.06 if part.endswith('?') else (1.1 if len(part) < 18 and part.endswith('!') else (0.95 if n == len(parts) - 1 and len(parts) > 1 else 1.0))
+                seg, sr = tts.create(part, voice=voice, speed=VARY[sp] * MOOD.get(mood, 1.0) * kf, lang=lang)
+                chunks.append(seg)
+                if n < len(parts) - 1:
+                    chunks.append(np.zeros(int(sr * (0.22 if part.endswith(('!', '?')) else 0.3)), dtype=seg.dtype))
+            s = np.concatenate(chunks)
+        else:
+            s, sr = tts.create(text, voice=voice, speed=speed * MOOD.get(mood, 1.0), lang=lang)
     except Exception as e:
         print('failed', sp, text[:40], e, flush=True)
         continue
     with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as t:
         sf.write(t.name, s, sr)
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t.name, '-af', 'loudnorm=I=-17:TP=-1.5,apad=pad_dur=0.15',
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t.name, '-af', (FX[sp] + ',' if sp in FX else '') + 'loudnorm=I=-17:TP=-1.5,apad=pad_dur=0.15',
                     '-ar', '44100', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '72k', os.path.join(OUT, k + '.mp3')], check=True)
     os.unlink(t.name)
     if i % 25 == 0:

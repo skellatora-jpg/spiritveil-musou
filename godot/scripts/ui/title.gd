@@ -256,7 +256,7 @@ func _music_page() -> Control:
 
 # ---------------------------------------------------------------- title
 const MENU := [
-	["Campaign", "campaign", "Follow Kaede and her pack through all three books, battle by battle."],
+	["Campaign", "campaign", "Follow Kaede and her pack through the whole story, battle by battle."],
 	["Free Battle", "free", "Go back to any battlefield you have cleared, with any hero you like."],
 	["Veilstorm Run", "run", "Four battles back to back. Pick a boon after each win. Lose once and it ends."],
 	["Camp", "camp", "Spend veil shards to train your people, and choose which relics to wear."],
@@ -361,9 +361,6 @@ func _title_page() -> Control:
 	_menu_desc = UIKit.text("", 24, UIKit.CREAM, "italic")
 	_menu_desc.position = Vector2(366, 984)
 	page.add_child(_menu_desc)
-	var foot := UIKit.text("Based on the Spiritveil novels by Stephen M Marsh", 17, Color(1, 1, 1, 0.6))
-	foot.position = Vector2(366, 1026)
-	page.add_child(foot)
 	_hilite(0)
 	return page
 
@@ -467,9 +464,6 @@ func _open_campaign() -> void:
 		tt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		tt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		top.add_child(tt)
-		var ch := UIKit.text(str(m.get("chapter", "")), 15, Color(1, 0.82, 0.9, 0.85 if open else 0.3), "italic")
-		ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(ch)
 		var d := UIKit.text(str(m.get("desc", "")) if open else "Locked. Clear the mission before this one.", 16, Color(0.92, 0.9, 0.95, 0.92 if open else 0.4))
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.custom_minimum_size = Vector2(360, 0)

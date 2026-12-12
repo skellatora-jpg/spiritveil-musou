@@ -222,7 +222,7 @@ func _wake(u: Unit) -> void:
 	u.data["ghost"] = false
 	u.inv = 1.5
 	if u.model and u.model.has_method("set_tint"):
-		u.model.set_tint(Color("#8a6a4a"), 0.85)
+		u.model.set_tint(Color.WHITE, 0.0)
 	if u.model and u.model.has_method("set_speed_scale"):
 		u.model.set_speed_scale(1.0)
 	var nm: String = NAMES[u.id % NAMES.size()]

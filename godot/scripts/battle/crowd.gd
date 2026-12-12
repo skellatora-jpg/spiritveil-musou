@@ -134,7 +134,13 @@ func _process(dt: float) -> void:
 			break
 		m.advance(dt * (B.hitstop_scale if B.hitstop > 0.0 else 1.0))
 		var basis := Basis(Vector3.UP, u.face).scaled(m.scale)
-		mm.set_instance_transform(n, Transform3D(basis, Vector3(u.pos.x, u.y, u.pos.y)))
+		var at := Vector3(u.pos.x, u.y, u.pos.y)
+		if u.dead and u.data.has("rag") and u.data.rag.has("basis"):
+			# a body thrown by the blow that killed it
+			var yaw := Basis(Vector3.UP, u.face)
+			basis = (yaw * u.data.rag.basis).scaled(m.scale)
+			at += yaw * u.data.rag.offset
+		mm.set_instance_transform(n, Transform3D(basis, at))
 		mm.set_instance_color(n, Color(m.tint.r, m.tint.g, m.tint.b, 1.0 if m.flashing else 0.0))
 		mm.set_instance_custom_data(n, Color(m.row_a, m.row_b, m.blend, m.emission + (2.0 if m.weapon else 0.0)))
 		n += 1

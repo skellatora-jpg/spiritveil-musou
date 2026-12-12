@@ -168,6 +168,18 @@ func _report() -> void:
 	for u in battle.units:
 		if not u.dead:
 			alive[u.faction] = alive.get(u.faction, 0) + 1
+	var civs := []
+	for cu in battle.units:
+		if not cu.dead and cu.kind == "civ":
+			civs.append("(%d,%d)" % [int(cu.pos.x), int(cu.pos.y)])
+	if civs.size() > 0:
+		print("[test] civs ", " ".join(civs))
+		for cu in battle.units:
+			if not cu.dead and cu.kind == "civ":
+				var nh = battle.nearest_hostile(cu, 8.0)
+				if nh != null:
+					print("[test] civ at %s cowers from %s kind=%s troop=%s hp=%d at %s y=%.1f state=%s" % [cu.pos, nh.unit_name, nh.kind, nh.troop_id, nh.hp, nh.pos, nh.y, nh.state])
+				break
 	if battle.active_boss and is_instance_valid(battle.active_boss):
 		var b: Unit = battle.active_boss
 		print("[test] boss %s at %s hp=%d state=%s act=%s stun=%.1f" % [b.unit_name, b.pos, b.hp, b.state, b.data.get("boss_act"), b.stun])

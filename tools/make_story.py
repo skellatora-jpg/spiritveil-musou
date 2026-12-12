@@ -531,7 +531,6 @@ intro('m12', 'aureon', 'Aureon Unblinking', 'The Luminous Archive',
        ('rhyza', "And if anybody starts singing hymns they didn't learn in the seminary, Milt hits them with the ladle.", 'calm')])
 CREDITS = [
     '#Spiritveil', 'Musou of the Open Sky', '',
-    '#From the novels', 'Petals at the Broken Gate', 'Crown of the Mirror Tide', 'The Last Open Sky', 'by Stephen M Marsh', '',
     '#The Waykeepers', 'Kaede Vale', 'Rovan Direfang', 'Gwynir Sablehorn and Mossbit', 'Rhyza Emberveil',
     'Brom Gravenchant', 'Elias Mercer', 'Maura and Choirboy', '',
     '#The Mothknife Company', 'Tess Rooke', 'Pip', 'Edda', 'Brother Milt', 'Gully', '',

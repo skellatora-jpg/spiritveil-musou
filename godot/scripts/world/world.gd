@@ -4,7 +4,7 @@ extends Node3D
 ## curtain walls and gates, bases with banners, setpieces, and scattered CC0 props.
 ## Also answers height queries and pushes units out of walls and big props.
 
-const RES := 192
+const RES := 256
 const TEX := "res://assets/textures/"
 const ENV := "res://assets/env/"
 
@@ -51,6 +51,8 @@ func build(m: Dictionary) -> void:
 		paths.append(pv)
 	for w in m.get("walls", []):
 		walls.append(w.duplicate())
+	_base_list = m.get("bases", [])
+	_add_side_roads()
 	for b in m.get("bases", []):
 		var bd: Dictionary = b.duplicate()
 		bd["r"] = float(b.get("r", 12))
@@ -75,11 +77,68 @@ func path_amount(x: float, z: float) -> float:
 			best = minf(best, c.distance_to(p))
 	return clampf(1.0 - (best - 3.5) / 4.0, 0.0, 1.0)
 
+var _base_list: Array = []
+var main_paths := 0
+
+## Every base should be on a road. Any that the mission's own roads miss gets a track to the nearest road,
+## and neighbouring bases get a footpath between them, so the map reads as a place people travel through.
+func _add_side_roads() -> void:
+	main_paths = paths.size()
+	var pts := []
+	for b in _base_list:
+		pts.append(Vector2(b.x, b.z))
+	for p in pts:
+		if paths.is_empty():
+			break
+		var best := 1e9
+		var hit := Vector2.ZERO
+		for pv in paths:
+			for i in pv.size() - 1:
+				var c := Geometry2D.get_closest_point_to_segment(p, pv[i], pv[i + 1])
+				if c.distance_to(p) < best:
+					best = c.distance_to(p)
+					hit = c
+		if best > 10.0 and best < 140.0:
+			# a gentle dog-leg, not a ruler line
+			var mid: Vector2 = (Vector2(p) + hit) * 0.5 + (hit - Vector2(p)).orthogonal().normalized() * minf(12.0, best * 0.15)
+			paths.append(PackedVector2Array([p, mid, hit]))
+	for i in pts.size():
+		var near := -1
+		var nd := 1e9
+		for j in pts.size():
+			if j != i and pts[i].distance_to(pts[j]) < nd:
+				nd = pts[i].distance_to(pts[j])
+				near = j
+		if near > i and nd > 30.0 and nd < 130.0:
+			var a: Vector2 = pts[i]
+			var c2: Vector2 = pts[near]
+			var linked := false
+			for pv in paths:
+				var ha := false
+				var hc := false
+				for q in pv:
+					ha = ha or q.distance_to(a) < 12.0
+					hc = hc or q.distance_to(c2) < 12.0
+				linked = linked or (ha and hc)
+			if not linked:
+				var bend: Vector2 = (a + c2) * 0.5 + (c2 - a).orthogonal().normalized() * nd * 0.12
+				paths.append(PackedVector2Array([a, bend, c2]))
+
+## How close a spot is to any road, in metres.
+func path_dist(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var best := 1e9
+	for pv in paths:
+		for i in pv.size() - 1:
+			best = minf(best, Geometry2D.get_closest_point_to_segment(p, pv[i], pv[i + 1]).distance_to(p))
+	return best
+
 func _flat_amount(x: float, z: float) -> float:
-	var k := path_amount(x, z)
+	# the ground eases down to a road over twenty metres, so there is never a bank or a trench beside it
+	var k := smoothstep(0.0, 1.0, clampf(1.0 - (path_dist(x, z) - 4.0) / 20.0, 0.0, 1.0))
 	for b in bases:
 		var d := Vector2(x - b.x, z - b.z).length()
-		k = maxf(k, clampf(1.0 - (d - b.r) / 10.0, 0.0, 1.0))
+		k = maxf(k, smoothstep(0.0, 1.0, clampf(1.0 - (d - b.r - 4.0) / 16.0, 0.0, 1.0)))
 	for w in walls:
 		var dx = absf(x - w.x) - w.w * 0.5
 		var dz = absf(z - w.z) - w.d * 0.5
@@ -121,6 +180,21 @@ func normal_at(x: float, z: float) -> Vector3:
 	return Vector3(height_at(x - e, z) - height_at(x + e, z), 2.0 * e, height_at(x, z - e) - height_at(x, z + e)).normalized()
 
 # ---------------------------------------------------------------- terrain mesh
+## What each land is made of: open ground, second ground (under trees and in hollows), road, bare rock, and a
+## tint for the open ground. All CC0 from Poly Haven.
+const GROUND := {
+	"thornward": ["leafy_grass", "forest_ground_04", "stony_dirt_path", "mossy_rock", "#ebf2d9"],
+	"thornwardBloom": ["withered_grass", "forest_ground_04", "brown_mud_leaves_01", "mossy_rock", "#f0d8e0"],
+	"mire": ["mud_forest", "forest_floor", "muddy_tracks", "mossy_rock", "#d8e8d8"],
+	"sable": ["grassy_cobblestone", "sparse_grass", "cobblestone_floor_08", "mossy_rock", "#f0ece0"],
+	"highlands": ["sparse_grass", "rocky_terrain_02", "gravel_road", "rock_ground", "#e4ecf0"],
+	"haven": ["grass_ground", "dry_ground_01", "cobblestone_floor_08", "rock_ground", "#fff0b8"],
+	"basin": ["aerial_sand", "dry_ground_01", "gravel_road", "rock_ground", "#fff4e0"],
+	"karthan": ["rocky_terrain_02", "rock_ground", "gravel_road", "rock_ground", "#d8c8c0"],
+	"slimeSea": ["coral_ground_02", "coral_mud_01", "aerial_sand", "mossy_rock", "#e0e8ff"],
+	"archive": ["monastery_stone_floor", "cobblestone_floor_08", "cobblestone_floor_08", "rock_ground", "#f4f0e8"],
+	"caldera": ["rock_ground", "mud_cracked_dry_03", "gravel_road", "rock_ground", "#e8c8b8"],
+}
 func _tex(name: String, kind: String) -> Texture2D:
 	return load(TEX + name + "/" + kind + ".jpg")
 
@@ -146,7 +220,10 @@ func _build_terrain() -> void:
 	mi.name = "Terrain"
 	terrain_mat = ShaderMaterial.new()
 	terrain_mat.shader = load("res://shaders/terrain.gdshader")
-	for pair in [["grass", "leafy_grass"], ["forest", "forest_ground_04"], ["path", "brown_mud_leaves_01"], ["rock", "mossy_rock"]]:
+	var gnd: Array = GROUND.get(mission.get("biome", "thornward"), GROUND.thornward)
+	for pair in [["grass", gnd[0]], ["forest", gnd[1]], ["path", gnd[2]], ["rock", gnd[3]]]:
+		if not ResourceLoader.exists(TEX + str(pair[1]) + "/albedo.jpg"):
+			pair[1] = {"grass": "leafy_grass", "forest": "forest_ground_04", "path": "brown_mud_leaves_01", "rock": "mossy_rock"}[pair[0]]
 		terrain_mat.set_shader_parameter(pair[0] + "_albedo", _tex(pair[1], "albedo"))
 		terrain_mat.set_shader_parameter(pair[0] + "_normal", _tex(pair[1], "normal"))
 		terrain_mat.set_shader_parameter(pair[0] + "_arm", _tex(pair[1], "arm"))
@@ -156,12 +233,12 @@ func _build_terrain() -> void:
 	var e: Dictionary = biome.get("env", {})
 	terrain_mat.set_shader_parameter("veil_color", GameData.color(e.get("veil", "#d070ff")))
 	terrain_mat.set_shader_parameter("veil_glow", 0.35)
-	terrain_mat.set_shader_parameter("grass_tint", Color(0.92, 0.95, 0.85))
+	terrain_mat.set_shader_parameter("grass_tint", Color(gnd[4]))
 	mi.material_override = terrain_mat
 	add_child(mi)
 
 func _make_splat() -> ImageTexture:
-	var n := 256
+	var n := 512
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var rot := FastNoiseLite.new()
 	rot.seed = noise.seed + 3
@@ -170,7 +247,9 @@ func _make_splat() -> ImageTexture:
 		for i in n:
 			var x := -half + (i + 0.5) / n * size
 			var z := -half + (j + 0.5) / n * size
-			var p := path_amount(x, z)
+			# wobble the edge so a road looks trodden, not ruled
+			var wob := detail.get_noise_2d(x * 1.7, z * 1.7) * 1.6
+			var p := clampf(1.0 - (path_dist(x, z) + wob - 3.2) / 2.6, 0.0, 1.0)
 			for b in bases:
 				var d := Vector2(x - b.x, z - b.z).length()
 				p = maxf(p, clampf(1.0 - (d - b.r * 0.7) / 4.0, 0.0, 1.0) * 0.8)
@@ -407,6 +486,7 @@ func _build_bases() -> void:
 		# low stone wall ring with an opening facing the map centre
 		var gap_ang := atan2(-b.x, -b.z)
 		var stone := _stone_mat()
+		var wooden: bool = not OS.get_cmdline_user_args().has("--no-dress") and b.owner in ["compact", "neutral", "traitor"] and not _prop_set("palisade").is_empty() and not mission.get("biome", "") in ["archive", "karthan"]
 		var n := maxi(10, int(TAU * b.r / 4.2))
 		for k in n:
 			var a0 := TAU * k / n
@@ -417,14 +497,19 @@ func _build_bases() -> void:
 			var p0 = Vector2(sin(a0), cos(a0)) * b.r
 			var p1 = Vector2(sin(a1), cos(a1)) * b.r
 			var mid = (p0 + p1) * 0.5
-			var seg := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(p0.distance_to(p1) + 0.7, 1.5, 0.7)
-			seg.mesh = bm
-			seg.material_override = stone
-			seg.position = Vector3(mid.x, height_at(b.x + mid.x, b.z + mid.y) - root.position.y + 0.35, mid.y)
-			seg.rotation.y = am  # local X runs along the ring
-			root.add_child(seg)
+			var seg_y: float = height_at(b.x + mid.x, b.z + mid.y) - root.position.y
+			if wooden:
+				# a camp on the road is fenced with stakes, not masonry
+				_piece(root, "palisade", 0, (p0.distance_to(p1) + 0.9) / 1.89, Vector3(mid.x, seg_y - 0.15, mid.y), am)
+			else:
+				var seg := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(p0.distance_to(p1) + 0.7, 1.5, 0.7)
+				seg.mesh = bm
+				seg.material_override = stone
+				seg.position = Vector3(mid.x, seg_y + 0.35, mid.y)
+				seg.rotation.y = am  # local X runs along the ring
+				root.add_child(seg)
 			obstacles.append([Vector2(b.x + mid.x, b.z + mid.y), 1.0])
 		# flag pole + banner in the owner's colour
 		var pole := MeshInstance3D.new()
@@ -450,7 +535,14 @@ func _build_bases() -> void:
 		root.add_child(flag)
 		b["flag_mat"] = fm
 		# camp clutter
+		var dressed := not _prop_set("supplies").is_empty() and not OS.get_cmdline_user_args().has("--no-dress")
+		if dressed:
+			_dress_base(b, root, gap_ang, not _first_camp_done and b.owner == "compact")
+			if b.owner == "compact":
+				_first_camp_done = true
 		for k in 4:
+			if dressed and k != 3:
+				continue
 			var s: PackedScene = [crate, barrels, crate, pit][k]
 			var p := s.instantiate() as Node3D
 			var a2 := gap_ang + PI + (k - 1.5) * 0.7
@@ -620,6 +712,176 @@ func follow(p: Vector3) -> void:
 			g.position = Vector3(snappedf(p.x, sp), 0, snappedf(p.z, sp))
 
 # ---------------------------------------------------------------- props
+# ---------------------------------------------------------------- Meshy scenery
+const MESHY := "res://assets/env/meshy/"
+var _set_cache := {}
+var _first_camp_done := false
+
+func _prop_set(n: String) -> Array:
+	if not _set_cache.has(n):
+		_set_cache[n] = _variants(MESHY + n + ".glb") if ResourceLoader.exists(MESHY + n + ".glb") else []
+	return _set_cache[n]
+
+## One piece of a set, placed by hand. `at` is in the parent's space; returns null if the set is missing.
+func _piece(parent: Node3D, set_name: String, idx: int, scl: float, at: Vector3, rot_y := 0.0) -> MeshInstance3D:
+	var vars := _prop_set(set_name)
+	if vars.is_empty():
+		return null
+	var v: Dictionary = vars[idx % vars.size()]
+	var mi := MeshInstance3D.new()
+	mi.mesh = v.mesh
+	for i in v.mats.size():
+		mi.set_surface_override_material(i, v.mats[i])
+	mi.transform = Transform3D(Basis(Vector3.UP, rot_y) * v.basis.scaled(Vector3.ONE * scl), at)
+	parent.add_child(mi)
+	return mi
+
+## What grows and what lies about in each land. [set, how many, smallest scale, largest scale, how solid, cull distance]
+## Scales turn a sheet of models into real sizes: pines about 10 m, broadleaf trees about 7 m, grass under a metre.
+const SCENERY := {
+	"thornward": [["realistic", 40, 8.0, 12.0, 0.2, 0.0], ["treeevo", 60, 17.0, 23.0, 0.25, 0.0], ["hollowhaunt", 3, 5.0, 6.5, 0.35, 0.0],
+		["ringedruin", 3, 7.0, 9.0, 0.45, 0.0], ["crossing", 2, 6.0, 7.5, 0.4, 0.0], ["timberstone", 14, 2.2, 2.8, 0.0, 150.0], ["tallgrass", 260, 0.6, 0.9, 0.0, 80.0], ["grasstuft", 160, 0.6, 0.85, 0.0, 80.0]],
+	"thornwardBloom": [["realistic", 50, 8.0, 12.0, 0.2, 0.0], ["crates", 30, 14.0, 20.0, 0.25, 0.0], ["hollowhaunt", 5, 5.0, 6.5, 0.35, 0.0], ["lonelygrass", 200, 0.55, 0.8, 0.0, 80.0]],
+	"mire": [["crossing", 2, 6.0, 7.5, 0.4, 0.0], ["crates", 70, 14.0, 20.0, 0.25, 0.0], ["sunken", 16, 3.5, 5.0, 0.4, 150.0], ["hollowhaunt", 2, 5.0, 6.0, 0.35, 0.0], ["group5a", 220, 0.5, 0.75, 0.0, 80.0]],
+	"sable": [["treeevo", 50, 17.0, 22.0, 0.25, 0.0], ["goldgrass", 300, 0.5, 0.75, 0.0, 80.0], ["fence", 10, 5.0, 6.0, 0.0, 170.0]],
+	"highlands": [["crossing", 2, 6.0, 7.5, 0.4, 0.0], ["conifers", 160, 26.0, 36.0, 0.2, 0.0], ["treeevo", 30, 16.0, 20.0, 0.25, 0.0], ["ringedruin", 3, 7.0, 9.0, 0.45, 0.0], ["grasstuft", 200, 0.6, 0.85, 0.0, 80.0]],
+	"haven": [["treeevo", 70, 18.0, 22.0, 0.25, 0.0], ["goldgrass", 500, 0.5, 0.8, 0.0, 80.0], ["tallgrass", 200, 0.6, 0.9, 0.0, 80.0]],
+	"basin": [["dgrass", 300, 0.4, 0.6, 0.0, 80.0], ["lonelygrass", 200, 0.55, 0.8, 0.0, 80.0], ["ringedruin", 2, 7.0, 9.0, 0.45, 0.0]],
+	"karthan": [["realistic", 60, 8.0, 12.0, 0.2, 0.0], ["lonelygrass", 150, 0.55, 0.8, 0.0, 80.0]],
+	"slimeSea": [["crates", 60, 12.0, 18.0, 0.25, 0.0]],
+	"caldera": [["dgrass", 200, 0.4, 0.6, 0.0, 80.0], ["realistic", 20, 8.0, 11.0, 0.2, 0.0]],
+}
+
+func _scatter_scenery() -> void:
+	if OS.get_cmdline_user_args().has("--no-scenery"):
+		return
+	var q: String = GameData.settings.quality
+	var dens := 0.5 if q == "low" else 1.0
+	for row in SCENERY.get(mission.get("biome", "thornward"), []):
+		if not ResourceLoader.exists(MESHY + str(row[0]) + ".glb"):
+			continue
+		var small: bool = float(row[5]) > 0.0 and float(row[5]) < 100.0
+		_scatter(MESHY + str(row[0]) + ".glb", int(int(row[1]) * (dens if small else 1.0)), Vector2(row[2], row[3]), true, float(row[4]), 0.6 if float(row[4]) > 0.3 else 0.72, 0.0, float(row[5]))
+
+## Dress a base for whoever holds it when the battle starts, and for the land it stands in.
+func _dress_base(b: Dictionary, root: Node3D, gap_ang: float, first_camp: bool) -> void:
+	var back := gap_ang + PI
+	var here := func(ang: float, dist: float) -> Vector3:
+		var x := sin(ang) * dist
+		var z := cos(ang) * dist
+		return Vector3(x, height_at(b.x + x, b.z + z) - root.position.y, z)
+	# Dressing is for the eye only. Camps are where troops muster and refugees shelter, and anything solid
+	# in the middle of one jams them, so nothing here blocks movement.
+	var block := func(_ang: float, _dist: float, _r: float) -> void:
+		pass
+	var owner: String = b.owner
+	var land: String = mission.get("biome", "thornward")
+	# stores every camp keeps: a crate, a barrel, a sack, a coil of rope, a weapon rack
+	_piece(root, "supplies", 1, 2.2, here.call(back - 0.95, b.r * 0.62), 0.4)
+	_piece(root, "supplies", 2, 2.2, here.call(back - 0.78, b.r * 0.66), 1.1)
+	_piece(root, "supplies", 3, 2.0, here.call(back - 1.1, b.r * 0.56), 2.0)
+	_piece(root, "supplies", 0, 2.0, here.call(back - 0.6, b.r * 0.52), 0.0)
+	_piece(root, "rack", 0, 2.0, here.call(back + 0.95, b.r * 0.66), back + 0.95 + PI)
+	if owner in ["compact", "neutral", "traitor", "unmoored", "web"]:
+		# people on the road sleep under canvas
+		_piece(root, "survtent", 0, 2.6, here.call(back + 0.35, b.r * 0.6), back + 0.35 + PI * 0.5)
+		block.call(back + 0.35, b.r * 0.6, 2.2)
+		_piece(root, "kittent", 5, 11.0, here.call(back - 0.35, b.r * 0.62), back)
+		block.call(back - 0.35, b.r * 0.62, 2.0)
+		_piece(root, "supplies", 4, 2.2, here.call(back, b.r * 0.3), 0.0)
+	if owner == "haven":
+		# Haven builds to watch: a tower on the wall and its colours beside the pole
+		_piece(root, "watchtower", 0, 4.6, here.call(back + 0.5, b.r * 0.7), back + 0.5 + PI)
+		block.call(back + 0.5, b.r * 0.7, 2.6)
+		_piece(root, "redshield", 10, 6.5, here.call(back - 0.2, b.r * 0.25), back + PI)
+		_piece(root, "kittent", 4, 11.0, here.call(back - 0.45, b.r * 0.62), back)
+		block.call(back - 0.45, b.r * 0.62, 2.0)
+	if owner in ["veil", "rot"]:
+		# what the dead and the Rot hold is whatever was left behind
+		_piece(root, "sunken", 0, 4.0, here.call(back + 0.4, b.r * 0.6), 0.7)
+		_piece(root, "sunken", 4, 3.5, here.call(back - 0.3, b.r * 0.5), 2.1)
+		_piece(root, "sunken", 3, 4.0, here.call(back + 1.3, b.r * 0.55), 4.0)
+	if land == "sable":
+		# the Republic sells things everywhere, even on a battlefield
+		_piece(root, "redshield", 2, 6.5, here.call(gap_ang + 1.25, b.r * 0.68), gap_ang + 1.25 + PI)
+		block.call(gap_ang + 1.25, b.r * 0.68, 1.8)
+		_piece(root, "redshield", 3, 6.5, here.call(gap_ang + 0.6, b.r * 0.86), 0.0)
+		_piece(root, "redshield", 3, 6.5, here.call(gap_ang - 0.6, b.r * 0.86), 0.0)
+		_piece(root, "redshield", 7, 6.0, here.call(gap_ang - 1.25, b.r * 0.72), gap_ang - 1.25 + PI)
+	elif land == "haven":
+		# the Sunspire's own ground: a saint in stone and running water
+		_piece(root, "redshield", 9, 6.5, here.call(gap_ang + 1.2, b.r * 0.6), gap_ang + 1.2 + PI)
+		block.call(gap_ang + 1.2, b.r * 0.6, 1.2)
+		_piece(root, "redshield", 5, 6.0, here.call(gap_ang - 1.2, b.r * 0.6), 0.0)
+		block.call(gap_ang - 1.2, b.r * 0.6, 1.6)
+	elif land in ["thornward", "thornwardBloom", "highlands", "mire"]:
+		# a wayside shrine and a signpost where the road comes in
+		_piece(root, "redshield", 8, 6.0, here.call(gap_ang + 0.55, b.r * 1.12), gap_ang)
+		if b.get("id", "") != "" and (hash(str(b.id)) % 3) == 0:
+			_piece(root, "redshield", 6, 6.0, here.call(gap_ang - 0.62, b.r * 1.18), gap_ang + PI)
+			block.call(gap_ang - 0.62, b.r * 1.18, 1.4)
+	# a place with a town's name gets the town: timber houses standing back from the wall
+	var nm: String = str(b.get("name", "")).to_lower()
+	var town := false
+	for w in ["town", "village", "market", "exchange", "square", "plaza", "district", "mill", "orchard", "granar", "hall", "house", "oakhaven", "lantern oak", "lane", "quarter", "arch", "keep"]:
+		town = town or nm.contains(w)
+	town = town or (land in ["sable", "haven"] and not land == "archive")
+	if town and not land in ["archive", "karthan", "caldera", "slimeSea"]:
+		var houses := ["hearth", "eldor", "manor", "cottage"]
+		var seed_i: int = absi(hash(str(b.get("id", nm))))
+		for k in 3:
+			var ang: float = back + (k - 1) * 0.62 + 0.08 * ((seed_i >> k) % 3 - 1)
+			var dist: float = b.r * (1.75 + 0.18 * ((seed_i >> (k + 3)) % 3))
+			var hx: float = b.x + sin(ang) * dist
+			var hz: float = b.z + cos(ang) * dist
+			var clear := path_dist(hx, hz) > 9.0 and absf(hx) < half - 14.0 and absf(hz) < half - 14.0
+			for ob in bases:
+				if ob != b and Vector2(hx - ob.x, hz - ob.z).length() < ob.r + 10.0:
+					clear = false
+			for wl in walls:
+				if absf(hx - wl.x) < wl.w * 0.5 + 8.0 and absf(hz - wl.z) < wl.d * 0.5 + 8.0:
+					clear = false
+			if clear and normal_at(hx, hz).y > 0.9:
+				_piece(root, houses[(seed_i + k) % houses.size()], 0, 4.6, here.call(ang, dist) - Vector3(0, 0.25, 0), ang + PI)
+				obstacles.append([Vector2(hx, hz), 4.2])
+	# a place named for a crossing gets one: a timber footbridge over a pool beside the road in
+	var crossing := false
+	for w in ["bridge", "ford", "pier", "ferry", "causeway", "creek", "canal", "bank", "steps", "landing", "docks"]:
+		crossing = crossing or nm.contains(w)
+	if crossing and not _prop_set("bridge").is_empty():
+		var ang2: float = gap_ang + 1.15
+		var dist2: float = b.r * 1.55
+		var bx: float = b.x + sin(ang2) * dist2
+		var bz: float = b.z + cos(ang2) * dist2
+		if path_dist(bx, bz) > 7.0:
+			var at: Vector3 = here.call(ang2, dist2)
+			var pool := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 7.5
+			cyl.bottom_radius = 7.5
+			cyl.height = 0.08
+			cyl.radial_segments = 28
+			pool.mesh = cyl
+			var wm := StandardMaterial3D.new()
+			wm.albedo_color = Color(0.1, 0.2, 0.24, 0.82)
+			wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			wm.roughness = 0.08
+			wm.metallic = 0.3
+			pool.material_override = wm
+			pool.position = at + Vector3(0, 0.12, 0)
+			pool.scale = Vector3(1.0, 1.0, 0.55)
+			pool.rotation.y = ang2
+			root.add_child(pool)
+			_piece(root, "bridge", 0, 6.5, at + Vector3(0, 0.05, 0), ang2 + PI * 0.5)
+			obstacles.append([Vector2(bx, bz), 4.0])
+	if first_camp and not _prop_set("gate").is_empty():
+		# the company's own camp gets a proper gate across the way in
+		var chord: float = 2.0 * b.r * sin(0.42)
+		var gs: float = (chord + 2.4) / 1.74
+		_piece(root, "gate", 0, gs, here.call(gap_ang, b.r * 0.98), gap_ang)
+		for side in [-1.0, 1.0]:
+			block.call(gap_ang + side * 0.47, b.r * 0.98, 1.5)
+
 func _variants(path: String) -> Array:
 	var scene: PackedScene = load(path)
 	var inst := scene.instantiate()
@@ -706,6 +968,7 @@ func _scatter(path: String, count: int, scale_range: Vector2, avoid_paths := tru
 			add_child(mmi)
 
 func _scatter_props() -> void:
+	_scatter_scenery()
 	var p: Dictionary = biome.get("props", {})
 	var q: String = GameData.settings.quality
 	var dens := 0.4 if q == "low" else (1.0 if q == "high" else 1.6)

@@ -84,7 +84,7 @@ func _ready() -> void:
 	crowd = Crowd.new()
 	add_child(crowd)
 	crowd.setup(self)
-	for k in ["footman_bow", "footman_sack", "havenfoot", "havenfoot_bow", "revenant", "revenant_bow", "bloomwight", "bloomwight_bow"]:
+	for k in ["footman_bow", "footman_sack", "havenfoot", "havenfoot_bow", "revenant", "revenant_bow", "bloomwight", "bloomwight_bow", "villager"]:
 		var c := Crowd.new()
 		add_child(c)
 		c.setup(self, k)
@@ -312,6 +312,12 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 		var cr: Crowd = crowd
 		var show_w := wtype != ""
 		# Haven's own soldiery wear their own body and their own colours, untinted
+		if u.kind == "civ" and crowd_variants.get("villager", crowd).ready_ok:
+			# townsfolk, not soldiers carrying sacks
+			var vm = crowd_variants.villager.make_model(h, Color.WHITE, 0.0, false)
+			u.add_child(vm)
+			u.model = vm
+			return
 		var body: String = OWN_BODY.get(faction, "")
 		var own: bool = body != "" and u.kind != "civ" and crowd_variants.get(body, crowd).ready_ok
 		if own:
@@ -333,6 +339,11 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 	var m := CharModel.new()
 	u.add_child(m)
 	var own_id: String = OWN_BODY.get(faction, "")
+	if u.kind == "civ" and ResourceLoader.exists("res://assets/characters/villager/villager.glb"):
+		m.setup("villager", h, {})
+		PropModel._matte(m, 0.0)
+		u.model = m
+		return
 	if own_id != "" and u.kind != "civ" and ResourceLoader.exists("res://assets/characters/%s/%s.glb" % [own_id, own_id]):
 		m.setup(own_id, h, {})
 		PropModel._matte(m, 0.0)
@@ -1103,6 +1114,8 @@ func kill(t: Unit, att) -> void:
 	AI.release_token(self, t)
 	if t.model:
 		t.model.play("dead" if t.model.has_clip("dead") else "down", 1.1)
+	if t.kind in ["soldier", "beast", "officer", "civ"]:
+		_start_ragdoll(t, att)
 	if t.nameplate:
 		t.nameplate.visible = false
 	if t == player:
@@ -1417,6 +1430,8 @@ func _tick_status(u: Unit, dt: float) -> void:
 			Combat.damage_raw(self, u, u.max_hp * 0.012 + 4.0, u.data.get("last_hit_by"))
 	if u.dead:
 		u.dead_t += dt
+		if u.data.has("rag"):
+			_ragdoll(u, dt)
 		return
 	if u.state in ["hit", "down"] and u.stun <= 0.0 and not u.air:
 		u.state = "idle"
@@ -1543,10 +1558,71 @@ func _pickups(dt: float) -> void:
 			continue
 		k.node.position = Vector3(k.pos.x, k.y + sin(k.t * 4.0) * 0.15, k.pos.y)
 
+## Death throws the body: it leaves the ground away from whatever killed it, tumbles end over end, bounces
+## once and comes to rest lying flat. The crowd has no bones to go limp, so the whole body is what tumbles;
+## the knockdown clip runs for a moment first so the limbs are flung out, then holds.
+func _start_ragdoll(t: Unit, att) -> void:
+	var dir := Vector2(sin(t.face), cos(t.face)) * -1.0
+	if att != null and is_instance_valid(att) and att.pos.distance_to(t.pos) > 0.05:
+		dir = (t.pos - att.pos).normalized()
+	dir = dir.rotated(randf_range(-0.5, 0.5))
+	var hard: float = clampf(t.vel.length() / 8.0, 0.0, 1.0)
+	var sp := randf_range(3.5, 6.5) + hard * 5.0
+	# tumble about the axis across the direction of travel, so it goes head over heels the way it was hit
+	var local_dir := dir.rotated(t.face)          # into the unit's own space
+	var axis := Vector3(local_dir.y, 0, -local_dir.x).normalized()
+	if axis.length() < 0.5:
+		axis = Vector3.RIGHT
+	t.data["rag"] = {"v": Vector3(dir.x * sp, randf_range(4.0, 7.0) + hard * 3.0, dir.y * sp), "axis": axis,
+		"spin": randf_range(5.0, 9.0) * (1.0 if randf() < 0.75 else -1.0), "ang": 0.0, "rest": false, "bounced": false,
+		"hold": 0.3, "scale": t.model.scale if t.model else Vector3.ONE}
+	t.vy = 0.0
+	if t.model:
+		t.model.play("down" if t.model.has_clip("down") else "dead", 0.9)
+		if t.model is PropModel:
+			t.model._down_to = 0.0      # the throw lays it down; no need to tip over as well
+
+func _ragdoll(u: Unit, dt: float) -> void:
+	var r: Dictionary = u.data.rag
+	if r.hold > 0.0:
+		r.hold -= dt
+		if r.hold <= 0.0 and u.model and u.model.has_method("set_speed_scale"):
+			u.model.set_speed_scale(0.0)
+	if not r.rest:
+		var v: Vector3 = r.v
+		v.y -= 26.0 * dt
+		u.pos += Vector2(v.x, v.z) * dt
+		u.y += v.y * dt
+		r.ang += r.spin * dt
+		var gy := world.height_at(u.pos.x, u.pos.y)
+		if u.y <= gy:
+			u.y = gy
+			if not r.bounced and v.y < -4.0:
+				r.bounced = true
+				v = Vector3(v.x * 0.45, -v.y * 0.28, v.z * 0.45)
+				r.spin *= 0.45
+				fx.burst(Vector3(u.pos.x, gy + 0.2, u.pos.y), Color(0.55, 0.5, 0.45), 4, 2.5, 4.0)
+			else:
+				r.rest = true
+				# settle onto the nearest way of lying flat
+				r["to"] = (roundf((r.ang - PI * 0.5) / PI)) * PI + PI * 0.5
+		r.v = v
+	else:
+		r.ang = lerp_angle(r.ang, r.to, minf(1.0, dt * 10.0))
+		u.y = world.height_at(u.pos.x, u.pos.y)
+	# turn the body about its middle, not its feet, while it is in the air; about the ground once it lies there
+	var lift: float = 0.0 if r.rest else 0.9
+	var rot := Basis(r.axis, r.ang)
+	var com := Vector3(0, lift * r.scale.y, 0)
+	r["basis"] = rot
+	r["offset"] = com - rot * com + (Vector3(0, 0.22 * r.scale.y, 0) if r.rest else Vector3.ZERO)
+	if u.model and not (u.model is CrowdModel):
+		u.model.transform = Transform3D(rot.scaled(r.scale), r.offset)
+
 func _cleanup(_dt: float) -> void:
 	for i in range(units.size() - 1, -1, -1):
 		var u: Unit = units[i]
-		if u.dead and u.dead_t > (6.0 if u.kind in ["boss", "officer", "hero"] else 2.6) and u != player:
+		if u.dead and u.dead_t > (6.0 if u.kind in ["boss", "officer", "hero"] else (4.2 if u.data.has("rag") else 2.6)) and u != player:
 			units.remove_at(i)
 			# AI targets, squads and the mission script may still point at this unit, so keep the
 			# (tiny) node and free only the model, which is the expensive part.
