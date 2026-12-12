@@ -19,6 +19,7 @@ var world: BattleWorld
 var fx: FX
 var hud: HUD
 var mission_script: MissionScript
+var setpieces: SetPieces
 var cam: Camera3D
 var cam_yaw := PI
 var cam_pos := Vector3.ZERO
@@ -102,6 +103,7 @@ func _ready() -> void:
 		b["spawn_t"] = 2.0 + randf() * 4.0
 		if b.owner != "neutral":
 			_spawn_keeper(b)
+	setpieces = SetPieces.new(self)
 	mission_script = MissionScript.new(self, mission.get("script", []))
 	Music.state = ""
 	Music.theme = mission.get("music", "common")
@@ -344,7 +346,9 @@ func spawn_troop(id: String, p: Vector2, faction := "", o := {}) -> Unit:
 		_tag(o.tag, u)
 	if kind == "civ":
 		u.ai["need_escort"] = o.get("need_escort", true)
-	_troop_model(u, T, faction, 1.12 if o.get("elite", false) or role == "elite" else 1.0)
+	_troop_model(u, T, faction, 1.12 if o.get("elite", false) or role == "elite" else 1.0, not o.has("stilled"))
+	if o.has("stilled"):
+		setpieces.still(u, str(o.stilled))
 	return u
 
 func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
@@ -627,6 +631,10 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 		m._anime_look(Color.WHITE)
 	u.model = m
 	BossRunner.init_boss(u, id)
+	if o.get("censer", false):
+		# the censer's smoke turns every blow. Only one thing in this swamp wants to eat it.
+		u.data["warded"] = true
+		u.data["censer"] = true
 	_tag("boss:" + id, u)
 	if o.has("tag"):
 		_tag(o.tag, u)
@@ -635,6 +643,21 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	hud.banner(u.unit_name, u.title, 3.5)
 	Music.set_state("boss")
 	sfx("alert", 1.0, null)
+	return u
+
+## Choirboy, Maura's crocodile. He can't be hurt, he follows whoever is in charge, and he eats censers.
+func spawn_choirboy(p: Vector2) -> Unit:
+	var u := _make_unit("prop", "compact", p)
+	u.unit_name = "Choirboy"
+	u.title = "Maura's Crocodile"
+	u.max_hp = 9999.0
+	u.hp = u.max_hp
+	u.rooted = true
+	u.radius = 1.1
+	u.data["ghost"] = true
+	u.model = PropModel.croc()
+	u.add_child(u.model)
+	setpieces.choirboy = u
 	return u
 
 ## Breakable anchor crystal for crystal-ward boss phases.
@@ -698,6 +721,8 @@ func base_by_id(id: String):
 
 # ---------------------------------------------------------------- queries
 func hostile(a: Unit, b: Unit) -> bool:
+	if b.data.get("ghost", false) or a.data.get("ghost", false):
+		return false
 	return GameData.hostile(a.faction, b.faction)
 
 func query(c: Vector2, r: float) -> Array:
@@ -828,7 +853,7 @@ func pop_text(u: Unit, s: String, c: Color) -> void:
 func bark(who: String, text: String, voice := "", mood := "battle") -> void:
 	var c: Dictionary = GameData.characters.get(who, {})
 	var nm: String = c.get("name", who)
-	var portrait: String = str(c.get("portrait")) if c.get("portrait") != null else ""
+	var portrait: String = str(c.get("face")) if c.get("face") != null else ""
 	if portrait == "":
 		# NPCs and bosses: use their painting from assets/art if there is one
 		var guess := "assets/art/%s.jpg" % who.to_lower().replace(" ", "_")
@@ -856,9 +881,14 @@ func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
 		var real := -1.0
 		var st: Dictionary = _hero_string(u.char_id if u.char_id != "" else "x")
 		if src == "normal":
-			# lights run through the combo clip in the order it was recorded, so each swing
-			# starts where the last one ended
-			real = u.model.play_slice("combo", idx % 6, dur)
+			# each weapon has its own light string; a hero with no table runs the recorded combo in order
+			var lc: Array = LIGHT_CLIPS.get(u.char_id, [])
+			var e: String = lc[idx % lc.size()] if lc.size() > 0 else "s:combo:%d" % (idx % 6)
+			var parts := e.split(":")
+			if parts[0] == "c":
+				real = u.model.play_clip(parts[1], dur, 0.8, 3.0)
+			if real < 0.0:
+				real = u.model.play_slice(parts[1] if parts[0] == "s" else "combo", int(parts[2]) if parts.size() > 2 else idx % 6, dur)
 		elif src == "charge":
 			var q: Array = st.finish[idx % st.finish.size()]
 			real = u.model.play_slice(q[0], q[1], dur * 1.15)
@@ -878,10 +908,21 @@ func play_move_anim(u: Unit, m: Dictionary, src: String, idx: int) -> void:
 
 ## What each hero's body does for held finishers and right-click heavies. Lights are shared (they all
 ## have the same recorded combo), so this is where the heroes move differently from each other.
+## Light strings by weapon. "c:<clip>" is a library clip, "s:<source>:<n>" a piece of the hero's recorded combo.
+## Kaede's sabre keeps the recorded combo whole. Rovan's greatsword chops, Gwynir draws and looses,
+## Rhyza throws fire from the hand, Brom leads with the hammer's weight, Elias works the spear point.
+const LIGHT_CLIPS := {
+	"kaede": ["s:combo:0", "s:combo:1", "s:combo:2", "s:combo:3", "s:combo:4", "s:combo:5"],
+	"rovan": ["c:sword_b", "c:sword_a", "c:chop", "s:combo:4", "s:special:2"],
+	"gwynir": ["c:shoot", "c:shoot", "c:sword_a", "c:shoot", "s:combo:4", "c:cast"],
+	"rhyza": ["c:cast", "c:hook", "c:punch", "s:combo:4", "c:throw"],
+	"brom": ["c:shield_bash", "c:sword_b", "c:chop", "s:combo:4", "c:leap_land"],
+	"elias": ["c:jab", "c:sword_a", "c:punch", "c:sword_b", "s:combo:4", "c:sword_dash"],
+}
 const HEAVY_CLIPS := {
-	"kaede": ["sword_a", "sword_b", "leap_land"], "rovan": ["sword_b", "shield_bash", "sword_c"],
-	"gwynir": ["hook", "cast", "throw"], "rhyza": ["cast", "hook", "throw"],
-	"brom": ["shield_bash", "sword_b", "leap_land"], "elias": ["sword_a", "cast", "sword_c"],
+	"kaede": ["sword_a", "sword_dash", "leap_land"], "rovan": ["sword_cut", "shield_dash", "sword_c"],
+	"gwynir": ["hook", "sword_dash", "throw"], "rhyza": ["sword_b", "claw", "leap_land"],
+	"brom": ["sword_cut", "shield_dash", "sword_c"], "elias": ["sword_cut", "cast", "leap_land"],
 }
 var _strings := {}
 func _hero_string(cid: String) -> Dictionary:
@@ -1095,7 +1136,7 @@ func objective_target():
 			var best = null
 			var bd := -1.0
 			for u in tagged(t):
-				if u.dead:
+				if u.dead or u.data.get("stilled", false):
 					continue
 				var d := 0.0
 				if eg.size() == 3:
@@ -1132,6 +1173,8 @@ func _find_relic(min_rarity := 1) -> void:
 func end(victory: bool, reason: String) -> void:
 	if over or _end_pending:
 		return
+	for gid in setpieces.gauges:
+		print("[test] gauge %s ended at %.0f" % [gid, setpieces.gauges[gid].value])
 	if victory and not GameData.scene(mission.get("outro", [])).is_empty():
 		_end_pending = true
 		await get_tree().create_timer(1.2).timeout
@@ -1181,6 +1224,7 @@ func _physics_process(dt_raw: float) -> void:
 	if not player.dead and pbonus("regen") > 0.0 and player.hp < player.max_hp:
 		player.hp = minf(player.max_hp, player.hp + player.max_hp * pbonus("regen") * dt)
 	mission_script.update(dt)
+	setpieces.update(dt)
 	if autoplay:
 		_autopilot(dt)
 	else:

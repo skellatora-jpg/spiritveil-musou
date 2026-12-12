@@ -20,7 +20,7 @@ const MODEL_FOR := {
 	"elias": "elias", "brom": "brom",
 }
 
-var settings := {"shake": 1.0, "dmg_numbers": true, "quality": "high", "music_volume": 0.8}
+var settings := {"shake": 1.0, "dmg_numbers": true, "quality": "high", "music_volume": 0.8, "voice_volume": 1.0}
 
 func _ready() -> void:
 	_load_all()
@@ -37,6 +37,10 @@ func _json(path: String) -> Dictionary:
 func _load_all() -> void:
 	var c := _json("res://data/characters.json")
 	characters = c.get("CHARACTERS", {})
+	# small painted head-and-shoulders portraits for the HUD and dialogue boxes
+	for fid in characters:
+		var fp := "assets/art/face_%s.jpg" % fid
+		characters[fid]["face"] = fp if ResourceLoader.exists("res://" + fp) else characters[fid].get("portrait")
 	var m := _json("res://data/movesets.json")
 	movesets = m.get("MOVESETS", {})
 	enemy_moves = m.get("ENEMY_MOVES", {})

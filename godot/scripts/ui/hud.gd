@@ -105,6 +105,11 @@ func _build_player_panel() -> void:
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	box.add_child(portrait)
+	var pframe := Panel.new()
+	pframe.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pframe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pframe.add_theme_stylebox_override("panel", _style(Color(0, 0, 0, 0), 4, Color(1, 0.9, 0.7, 0.55)))
+	portrait.add_child(pframe)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	box.add_child(v)
@@ -220,7 +225,7 @@ func party_changed() -> void:
 		pic.custom_minimum_size = Vector2(52, 52)
 		pic.add_theme_stylebox_override("panel", _style(Color(0.1, 0.08, 0.14, 0.8), 4, Color(1, 1, 1, 0.25)))
 		v.add_child(pic)
-		var path: String = str(cd.get("portrait")) if cd.get("portrait") != null else ""
+		var path: String = str(cd.get("face")) if cd.get("face") != null else ""
 		if path != "" and ResourceLoader.exists("res://" + path):
 			var tr := TextureRect.new()
 			tr.texture = load("res://" + path)
@@ -340,7 +345,7 @@ func _build_boss() -> void:
 # ---------------------------------------------------------------- API used by the battle
 func set_hero(cdef: Dictionary) -> void:
 	name_lbl.text = cdef.get("name", "")
-	var p: String = str(cdef.get("portrait")) if cdef.get("portrait") != null else ""
+	var p: String = str(cdef.get("face")) if cdef.get("face") != null else ""
 	if p != "":
 		portrait.texture = load("res://" + p)
 
@@ -448,9 +453,62 @@ func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	hintl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hintl)
 
+## Mission gauges (engine pressure, a bell being rung) sit in a column under the boss bar.
+var _gauge_box: VBoxContainer
+var _gauge_rows := {}
+var _gauge_sp
+
+func set_gauges(sp) -> void:
+	_gauge_sp = sp
+	if _gauge_box == null:
+		_gauge_box = VBoxContainer.new()
+		_gauge_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_gauge_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_gauge_box.position = Vector2(0, 128)
+		_gauge_box.add_theme_constant_override("separation", 6)
+		add_child(_gauge_box)
+	for c in _gauge_box.get_children():
+		c.queue_free()
+	_gauge_rows.clear()
+	for id in sp.order:
+		var g: Dictionary = sp.gauges[id]
+		var row := VBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		var l := _label(18, Color("#ffe6a0"), 5)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(l)
+		var bar := _bar(Color(g.color), 12)
+		bar.custom_minimum_size = Vector2(420, 12)
+		bar.max_value = 1.0
+		row.add_child(bar)
+		_gauge_box.add_child(row)
+		_gauge_rows[id] = [l, bar]
+
+func _tick_gauges() -> void:
+	if _gauge_sp == null:
+		return
+	for id in _gauge_rows:
+		if not _gauge_sp.gauges.has(id):
+			continue
+		var g: Dictionary = _gauge_sp.gauges[id]
+		var f: float = g.value / g.max
+		_gauge_rows[id][1].value = f
+		var txt: String = g.label
+		if g.show == "time" and g.rate != 0.0:
+			txt += "  %ds" % ceili((g.max - g.value) / absf(g.rate) if g.rate > 0.0 else g.value / absf(g.rate))
+		else:
+			txt += "  %d%%" % roundi(f * 100.0)
+		if g.zone.size() >= 3 and not g.done:
+			txt += "   (in the ring)" if g.in_zone else "   (stand in the ring)"
+		var l: Label = _gauge_rows[id][0]
+		l.text = txt
+		var hot: bool = g.rate > 0.0 and g.zone.size() < 3 and f > 0.75
+		l.add_theme_color_override("font_color", Color("#ff6a5a") if hot and fmod(Time.get_ticks_msec() * 0.004, 1.0) < 0.5 else Color("#ffe6a0"))
+
 func _process(dt: float) -> void:
 	if B == null or B.player == null:
 		return
+	_tick_gauges()
 	var p: Unit = B.player
 	hp_bar.value = p.hp_pct()
 	var hp_fill: StyleBoxFlat = hp_bar.get_theme_stylebox("fill")

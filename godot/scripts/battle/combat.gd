@@ -142,6 +142,8 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 	dmg = maxf(1.0, round(dmg))
 	t.hp -= dmg
 	t.flash_t = 0.09
+	if B.setpieces.any_stilled:
+		B.setpieces.noise(t.pos, 3.0 if str(att.data.get("move_src", "")) == "musou" else 1.2)
 	t.data["last_hit_by"] = att
 	if m.has("freeze"):
 		t.frozen = maxf(t.frozen, float(m.freeze) * (0.3 if t.kind == "boss" else 1.0))

@@ -57,7 +57,7 @@ WANT = {
     'Spell_Simple_Idle_Loop': 'cast_hold', 'Spell_Simple_Shoot': 'cast', 'Sword_Attack': 'sword_cut',
     'Sword_Idle': 'sword_ready', 'Punch_Cross': 'punch', 'Punch_Jab': 'jab', 'Roll': 'roll',
     'Jump_Start': 'jump_start', 'Jump_Loop': 'jump_air', 'Jump_Land': 'jump_land', 'Dance_Loop': 'dance',
-    'Idle_Torch_Loop': 'hold_torch', 'Push_Loop': 'push',
+    'Idle_Torch_Loop': 'hold_torch', 'Push_Loop': 'push', 'Pistol_Shoot': 'shoot',
     # library 2
     'Idle_FoldArms_Loop': 'arms_folded', 'Idle_No_Loop': 'no', 'Yes': 'yes', 'Idle_Lantern_Loop': 'hold_lantern',
     'LayToIdle': 'get_up', 'Hit_Knockback': 'knocked_back', 'Sword_Block': 'block', 'Sword_Regular_A': 'sword_a',
@@ -66,6 +66,7 @@ WANT = {
     'Chest_Open': 'open_chest', 'Walk_Carry_Loop': 'carry', 'Idle_Shield_Loop': 'guard_idle',
     'NinjaJump_Start': 'leap_start', 'NinjaJump_Land': 'leap_land', 'Zombie_Idle_Loop': 'shamble_idle',
     'Zombie_Walk_Fwd_Loop': 'shamble', 'Zombie_Scratch': 'claw', 'Idle_Rail_Call': 'call_out',
+    'TreeChopping_Loop': 'chop', 'Sword_Dash_RM': 'sword_dash', 'Shield_Dash_RM': 'shield_dash',
 }
 
 

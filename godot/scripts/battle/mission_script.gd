@@ -222,6 +222,40 @@ func exec(a: Dictionary) -> void:
 				B.remove_unit(u)
 	if a.has("victory"):
 		B.end(true, "Mission complete" if a.victory is bool else str(a.victory))
+	if a.has("gauge"):
+		B.setpieces.add_gauge(a.gauge)
+	if a.has("gaugeRate"):
+		var g = B.setpieces.gauges.get(str(a.gaugeRate[0]))
+		if g:
+			g.rate = float(a.gaugeRate[1])
+	if a.has("gaugeAdd"):
+		var g2 = B.setpieces.gauges.get(str(a.gaugeAdd[0]))
+		if g2:
+			g2.value = clampf(g2.value + float(a.gaugeAdd[1]), 0.0, g2.max)
+	if a.has("gaugeOff"):
+		B.setpieces.remove_gauge(str(a.gaugeOff))
+	if a.has("noise"):
+		var nz: Array = a.noise
+		B.setpieces.noise(Vector2(nz[0], nz[1]), float(nz[3]) if nz.size() > 3 else 99.0, float(nz[2]))
+		B.fx.ring(Vector3(nz[0], B.world.height_at(nz[0], nz[1]) + 0.5, nz[1]), float(nz[2]), Color("#ffe9a8"))
+		B.sfx("boom", 0.8, null)
+		B.shake(0.5)
+	if a.has("choirboy"):
+		B.spawn_choirboy(Vector2(a.choirboy[0], a.choirboy[1]))
+	if a.has("layToRest"):
+		# the bell counts them, and the counted dead lie down
+		for u in B.units:
+			if not u.dead and u.faction == str(a.layToRest) and u.kind in ["soldier", "beast"]:
+				B.fx.burst(u.pos3() + Vector3(0, 1.0, 0), Color("#cfe4ff"), 6, 4.0)
+				B.kill(u, null)
+		for b in B.world.bases:
+			if b.owner == str(a.layToRest):
+				B.world.set_base_owner(b, "compact")
+				fire("baseOwner:%s:compact" % b.id)
+	if a.has("stunFaction"):
+		for u in B.units:
+			if not u.dead and u.faction == str(a.stunFaction[0]):
+				u.stun = maxf(u.stun, float(a.stunFaction[1]) * (0.5 if u.kind == "boss" else 1.0))
 	if a.has("defeat"):
 		B.end(false, str(a.defeat))
 	if a.has("teleportPlayer"):
@@ -237,6 +271,8 @@ func _spawn_troops(s: Dictionary) -> void:
 		for k in ["tag", "force", "elite"]:
 			if s.has(k):
 				o[k] = s[k]
+		if s.has("stilled"):
+			o["stilled"] = s.stilled
 		if s.has("needEscort"):
 			o["need_escort"] = s.needEscort
 		if s.has("route"):
@@ -264,6 +300,8 @@ func progress(spec: String) -> String:
 				if not u.dead:
 					c += 1
 			return "%d left" % c
+		"woken":
+			return "%d/%s" % [mini(int(B.setpieces.woken.get(p[1], 0)), int(p[2])), p[2]]
 		"arrived":
 			var at: Array = B.mission.get("escortGoal", [0, 0, 16])
 			var c2 := 0

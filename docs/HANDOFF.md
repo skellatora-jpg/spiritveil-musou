@@ -217,3 +217,27 @@ cutscenes on a real GPU.
 - The final outro switches to the main theme and rolls credits (`credits` cutscene command).
 - Title screen: drifting art slideshow, "Now playing" line, Music Room page.
 - The old ACE-Step cue list (`data/music_cues.json`, `tools/make_music.py`) is no longer what the game uses.
+
+## Session 7: weapon move sets, set pieces, painted panels, recorded voices (12 Dec 2026)
+
+- **Light strings per weapon.** `LIGHT_CLIPS` in `battle.gd` gives each hero their own light combo: Kaede keeps the
+  recorded sabre combo, Rovan chops with the greatsword, Gwynir draws and looses, Rhyza throws from the hand, Brom
+  leads with the hammer, Elias works the spear. Entries are `c:<library clip>` or `s:<source>:<slice>`. The extra
+  library clips (`chop`, `shoot`, `sword_dash`, `shield_dash`) come from `tools/retarget_ual.py`.
+- **Set pieces.** `scripts/battle/setpieces.gd` holds mission mechanics, driven from mission script actions:
+  `gauge` (a bar on the HUD that fills or drains, with an optional ring on the ground to stand in), `gaugeRate`,
+  `gaugeAdd`, `gaugeOff`, `noise`, `choirboy`, `layToRest`, `stunFaction`, and `stilled` on a troop spawn.
+  Signals: `gauge:<id>:full`, `gauge:<id>:empty`, `woken:<tag>:<n>`, `censer:eaten`. Objective progress: `woken:<tag>:<n>`.
+  - v1bell: hold the tower ring to ring the bell. It lays the revenants to rest and staggers Haven.
+  - v1roots: engine pressure climbs until the vents are taken, then again while Vilebloom is up. The vent ring bleeds it.
+  - v1lantern: Valerius is warded by his censer (`censer=True` on the boss). Choirboy follows the player and eats it.
+  - v3forget: 18 stilled citizens. Combat noise beside them or a captured bell-tower wakes them, then they walk to the boats.
+- **Painted panels.** 18 story panels (`godot/assets/art/p_*.jpg`) made with Suno's image model and placed by `bg`
+  commands in `tools/make_story.py`. Elias has a painted portrait.
+- **Voices.** `tools/make_voice.py` reads every spoken line out of the data files and records it with Kokoro
+  (local, free) into `godot/assets/voice/<hash>.mp3`. The cast table is at the top of the script. `Voice.speak`
+  plays the recording if there is one and falls back to the system voice. Re-run the script after changing dialogue;
+  it only records what is missing. Narration is voiced too, and scene text waits for the line to finish.
+- **Face portraits.** `godot/assets/art/face_<id>.jpg` are small painted head-and-shoulders portraits. `GameData`
+  sets `characters[id].face` to one if it exists, otherwise to the old `portrait`. The HUD, battle barks and
+  dialogue boxes read `face`; the menus still use the full `portrait` art.

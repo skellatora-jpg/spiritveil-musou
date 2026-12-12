@@ -50,7 +50,7 @@ static func update(B, u: Unit, dt: float) -> void:
 		u.state = "idle"
 		u.inv = 2.0
 		B.hud.toast(u.unit_name + " is back on their feet", "good")
-	if u.busy() or u.dead:
+	if u.busy() or u.dead or u.data.get("stilled", false):
 		release_token(B, u)
 		return
 	u.ai.t -= dt

@@ -146,12 +146,20 @@
 "offset": 294840
 },
 {
+"name": "shoot",
+"src": "Pistol_Shoot",
+"frames": 20,
+"fps": 30,
+"loop": false,
+"offset": 304304
+},
+{
 "name": "punch",
 "src": "Punch_Cross",
 "frames": 31,
 "fps": 30,
 "loop": false,
-"offset": 304304
+"offset": 311584
 },
 {
 "name": "jab",
@@ -159,7 +167,7 @@
 "frames": 27,
 "fps": 30,
 "loop": false,
-"offset": 315588
+"offset": 322868
 },
 {
 "name": "push",
@@ -167,7 +175,7 @@
 "frames": 81,
 "fps": 30,
 "loop": true,
-"offset": 325416
+"offset": 332696
 },
 {
 "name": "roll",
@@ -175,7 +183,7 @@
 "frames": 45,
 "fps": 30,
 "loop": false,
-"offset": 354900
+"offset": 362180
 },
 {
 "name": "sit_down",
@@ -183,7 +191,7 @@
 "frames": 40,
 "fps": 30,
 "loop": false,
-"offset": 371280
+"offset": 378560
 },
 {
 "name": "stand_up",
@@ -191,7 +199,7 @@
 "frames": 32,
 "fps": 30,
 "loop": false,
-"offset": 385840
+"offset": 393120
 },
 {
 "name": "sit",
@@ -199,7 +207,7 @@
 "frames": 51,
 "fps": 30,
 "loop": true,
-"offset": 397488
+"offset": 404768
 },
 {
 "name": "sit_talk",
@@ -207,7 +215,7 @@
 "frames": 89,
 "fps": 30,
 "loop": true,
-"offset": 416052
+"offset": 423332
 },
 {
 "name": "cast_start",
@@ -215,7 +223,7 @@
 "frames": 17,
 "fps": 30,
 "loop": false,
-"offset": 448448
+"offset": 455728
 },
 {
 "name": "cast_hold",
@@ -223,7 +231,7 @@
 "frames": 64,
 "fps": 30,
 "loop": true,
-"offset": 454636
+"offset": 461916
 },
 {
 "name": "cast",
@@ -231,7 +239,7 @@
 "frames": 16,
 "fps": 30,
 "loop": false,
-"offset": 477932
+"offset": 485212
 },
 {
 "name": "sprint",
@@ -239,7 +247,7 @@
 "frames": 21,
 "fps": 30,
 "loop": true,
-"offset": 483756
+"offset": 491036
 },
 {
 "name": "sword_cut",
@@ -247,7 +255,7 @@
 "frames": 47,
 "fps": 30,
 "loop": false,
-"offset": 491400
+"offset": 498680
 },
 {
 "name": "sword_ready",
@@ -255,7 +263,7 @@
 "frames": 51,
 "fps": 30,
 "loop": false,
-"offset": 508508
+"offset": 515788
 },
 {
 "name": "walk_formal",
@@ -263,7 +271,7 @@
 "frames": 41,
 "fps": 30,
 "loop": true,
-"offset": 527072
+"offset": 534352
 },
 {
 "name": "walk_calm",
@@ -271,7 +279,7 @@
 "frames": 41,
 "fps": 30,
 "loop": true,
-"offset": 541996
+"offset": 549276
 },
 {
 "name": "open_chest",
@@ -279,7 +287,7 @@
 "frames": 42,
 "fps": 30,
 "loop": false,
-"offset": 556920
+"offset": 564200
 },
 {
 "name": "drink",
@@ -287,7 +295,7 @@
 "frames": 41,
 "fps": 30,
 "loop": false,
-"offset": 572208
+"offset": 579488
 },
 {
 "name": "knocked_back",
@@ -295,7 +303,7 @@
 "frames": 26,
 "fps": 30,
 "loop": false,
-"offset": 587132
+"offset": 594412
 },
 {
 "name": "arms_folded",
@@ -303,7 +311,7 @@
 "frames": 76,
 "fps": 30,
 "loop": true,
-"offset": 596596
+"offset": 603876
 },
 {
 "name": "hold_lantern",
@@ -311,7 +319,7 @@
 "frames": 76,
 "fps": 30,
 "loop": true,
-"offset": 624260
+"offset": 631540
 },
 {
 "name": "no",
@@ -319,7 +327,7 @@
 "frames": 76,
 "fps": 30,
 "loop": true,
-"offset": 651924
+"offset": 659204
 },
 {
 "name": "call_out",
@@ -327,7 +335,7 @@
 "frames": 76,
 "fps": 30,
 "loop": false,
-"offset": 679588
+"offset": 686868
 },
 {
 "name": "guard_idle",
@@ -335,7 +343,7 @@
 "frames": 76,
 "fps": 30,
 "loop": true,
-"offset": 707252
+"offset": 714532
 },
 {
 "name": "get_up",
@@ -343,7 +351,7 @@
 "frames": 47,
 "fps": 30,
 "loop": false,
-"offset": 734916
+"offset": 742196
 },
 {
 "name": "hook",
@@ -351,7 +359,7 @@
 "frames": 15,
 "fps": 30,
 "loop": false,
-"offset": 752024
+"offset": 759304
 },
 {
 "name": "leap_land",
@@ -359,7 +367,7 @@
 "frames": 39,
 "fps": 30,
 "loop": false,
-"offset": 757484
+"offset": 764764
 },
 {
 "name": "leap_start",
@@ -367,7 +375,7 @@
 "frames": 30,
 "fps": 30,
 "loop": false,
-"offset": 771680
+"offset": 778960
 },
 {
 "name": "throw",
@@ -375,7 +383,15 @@
 "frames": 41,
 "fps": 30,
 "loop": false,
-"offset": 782600
+"offset": 789880
+},
+{
+"name": "shield_dash",
+"src": "Shield_Dash_RM",
+"frames": 34,
+"fps": 30,
+"loop": false,
+"offset": 804804
 },
 {
 "name": "shield_bash",
@@ -383,7 +399,7 @@
 "frames": 26,
 "fps": 30,
 "loop": false,
-"offset": 797524
+"offset": 817180
 },
 {
 "name": "block",
@@ -391,7 +407,15 @@
 "frames": 38,
 "fps": 30,
 "loop": false,
-"offset": 806988
+"offset": 826644
+},
+{
+"name": "sword_dash",
+"src": "Sword_Dash_RM",
+"frames": 48,
+"fps": 30,
+"loop": false,
+"offset": 840476
 },
 {
 "name": "sword_a",
@@ -399,7 +423,7 @@
 "frames": 14,
 "fps": 30,
 "loop": false,
-"offset": 820820
+"offset": 857948
 },
 {
 "name": "sword_b",
@@ -407,7 +431,7 @@
 "frames": 17,
 "fps": 30,
 "loop": false,
-"offset": 825916
+"offset": 863044
 },
 {
 "name": "sword_c",
@@ -415,7 +439,7 @@
 "frames": 61,
 "fps": 30,
 "loop": false,
-"offset": 832104
+"offset": 869232
 },
 {
 "name": "sword_combo",
@@ -423,7 +447,15 @@
 "frames": 91,
 "fps": 30,
 "loop": false,
-"offset": 854308
+"offset": 891436
+},
+{
+"name": "chop",
+"src": "TreeChopping_Loop",
+"frames": 30,
+"fps": 30,
+"loop": true,
+"offset": 924560
 },
 {
 "name": "carry",
@@ -431,7 +463,7 @@
 "frames": 61,
 "fps": 30,
 "loop": true,
-"offset": 887432
+"offset": 935480
 },
 {
 "name": "yes",
@@ -439,7 +471,7 @@
 "frames": 76,
 "fps": 30,
 "loop": false,
-"offset": 909636
+"offset": 957684
 },
 {
 "name": "shamble_idle",
@@ -447,7 +479,7 @@
 "frames": 41,
 "fps": 30,
 "loop": true,
-"offset": 937300
+"offset": 985348
 },
 {
 "name": "claw",
@@ -455,7 +487,7 @@
 "frames": 55,
 "fps": 30,
 "loop": false,
-"offset": 952224
+"offset": 1000272
 },
 {
 "name": "shamble",
@@ -463,7 +495,7 @@
 "frames": 41,
 "fps": 30,
 "loop": true,
-"offset": 972244
+"offset": 1020292
 }
 ]
 }

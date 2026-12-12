@@ -185,10 +185,14 @@ func _type_and_wait(l: Label, s: String) -> void:
 	_advance = false
 	var held := 0.0
 	var limit := auto_text + s.length() / 40.0 if auto_text > 0.0 else INF
+	if auto_text > 0.0:
+		# never cut a voiced line short
+		limit = maxf(limit, Voice.clip_length() + 0.6 - total)
 	while not _advance and not _skip and held < limit:
 		await get_tree().process_frame
 		held += get_process_delta_time()
 	_advance = false
+	Voice.stop()
 
 func play(cmds: Array) -> void:
 	_letterbox(true)
@@ -266,6 +270,7 @@ func _run(c: Dictionary) -> void:
 		sub_l.text = ""
 	if c.has("narrate"):
 		box.visible = false
+		Voice.speak("narrator", str(c.narrate), "calm")
 		await _type_and_wait(narr, str(c.narrate))
 		narr.text = ""
 	if c.has("say"):
@@ -274,15 +279,14 @@ func _run(c: Dictionary) -> void:
 		var ch: Dictionary = GameData.characters.get(speaker, {})
 		who.text = ch.get("name", speaker)
 		var pth := ""
-		if ch.get("portrait") != null:
-			pth = str(ch.get("portrait", ""))
+		if ch.get("face") != null:
+			pth = str(ch.get("face", ""))
 		if pth == "" and ResourceLoader.exists("res://assets/art/%s.jpg" % speaker.to_lower().replace(" ", "_")):
 			pth = "assets/art/%s.jpg" % speaker.to_lower().replace(" ", "_")
 		portrait.texture = load("res://" + pth) if pth != "" and ResourceLoader.exists("res://" + pth) else null
 		portrait.visible = portrait.texture != null
 		box.visible = true
-		if B and s.size() > 2:
-			Voice.speak(ch.get("voice", speaker), str(s[1]), str(s[2]))
+		Voice.speak(ch.get("voice", speaker), str(s[1]), str(s[2]) if s.size() > 2 else "calm")
 		await _type_and_wait(text, str(s[1]))
 	if B:
 		await _battle_cmd(c)

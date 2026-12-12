@@ -72,7 +72,8 @@ def outro(mid, lines, art=None, narration=(), act=('yes', 'talk', 'arms_folded')
         sc.append(say(who, text, mood))
     if art or narration:
         sc.append(bg(art or 'map_nareth', dur=12))
-        sc += [nar(n) for n in narration]
+        for n in narration:
+            sc.append(bg(n['bg'], dur=14) if isinstance(n, dict) else nar(n))
         sc.append(OFF)
     S[mid + '_out'] = sc
 
@@ -93,13 +94,14 @@ PROLOGUE = [
     nar("Kaede Vale guards the old fort at Bellfort of Sere. She swore the Petal Oath when she was young: I vow to cut the bindings. I vow to free the path."),
     nar("Her mother vanished helping people get out of Haven's heaven. Kaede still wears her pink ribbons. She tells people it's for luck."),
     say('kaede', "It isn't for luck. It's so somebody remembers what she looked like.", 'calm'),
+    bg('p_storm', dur=14, z=(1.0, 1.12)),
     nar("Tonight the sky over Sere has gone white."),
     OFF,
 ]
 
 
 # ================================================================ VOLUME I
-intro('m1', 'cover_vol1', 'White Splinter', 'Bellfort of Sere',
+intro('m1', 'p_storm', 'White Splinter', 'Bellfort of Sere',
       ["The storm came down over the grave-hills without any thunder at all. Just light, and then the dead."],
       [('Gerrick', "Ward-guard! The south gate! They're coming out of the hills, the whole slope is moving!", 'worried'),
        ('kaede', "Get the families into the keep, Gerrick. Ring the bell if you have to. I'll hold the gate.", 'tense'),
@@ -121,7 +123,9 @@ intro('v1bell', 'kaede', 'The Bell That Remembers', 'Bellfort of Sere, three day
        ('rhyza', "That something is a bell. And Haven wants it quiet very badly. Which makes me want it loud.", 'calm')])
 outro('v1bell', [('rhyza', "Huh. It actually worked. They're lying down.", 'calm'),
                  ('kaede', "The bellringer said it rings so the dead know they were counted. I think that's all they wanted.", 'calm'),
-                 ('rhyza', "Must be nice. I've never been counted for anything good.", 'calm')])
+                 ('rhyza', "Must be nice. I've never been counted for anything good.", 'calm')],
+      art='p_bell',
+      narration=["The bell rang until dawn. One by one the dead of Sere lay down in the spirit-grass, and this time they stayed."])
 
 intro('m2', 'rovan', 'Direfang at the Milestone', 'The Direfen Highlands',
       ["Rovan Direfang was thrown out of the Highlands for refusing to let Haven dig up his ancestors. His cousin Vornen took the hall and the mines with it.",
@@ -136,7 +140,7 @@ outro('m2', [('rovan', "He'll know it was me. Good. Let Vornen lose some sleep."
              ('rovan', "And who are you supposed to be?", 'calm'),
              ('gwynir', "Gwynir Sablehorn. Winter Witness. I'm here because a lot of people are about to forget things they shouldn't.", 'calm')])
 
-intro('v1witness', 'gwynir', 'Winter Witness', 'Oakhaven',
+intro('v1witness', 'p_oakhaven', 'Winter Witness', 'Oakhaven',
       ["Oakhaven was still standing. Its people weren't, not really. Haven's tithe-men had been through and taken their reasons.",
        "Old Harl the cooper sat in the mud all day and couldn't say why he'd ever made barrels."],
       [('maura', "I look at them and see empty jars. Somebody's been unscrewing the lids.", 'calm'),
@@ -205,7 +209,7 @@ outro('m4', [('nymra', "Eight futures, little witness. In most of them you burn.
              ('nymra', "Then my lens blinds you, and the Mire keeps your souls. I'm told it's very peaceful.", 'calm'),
              ('rhyza', "Fine. I'll carry the damn thing myself.", 'angry')])
 
-intro('v1ember', 'rhyza', 'Emberveil Unmasked', 'The Purgation Road',
+intro('v1ember', 'p_ember', 'Emberveil Unmasked', 'The Purgation Road',
       ["Rhyza Emberveil used to load Archive-vessels onto wagons. She knows what's in them. Mothers' voices, children's songs, the last thing someone thought before the light took it.",
        "One night she took a village apart for Haven because they told her it was sick. It wasn't. She has been paying for it ever since. She calls it her Ember Debt."],
       [('rhyza', "Three wagons. Four squads. One gold carriage with a Saint in it.", 'calm'),
@@ -238,6 +242,7 @@ intro('v1roots', 'vilebloom', 'The Saint in the Roots', 'Beneath the Chapel',
 S['v1roots_mother'] = [
     {'music': 'story'},
     cam(dist=2.6, h=1.5, yaw=0.2, orbit=10, dur=16, lookH=1.2), anim('interact'),
+    bg('p_mother', dur=40, z=(1.0, 1.14), pan=(0.02, 0.0)),
     nar("On the courier's desk there is a ledger in handwriting Kaede knows from the back of her only photograph. Next to it, a brass box with glowing glass tubes, tied with a pink ribbon."),
     nar("The label says: For Kaede. When the gate finally breaks."),
     anim('kneel'),
@@ -246,6 +251,7 @@ S['v1roots_mother'] = [
     say('Aina Vale', "We found you in a breach near the radio towers. A Petal-marked child from the other side. The Synod wanted you for the Archive, so we built you a whole life to hide in.", 'worried'),
     say('Aina Vale', "Live, Kaede. Don't be a tool. Don't be a martyr. Just... live.", 'calm'),
     wait(1.0),
+    OFF,
     say('rhyza', "Kaede. Look at me. The script just ran out of pages and the stage is on fire. Choose who you are right now.", 'tense'),
     anim('get_up'),
     say('kaede', "...Tess. Read me the contract for this fort.", 'calm'),
@@ -255,9 +261,11 @@ S['v1roots_mother'] = [
 outro('v1roots', [('kaede', "I vowed to remember them. They aren't fuel. They're people.", 'calm'),
                   ('maura', "You've gone and made yourself a landmark, dearie. The dead will be looking for you now.", 'calm'),
                   ('rhyza', "And Haven will be looking for the girl who knows where their plumbing is.", 'calm'),
-                  ('kaede', "Good. Let them look.", 'calm')])
+                  ('kaede', "Good. Let them look.", 'calm')],
+      art='p_engine',
+      narration=["The rings stopped turning. Thousands of small lights went up through the broken roof of Bellfort, and for a moment the whole March smelled of rain and old books."])
 
-intro('v1road', 'cover_vol1', 'The Road Remains', 'The Thornward March',
+intro('v1road', 'p_road', 'The Road Remains', 'The Thornward March',
       ["Bellfort was gone. What was left of it smelled of smoke and lilies. Behind the survivors, Haven. In front of them, a Veilstorm full of the dead.",
        "Somewhere in the storm, the dead had been waiting a long time for somebody to talk to."],
       [('Child', "Is it going to hurt?", 'worried'),
@@ -273,7 +281,7 @@ outro('v1road', [('Child', "Is this heaven?", 'calm'),
                  "End of Volume One."])
 
 # ================================================================ VOLUME II
-intro('v2compact', 'cover_vol2', 'The Free Roads Compact', 'Volume II: Crown of the Mirror Tide',
+intro('v2compact', 'p_compact', 'The Free Roads Compact', 'Volume II: Crown of the Mirror Tide',
       ["Bellfort's ruins became a city of grey canvas. Four thousand people with nowhere else to go, and every one of them with an opinion about salt.",
        "Kaede wasn't a ward-guard any more. She was something new, and nobody had a word for it yet."],
       [('rovan', "Until there's a law, there's only leverage.", 'calm'),
@@ -306,7 +314,9 @@ intro('m7', 'rovan', 'The Fanghold Vote', 'The Fanghold Cairns',
 outro('m7', [('Clan elder', "You called the witnesses. Be our king, Rovan. Lead us to the Sunspire.", 'calm'),
              ('rovan', "No. A king is just another extraction engine. You don't need a king. You need a Compact.", 'calm'),
              ('rhyza', "You rejected a kingdom.", 'calm'),
-             ('rovan', "I rejected a prison. Different thing. Worse food.", 'calm')])
+             ('rovan', "I rejected a prison. Different thing. Worse food.", 'calm')],
+      art='p_fanghold',
+      narration=["The wolves stayed until the last clan had spoken. Nobody in the Fanghold had seen the whole pack in a hundred years."])
 
 intro('v2terms', 'mothknives', 'Mothknife Terms of Survival', 'The Seven-Arch Exchange',
       ["In the Golden Quill tavern, Tess Rooke was reading the biggest contract her company had ever been offered. It was thick enough to stop a crossbow bolt.",
@@ -376,7 +386,9 @@ intro('v2summit', 'vilebloom', 'Vilebloom in the Citadel', 'The Peace Summit',
        ('rhyza', "I'd rather die screaming than live in your silence.", 'angry')])
 outro('v2summit', [('elias', "She destroyed the only chance for a bloodless transition. Now there's only surgery.", 'worried'),
                    ('kaede', "There was never going to be a bloodless one, Elias. You just wanted to be the one holding the knife.", 'calm'),
-                   ('elias', "...Maybe I did.", 'calm')])
+                   ('elias', "...Maybe I did.", 'calm')],
+      art='p_summit',
+      narration=["The Thorned Saint had once been Valeriana, who saved three hundred children and asked one question too many. Nobody at the summit knew her name. Kaede wrote it down anyway."])
 
 intro('m10', 'earthfall_radio', 'The Earthfall Lens', 'The Auralis Basin',
       ["The Auralis Basin is salt flats and silence, and mirrors as big as cathedrals. In the middle sits the Earthfall Lens, like a collapsed star.",
@@ -387,14 +399,15 @@ intro('m10', 'earthfall_radio', 'The Earthfall Lens', 'The Auralis Basin',
        ('rovan', "Then we hit every anchor at once and don't give him time to blink.", 'calm')])
 outro('m10', [('tess', "Paragraph four, subsection B. Atmospheric anomalies of angelic origin. Hazard pay triples.", 'calm'),
               ('orphion', "The weight... the Archive is landing on my Tide. It is a gravity of grief.", 'worried')],
-      art='aureon',
+      art='p_archive',
       narration=["The Luminous Archive came down out of the sky like a slow white fortress, and Aureon stepped out of the light. He did not look like a monster.",
+                 {'bg': 'p_still'},
                  "He offered them the Painless Peace. When they refused, he showed them what it meant. Oakhaven went still. Alive, breathing, smiling. Finished.",
                  "I will give you three days, the angel said. The choice, ironically, is yours.",
                  "End of Volume Two."])
 
 # ================================================================ VOLUME III
-intro('v3forget', 'cover_vol3', 'Cities That Forget', 'Volume III: The Last Open Sky',
+intro('v3forget', 'p_forget', 'Cities That Forget', 'Volume III: The Last Open Sky',
       ["The Great Stillness didn't arrive like a storm. It came in like fog, smelling of ozone and pressed flowers.",
        "First people forgot what they owed. Then the arguments. Then the people they loved. The names went last."],
       [('Stilled merchant', "It's so peaceful here. I had a headache this morning, and now I don't. Isn't that a miracle?", 'calm'),
@@ -418,9 +431,11 @@ S['v3barricade_gully'] = [
     say('Gully', "I've got the toolbox, Cap'n. And a spare bootlace.", 'calm'),
     say('tess', "Gully, no!", 'angry'),
     anim('call_out'),
+    bg('p_gully', dur=30, z=(1.0, 1.1)),
     nar("Old Gully went back for a man who had stopped walking. He shouted at him the whole way. He got him moving. Then he sat down on a rock, and didn't get up."),
     say('pip', "Gully? Don't let it take him!", 'worried'),
     say('milt', "It can't take him, Pip. He was already gone. The Saint can't still a heart that's already stopped.", 'calm'),
+    OFF,
 ]
 outro('v3barricade', [('edda', "He died for a loose stone.", 'worried'),
                       ('milt', "It wasn't just the stone, Edda. He was tired. He'd been tired for a long time.", 'calm'),
@@ -436,7 +451,10 @@ intro('v3eggs', 'nymra', 'The Debt of Eight Eggs', 'The Nine-Mouthed Fen',
 outro('v3eggs', [('nymra', "You kept your word. Here is mine. The first covenant was not a wall. It was a trade.", 'calm'),
                  ('gwynir', "Memory for stability. Both worlds agreed. Haven turned it into a harvest.", 'calm'),
                  ('kaede', "And Elias?", 'calm'),
-                 ('nymra', "Walked into my Fen without his staff. He asked for you by name. I haven't eaten him. Yet.", 'calm')])
+                 ('nymra', "Walked into my Fen without his staff. He asked for you by name. I haven't eaten him. Yet.", 'calm')],
+      art='p_miri',
+      narration=["In Oakhaven a girl called Miri had asked the Saint to make the light go away, so she could find her mother. He made it brighter. Her mother looked at her and asked who she was.",
+                 "Elias Mercer had pulled a child out of a flood once. It was the last thing he did on Earth. He decided he would rather be that man."])
 
 intro('v3rekindle', 'brom', 'Gravenchant Rekindled', 'The Iron Forest',
       ["The Iron Forest is not trees. It's pipes and pillars grown out of the mountain by a process the City-Leagues forgot how to do centuries ago.",
@@ -473,7 +491,7 @@ outro('v3names', [('gwynir', "The Moonbone Key. A memory made solid in bone. It 
                   ('Mossbit', "It's mine. I found it. I want it on a string.", 'calm'),
                   ('rhyza', "Fine. A string. But you're not wearing it into the Archive.", 'calm')])
 
-intro('m11', 'sunknights', 'Sunspire Siege', 'Haven',
+intro('m11', 'p_still', 'Sunspire Siege', 'Haven',
       ["The golden wheat below the Red-Glass Ridge didn't sway. A field that had been told to be perfect, and obeyed.",
        "Behind Rovan came everyone. Direfen shield-packs, Sable silks, Karthan rail-tanks hissing steam, and a sea of violet slime that refused to be called a resource."],
       [('rovan', "We don't have time for a proper siege. If we wait, the Stillness reaches the camp.", 'calm'),
@@ -495,7 +513,7 @@ outro('v3purge', [('Commander Vane', "Why didn't you kill me?", 'worried'),
                   ('rhyza', "Because the dead need witnesses more than they need revenge. Kaede taught me that. Don't tell her.", 'calm'),
                   ('kaede', "Too late.", 'calm')])
 
-intro('v3ascent', 'rovan', 'The Last Open Sky', 'The Sunspire',
+intro('v3ascent', 'p_ascent', 'The Last Open Sky', 'The Sunspire',
       ["The sky above the Sunspire had become polished opal. A baker stood in the street with flour on his hands, watching a light that promised him he'd never worry about the price of grain again.",
        "Kaede, Rhyza and Gwynir went up into the Archive. Rovan stayed on the road."],
       [('rovan', "Gwynir, you get to the names. Rhyza, you get to the fire. Kaede, you get to him.", 'calm'),
@@ -539,9 +557,10 @@ S['m12_out'] = [
     nar("Then the wind came back. Real wind, smelling of wet stone and woodsmoke. Then the crows. Then people."),
     say('rhyza', "It's so loud. I forgot how loud the world is.", 'calm'),
     say('kaede', "That's the sound of people having to make their own mistakes again. It's a terrible sound. I missed it.", 'calm'),
+    bg('p_names', dur=30, z=(1.0, 1.12)),
     nar("Gwynir began giving back the names. There were millions. She said she'd be at it until the next age, and that it was the best work she had ever had."),
     nar("Orphion got his seat at the table. A very dry table. Rovan got his federation, which he says is a disaster every single day. But they're talking."),
-    bg('kaede', dur=24, z=(1.1, 1.0)),
+    bg('p_dawn', dur=40, z=(1.12, 1.0)),
     nar("Years later, on a road through the grave-hills that doesn't ask for passwords any more, two women are walking."),
     say('rhyza', "You never did tell me what's in that silk bundle.", 'calm'),
     say('kaede', "A reminder. Even the best solutions come with a price.", 'calm'),

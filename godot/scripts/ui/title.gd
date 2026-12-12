@@ -723,6 +723,14 @@ func _settings_page() -> Control:
 	mv.value_changed.connect(func(x): GameData.settings.music_volume = x; Music.refresh_volume(); _save_settings())
 	v.add_child(_row("Music volume", mv))
 	v.set_meta("music", mv)
+	var vv := HSlider.new()
+	vv.min_value = 0.0
+	vv.max_value = 1.0
+	vv.step = 0.05
+	vv.custom_minimum_size = Vector2(420, 32)
+	vv.value_changed.connect(func(x): GameData.settings.voice_volume = x; _save_settings())
+	v.add_child(_row("Voice volume", vv))
+	v.set_meta("voice_vol", vv)
 	var sh := HSlider.new()
 	sh.min_value = 0.0
 	sh.max_value = 1.5
@@ -739,7 +747,7 @@ func _settings_page() -> Control:
 	var voice := CheckButton.new()
 	voice.add_theme_font_size_override("font_size", 22)
 	voice.toggled.connect(func(on): Voice.enabled = on; GameData.settings["voice"] = on; _save_settings())
-	v.add_child(_row("Spoken lines (uses your system voices)", voice))
+	v.add_child(_row("Spoken lines", voice))
 	v.set_meta("voice", voice)
 	var at := CheckButton.new()
 	at.add_theme_font_size_override("font_size", 22)
@@ -779,6 +787,7 @@ func _load_settings() -> void:
 	var s: Control = pages.settings
 	(s.get_meta("quality") as OptionButton).select(["low", "high", "ultra"].find(GameData.settings.quality))
 	(s.get_meta("music") as HSlider).value = GameData.settings.music_volume
+	(s.get_meta("voice_vol") as HSlider).value = GameData.settings.get("voice_volume", 1.0)
 	(s.get_meta("shake") as HSlider).value = GameData.settings.shake
 	(s.get_meta("dmg") as CheckButton).button_pressed = GameData.settings.dmg_numbers
 	Voice.enabled = GameData.settings.get("voice", true)

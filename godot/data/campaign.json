@@ -275,6 +275,42 @@
        }
       },
       {
+       "say": [
+        "Bellringer",
+        "Rope's on the left, girl. Pull like you mean it and don't stop till it answers.",
+        "calm"
+       ]
+      },
+      {
+       "gauge": {
+        "id": "bell",
+        "label": "Ringing the bell",
+        "max": 100,
+        "rate": -1.5,
+        "zone": [
+         0,
+         -60,
+         9
+        ],
+        "zoneRate": 8.5,
+        "color": "#ffe9a8"
+       }
+      },
+      {
+       "objective": {
+        "id": "ring",
+        "text": "Ring the bell. Stay at the tower until it answers",
+        "main": true,
+        "target": [
+         0,
+         -60
+        ]
+       }
+      },
+      {
+       "hint": "Stand in the ring at the tower to pull the rope. Step out and the bell slows down."
+      },
+      {
        "objective": {
         "id": "halen",
         "text": "Defeat Prefect Halen before he seals the bell",
@@ -321,6 +357,57 @@
      ]
     },
     {
+     "id": "rung",
+     "when": {
+      "signal": "gauge:bell:full"
+     },
+     "do": [
+      {
+       "complete": "ring"
+      },
+      {
+       "gaugeOff": "bell"
+      },
+      {
+       "noise": [
+        0,
+        -60,
+        60,
+        99
+       ]
+      },
+      {
+       "banner": [
+        "THE BELL ANSWERS",
+        "Every name, counted"
+       ]
+      },
+      {
+       "layToRest": "veil"
+      },
+      {
+       "stunFaction": [
+        "haven",
+        6
+       ]
+      },
+      {
+       "say": [
+        "Bellringer",
+        "There. Hear that? That's all of them. Every one.",
+        "calm"
+       ]
+      },
+      {
+       "say": [
+        "kaede",
+        "They're lying down. They only wanted somebody to finish the count.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
      "id": "lost",
      "when": {
       "baseOwner": [
@@ -337,7 +424,10 @@
     {
      "id": "win",
      "when": {
-      "signal": "officerDefeated:havenLieutenant"
+      "all": [
+       "officerDefeated:havenLieutenant",
+       "event:rung"
+      ]
      },
      "do": [
       {
@@ -2461,12 +2551,21 @@
        }
       },
       {
+       "choirboy": [
+        4,
+        146
+       ]
+      },
+      {
        "objective": {
         "id": "silt",
         "text": "Cross the Whispering Silt",
         "main": true,
         "target": "base:silt"
        }
+      },
+      {
+       "hint": "Choirboy follows you. Nothing down here can hurt him, and he snaps at anything that gets close."
       }
      ]
     },
@@ -2558,7 +2657,22 @@
           "faction": "haven"
          }
         ],
-        "hpMul": 0.8
+        "hpMul": 0.8,
+        "censer": true
+       }
+      },
+      {
+       "say": [
+        "maura",
+        "That smoke of his turns every blade in the room. Walk Choirboy over to him. He's had his eye on that censer since the stairs.",
+        "calm"
+       ]
+      },
+      {
+       "objective": {
+        "id": "censer",
+        "text": "Valerius cannot be hurt while the censer burns. Bring Choirboy to him",
+        "main": true
        }
       },
       {
@@ -2568,18 +2682,21 @@
         "main": true,
         "target": "boss:valerius"
        }
+      },
+      {
+       "hint": "Stay close to Valerius so Choirboy can reach him. Keep his guards busy while the croc works."
       }
      ]
     },
     {
-     "id": "choirboy",
+     "id": "eaten",
      "when": {
-      "bossHp": [
-       "valerius",
-       0.4
-      ]
+      "signal": "censer:eaten"
      },
      "do": [
+      {
+       "complete": "censer"
+      },
       {
        "say": [
         "pip",
@@ -2593,7 +2710,18 @@
         "Get it off me! Get your reptile off my leg!",
         "angry"
        ]
-      },
+      }
+     ]
+    },
+    {
+     "id": "choirboy",
+     "when": {
+      "bossHp": [
+       "valerius",
+       0.4
+      ]
+     },
+     "do": [
       {
        "say": [
         "maura",
@@ -3939,12 +4067,32 @@
        }
       },
       {
+       "gauge": {
+        "id": "pressure",
+        "label": "Engine pressure",
+        "value": 20,
+        "max": 100,
+        "rate": 0.3,
+        "color": "#ff7a4a"
+       }
+      },
+      {
+       "say": [
+        "pip",
+        "Needle's at twenty and climbing. I don't love that it's climbing.",
+        "worried"
+       ]
+      },
+      {
        "objective": {
         "id": "vents",
         "text": "Clear the steam vents before the pressure blows",
         "main": true,
         "target": "base:vents"
        }
+      },
+      {
+       "hint": "Watch the pressure gauge. If it fills, the engine goes and everyone under the chapel goes with it."
       },
       {
        "objective": {
@@ -3984,6 +4132,18 @@
      "do": [
       {
        "complete": "vents"
+      },
+      {
+       "gaugeAdd": [
+        "pressure",
+        -45
+       ]
+      },
+      {
+       "gaugeRate": [
+        "pressure",
+        0.05
+       ]
       },
       {
        "say": [
@@ -4034,12 +4194,48 @@
        }
       },
       {
+       "gauge": {
+        "id": "pressure",
+        "label": "Engine pressure",
+        "max": 100,
+        "rate": 0.22,
+        "color": "#ff7a4a",
+        "zone": [
+         -60,
+         -20,
+         8
+        ],
+        "zoneRate": -4.0
+       }
+      },
+      {
+       "say": [
+        "pip",
+        "She's feeding it! Somebody get on the vent wheel if that needle goes red!",
+        "worried"
+       ]
+      },
+      {
        "objective": {
         "id": "vile",
         "text": "Hold Vilebloom off the engine",
         "main": true,
         "target": "boss:vilebloom"
        }
+      },
+      {
+       "hint": "Vilebloom is forcing the pressure up. Standing in the ring at the steam vents bleeds it off."
+      }
+     ]
+    },
+    {
+     "id": "blow",
+     "when": {
+      "signal": "gauge:pressure:full"
+     },
+     "do": [
+      {
+       "defeat": "The engine blew, and took every name on its rings with it."
       }
      ]
     },
@@ -8179,6 +8375,83 @@
        }
       },
       {
+       "spawnTroops": {
+        "troop": "refugee",
+        "n": 6,
+        "x": -100,
+        "z": 46,
+        "faction": "compact",
+        "spread": 9,
+        "tag": "quiet",
+        "stilled": "quiet",
+        "force": true,
+        "route": [
+         [
+          -50,
+          -40
+         ],
+         [
+          0,
+          -100
+         ],
+         [
+          0,
+          -140
+         ]
+        ]
+       }
+      },
+      {
+       "spawnTroops": {
+        "troop": "refugee",
+        "n": 6,
+        "x": 100,
+        "z": 46,
+        "faction": "compact",
+        "spread": 9,
+        "tag": "quiet",
+        "stilled": "quiet",
+        "force": true,
+        "route": [
+         [
+          50,
+          -40
+         ],
+         [
+          0,
+          -100
+         ],
+         [
+          0,
+          -140
+         ]
+        ]
+       }
+      },
+      {
+       "spawnTroops": {
+        "troop": "refugee",
+        "n": 6,
+        "x": 0,
+        "z": 4,
+        "faction": "compact",
+        "spread": 10,
+        "tag": "quiet",
+        "stilled": "quiet",
+        "force": true,
+        "route": [
+         [
+          0,
+          -60
+         ],
+         [
+          0,
+          -140
+         ]
+        ]
+       }
+      },
+      {
        "objective": {
         "id": "bells",
         "text": "Ring both bell-towers",
@@ -8190,7 +8463,85 @@
        }
       },
       {
-       "hint": "Taking a bell-tower makes enough racket to wake the people around it."
+       "objective": {
+        "id": "wake",
+        "text": "Wake the people the Stillness has taken",
+        "main": false,
+        "prog": "woken:quiet:18"
+       }
+      },
+      {
+       "hint": "The pale, frozen people wake up to noise. Fight right beside them, or take a bell-tower and wake everyone around it at once."
+      }
+     ]
+    },
+    {
+     "id": "bw",
+     "when": {
+      "baseOwner": [
+       "bellW",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "noise": [
+        -100,
+        60,
+        34,
+        99
+       ]
+      },
+      {
+       "say": [
+        "tess",
+        "West bell's going. Look at them blink. Like a whole street waking up late.",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "be",
+     "when": {
+      "baseOwner": [
+       "bellE",
+       "compact"
+      ]
+     },
+     "do": [
+      {
+       "noise": [
+        100,
+        60,
+        34,
+        99
+       ]
+      },
+      {
+       "say": [
+        "pip",
+        "East bell! That man just remembered his own name and he looks furious about it!",
+        "calm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "allwake",
+     "when": {
+      "signal": "woken:quiet:18"
+     },
+     "do": [
+      {
+       "complete": "wake"
+      },
+      {
+       "say": [
+        "orphion",
+        "Every last one awake and complaining. Music to my ears.",
+        "calm"
+       ]
       }
      ]
     },
@@ -8207,38 +8558,24 @@
        "complete": "bells"
       },
       {
+       "noise": [
+        0,
+        4,
+        30,
+        99
+       ]
+      },
+      {
        "say": [
         "orphion",
-        "Excellent noise! Truly dreadful! Now get them to the water, the Tide is waiting.",
+        "Both bells at once! Excellent noise! Truly dreadful! Now get them to the water, the Tide is waiting.",
         "calm"
        ]
       },
       {
-       "spawnTroops": {
-        "troop": "refugee",
-        "n": 12,
-        "x": 0,
-        "z": 40,
-        "faction": "compact",
-        "spread": 8,
-        "tag": "quiet",
-        "needEscort": true,
-        "route": [
-         [
-          0,
-          -60
-         ],
-         [
-          0,
-          -140
-         ]
-        ]
-       }
-      },
-      {
        "objective": {
         "id": "boats",
-        "text": "Walk the woken people to the boats",
+        "text": "See the woken people to the boats",
         "main": true,
         "target": "quiet",
         "prog": "arrived:quiet:8"

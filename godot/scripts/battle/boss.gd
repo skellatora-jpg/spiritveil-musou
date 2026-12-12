@@ -62,7 +62,9 @@ static func update(B, u: Unit, dt: float) -> void:
 		for s2 in u.data.get("shield_adds", []):
 			if is_instance_valid(s2) and not s2.dead:
 				alive += 1
-		if alive == 0:
+		if u.data.get("censer", false):
+			u.inv = maxf(u.inv, 0.2)
+		elif alive == 0:
 			u.data["warded"] = false
 			B.hud.banner("Ward broken", "", 1.6)
 			B.sfx("boom", 1.0, u)
