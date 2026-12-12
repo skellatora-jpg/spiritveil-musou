@@ -1,0 +1,117 @@
+{
+ "_note": "Track names for the now-playing line and the Music Room. Files are assets/music/<key>.mp3.",
+ "ORDER": [
+  "common_menu",
+  "common_story",
+  "common_explore",
+  "common_battle",
+  "common_boss",
+  "common_victory",
+  "common_defeat",
+  "common_victory_sting",
+  "march_explore",
+  "march_battle",
+  "highland_explore",
+  "highland_battle",
+  "mire_explore",
+  "mire_battle",
+  "haven_battle",
+  "still_explore",
+  "rot_battle",
+  "rot_boss",
+  "forge_battle",
+  "tide_battle",
+  "archive_battle",
+  "archive_boss"
+ ],
+ "TRACKS": {
+  "common_menu": {
+   "title": "The Road Remains",
+   "where": "Main theme. Title screen and the end credits."
+  },
+  "common_story": {
+   "title": "Her Pink Ribbon",
+   "where": "Story scenes."
+  },
+  "common_explore": {
+   "title": "Before the Horns",
+   "where": "The quiet before a fight."
+  },
+  "common_battle": {
+   "title": "Waykeepers",
+   "where": "Battle theme."
+  },
+  "common_boss": {
+   "title": "Saint of the Measured Hand",
+   "where": "Saint Elian and the other great foes."
+  },
+  "common_victory": {
+   "title": "Names Counted",
+   "where": "After a victory."
+  },
+  "common_defeat": {
+   "title": "The Lantern Went Out",
+   "where": "After a defeat."
+  },
+  "common_victory_sting": {
+   "title": "Commander Down",
+   "where": "When an enemy officer falls."
+  },
+  "march_explore": {
+   "title": "Grave-Hills at Dusk",
+   "where": "The Thornward March."
+  },
+  "march_battle": {
+   "title": "Petals Against the Storm",
+   "where": "Battles in the Thornward March."
+  },
+  "highland_explore": {
+   "title": "The Fanghold Cairns",
+   "where": "The Direfen Highlands and the Glasswinter Reach."
+  },
+  "highland_battle": {
+   "title": "Direfang",
+   "where": "Battles in the Highlands."
+  },
+  "mire_explore": {
+   "title": "Third Lantern",
+   "where": "The Mire of Vey."
+  },
+  "mire_battle": {
+   "title": "The Web-Court",
+   "where": "Battles in the Mire."
+  },
+  "haven_battle": {
+   "title": "Road Tax of Saints",
+   "where": "Battles against the Radiant Synod."
+  },
+  "still_explore": {
+   "title": "The Great Stillness",
+   "where": "Haven and the stilled cities in Volume III."
+  },
+  "rot_battle": {
+   "title": "Bellfort Under Bloom",
+   "where": "Battles against the Verdant Rot."
+  },
+  "rot_boss": {
+   "title": "The Thorned Saint",
+   "where": "Vilebloom."
+  },
+  "forge_battle": {
+   "title": "Gravenchant Underload",
+   "where": "Battles in Karthan."
+  },
+  "tide_battle": {
+   "title": "Crown-Reef Rising",
+   "where": "Battles on the Slime Sea."
+  },
+  "archive_battle": {
+   "title": "The Choir Below",
+   "where": "The Earthfall Lens and the Luminous Archive."
+  },
+  "archive_boss": {
+   "title": "Nothing Crosses Unchanged",
+   "where": "Aureon Unblinking."
+  }
+ }
+}

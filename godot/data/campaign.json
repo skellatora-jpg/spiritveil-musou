@@ -360,7 +360,8 @@
    "num": 2,
    "unlocks": [
     "m2"
-   ]
+   ],
+   "music": "march"
   },
   {
    "id": "m2",
@@ -760,7 +761,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "highland"
   },
   {
    "id": "v1witness",
@@ -1080,7 +1082,8 @@
    "num": 4,
    "unlocks": [
     "m3"
-   ]
+   ],
+   "music": "mire"
   },
   {
    "id": "m3",
@@ -1602,7 +1605,8 @@
       }
      ]
     }
-   ]
+   ],
+   "music": "haven"
   },
   {
    "id": "v1teeth",
@@ -1946,7 +1950,8 @@
    "num": 6,
    "unlocks": [
     "v1arches"
-   ]
+   ],
+   "music": "highland"
   },
   {
    "id": "v1arches",
@@ -2268,7 +2273,8 @@
    "num": 7,
    "unlocks": [
     "v1lantern"
-   ]
+   ],
+   "music": "haven"
   },
   {
    "id": "v1lantern",
@@ -2610,7 +2616,8 @@
    "num": 8,
    "unlocks": [
     "m4"
-   ]
+   ],
+   "music": "mire"
   },
   {
    "id": "m4",
@@ -2956,7 +2963,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "mire"
   },
   {
    "id": "v1ember",
@@ -3304,7 +3312,8 @@
    "unlocks": [
     "m5"
    ],
-   "solo": true
+   "solo": true,
+   "music": "mire"
   },
   {
    "id": "m5",
@@ -3766,7 +3775,8 @@
       }
      ]
     }
-   ]
+   ],
+   "music": "rot"
   },
   {
    "id": "v1roots",
@@ -4107,7 +4117,8 @@
    "num": 12,
    "unlocks": [
     "v1road"
-   ]
+   ],
+   "music": "rot"
   },
   {
    "id": "v1road",
@@ -4456,7 +4467,8 @@
    "num": 13,
    "unlocks": [
     "v2compact"
-   ]
+   ],
+   "music": "march"
   },
   {
    "id": "v2compact",
@@ -4821,7 +4833,8 @@
    "num": 14,
    "unlocks": [
     "m6"
-   ]
+   ],
+   "music": "march"
   },
   {
    "id": "m6",
@@ -5170,7 +5183,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "forge"
   },
   {
    "id": "m7",
@@ -5590,7 +5604,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "highland"
   },
   {
    "id": "v2terms",
@@ -5938,7 +5953,8 @@
    "num": 17,
    "unlocks": [
     "m8"
-   ]
+   ],
+   "music": "haven"
   },
   {
    "id": "m8",
@@ -6283,7 +6299,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "tide"
   },
   {
    "id": "v2tide",
@@ -6626,7 +6643,8 @@
    "num": 19,
    "unlocks": [
     "m9"
-   ]
+   ],
+   "music": "tide"
   },
   {
    "id": "m9",
@@ -6875,7 +6893,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "common"
   },
   {
    "id": "v2doors",
@@ -7198,7 +7217,8 @@
    "num": 21,
    "unlocks": [
     "v2summit"
-   ]
+   ],
+   "music": "haven"
   },
   {
    "id": "v2summit",
@@ -7553,7 +7573,8 @@
    "num": 22,
    "unlocks": [
     "m10"
-   ]
+   ],
+   "music": "rot"
   },
   {
    "id": "m10",
@@ -7970,7 +7991,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "archive"
   },
   {
    "id": "v3forget",
@@ -8312,7 +8334,8 @@
    "num": 24,
    "unlocks": [
     "v3barricade"
-   ]
+   ],
+   "music": "still"
   },
   {
    "id": "v3barricade",
@@ -8627,7 +8650,8 @@
    "num": 25,
    "unlocks": [
     "v3eggs"
-   ]
+   ],
+   "music": "march"
   },
   {
    "id": "v3eggs",
@@ -8964,7 +8988,8 @@
    "num": 26,
    "unlocks": [
     "v3rekindle"
-   ]
+   ],
+   "music": "mire"
   },
   {
    "id": "v3rekindle",
@@ -9292,7 +9317,8 @@
    "num": 27,
    "unlocks": [
     "v3pack"
-   ]
+   ],
+   "music": "forge"
   },
   {
    "id": "v3pack",
@@ -9607,7 +9633,8 @@
    "num": 28,
    "unlocks": [
     "v3names"
-   ]
+   ],
+   "music": "highland"
   },
   {
    "id": "v3names",
@@ -9887,7 +9914,8 @@
    "num": 29,
    "unlocks": [
     "m11"
-   ]
+   ],
+   "music": "highland"
   },
   {
    "id": "m11",
@@ -10319,7 +10347,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "still"
   },
   {
    "id": "v3purge",
@@ -10656,7 +10685,8 @@
    "unlocks": [
     "v3ascent"
    ],
-   "solo": true
+   "solo": true,
+   "music": "still"
   },
   {
    "id": "v3ascent",
@@ -11017,7 +11047,8 @@
    "num": 32,
    "unlocks": [
     "m12"
-   ]
+   ],
+   "music": "still"
   },
   {
    "id": "m12",
@@ -11316,7 +11347,8 @@
      ],
      "delay": 2.5
     }
-   ]
+   ],
+   "music": "archive"
   }
  ],
  "ORDER": [

@@ -47,6 +47,7 @@ var enemy_hp_mul := 1.0
 var over := false
 var won := false
 var story_mode := false
+var _calm_t := 0.0
 var skip_intro := false
 var paused := false
 
@@ -102,8 +103,12 @@ func _ready() -> void:
 		if b.owner != "neutral":
 			_spawn_keeper(b)
 	mission_script = MissionScript.new(self, mission.get("script", []))
-	Music.set_theme(mission.get("music", mission.get("id", "m1")))
-	Music.set_state("explore")
+	Music.state = ""
+	Music.theme = mission.get("music", "common")
+	Music.duck(0.0)
+	# with an opening scene, the scene picks the music; without one, go straight to the field theme
+	if photo != "" or skip_intro or GameData.scene(mission.get("intro", [])).is_empty():
+		Music.set_state("explore")
 	hud.set_hero(cdef)
 	if mission.has("start_title"):
 		hud.banner(mission.title, "")
@@ -1393,7 +1398,12 @@ func _music(_dt: float) -> void:
 			threat += 3.0 if t.kind in ["officer", "boss"] else 1.0
 	Music.set_intensity(clampf(threat / 14.0, 0.0, 1.0) + (0.4 if active_boss else 0.0))
 	if active_boss == null and Music.state in ["explore", "battle"]:
-		Music.set_state("battle" if threat > 4.0 else ("explore" if threat < 1.0 and mission_script.t > 5.0 else Music.state))
+		# into battle at once, back to the field only after the fighting has been over for a while
+		_calm_t = _calm_t + get_physics_process_delta_time() if threat < 1.0 else 0.0
+		if threat > 4.0:
+			Music.set_state("battle")
+		elif _calm_t > 9.0 and mission_script.t > 5.0:
+			Music.set_state("explore")
 
 # ---------------------------------------------------------------- player
 func _unhandled_input(e: InputEvent) -> void:

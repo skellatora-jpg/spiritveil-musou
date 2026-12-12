@@ -39,12 +39,16 @@ func _ready() -> void:
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
-	var bg := TextureRect.new()
-	bg.texture = load("res://assets/art/cover_vol1.jpg")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	root.add_child(bg)
+	# two layers that take turns, so the paintings drift and dissolve along with the main theme
+	for i in 2:
+		var bg := TextureRect.new()
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.modulate.a = 1.0 if i == 0 else 0.0
+		root.add_child(bg)
+		_bgs.append(bg)
+	_bgs[0].texture = load("res://assets/art/" + SLIDES[0] + ".jpg")
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0.03, 0.02, 0.06, 0.62)
@@ -55,10 +59,92 @@ func _ready() -> void:
 	pages["campaign"] = _campaign_page()
 	pages["camp"] = _camp_page()
 	pages["run"] = _run_page()
+	pages["music"] = _music_page()
 	_show("title")
+	_now = _label("", 18, Color(1, 0.9, 0.95, 0.9))
+	_now.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_now.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_now.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_now.custom_minimum_size = Vector2(300, 0)
+	_now.position = Vector2(-340, -50)
+	root.add_child(_now)
+	Music.track_changed.connect(func(t): _now.text = "Now playing: " + t)
+	Music.duck(0.0)
 	Music.set_theme("common")
 	Music.set_state("menu")
+	if Music.title_of(Music.track_for("menu")) != "":
+		_now.text = "Now playing: " + Music.title_of(Music.track_for("menu"))
 	_load_settings()
+
+const SLIDES := ["cover_vol1", "kaede", "rovan", "gwynir", "rhyza", "cover_vol2", "brom", "orphion", "nymra", "cover_vol3", "aureon", "map_nareth"]
+var _bgs: Array[TextureRect] = []
+var _slide := 0
+var _slide_t := 0.0
+var _now: Label
+
+func _slideshow(dt: float) -> void:
+	_slide_t += dt
+	var front := _bgs[_slide % 2]
+	# a slow push in on whichever painting is up
+	front.pivot_offset = front.size * 0.5
+	front.scale = Vector2.ONE * (1.03 + 0.05 * clampf(_slide_t / 14.0, 0.0, 1.0))
+	if _slide_t >= 14.0:
+		_slide_t = 0.0
+		_slide += 1
+		var nxt := _bgs[_slide % 2]
+		nxt.texture = load("res://assets/art/" + SLIDES[_slide % SLIDES.size()] + ".jpg")
+		nxt.scale = Vector2.ONE * 1.03
+		root.move_child(nxt, 1)
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(nxt, "modulate:a", 1.0, 2.5)
+		tw.tween_property(front, "modulate:a", 0.0, 2.5)
+
+# ---------------------------------------------------------------- music room
+func _music_page() -> Control:
+	var page := Control.new()
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.add_child(page)
+	var head := _label("Music Room", 46, Color("#fff0f6"))
+	head.position = Vector2(110, 50)
+	page.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(110, 120)
+	scroll.size = Vector2(1100, 820)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	scroll.add_child(box)
+	var order: Array = []
+	if FileAccess.file_exists("res://data/soundtrack.json"):
+		order = JSON.parse_string(FileAccess.get_file_as_string("res://data/soundtrack.json")).get("ORDER", [])
+	var n := 0
+	for f in order:
+		if not ResourceLoader.exists("res://assets/music/%s.mp3" % f):
+			continue
+		n += 1
+		var info: Dictionary = Music.tracks.get(f, {})
+		var b := Button.new()
+		b.text = "%02d   %s      %s" % [n, info.get("title", f), info.get("where", "")]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(1060, 46)
+		b.add_theme_font_size_override("font_size", 20)
+		var file: String = f
+		b.pressed.connect(func(): Music.play_file(file))
+		box.add_child(b)
+	if n == 0:
+		box.add_child(_label("No music has been added to this build yet.", 22, Color(1, 1, 1, 0.7)))
+	var back := _button("Back", func():
+		Music.state = ""
+		Music.set_state("menu")
+		_show("title"))
+	back.custom_minimum_size = Vector2(200, 54)
+	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	back.position = Vector2(110, -90)
+	page.add_child(back)
+	return page
 
 func _label(text: String, size: int, col := Color.WHITE) -> Label:
 	var l := Label.new()
@@ -117,6 +203,7 @@ func _title_page() -> Control:
 		_open_campaign()))
 	v.add_child(_button("Veilstorm Run", func(): open_run()))
 	v.add_child(_button("Camp", func(): _open_camp()))
+	v.add_child(_button("Music Room", func(): _show("music")))
 	v.add_child(_button("Settings", func(): _show("settings")))
 	v.add_child(_button("Quit", func(): get_tree().quit()))
 	var foot := _label("Based on the Spiritveil novels by Stephen M Marsh", 18, Color(1, 1, 1, 0.6))
@@ -347,6 +434,8 @@ func _spin_to(i: int) -> void:
 	_pick(ROSTER[i])
 
 func _process(dt: float) -> void:
+	if not _bgs.is_empty():
+		_slideshow(dt)
 	if pages.is_empty() or not pages.select.visible:
 		return
 	var n := ROSTER.size()
@@ -631,7 +720,7 @@ func _settings_page() -> Control:
 	mv.max_value = 1.0
 	mv.step = 0.05
 	mv.custom_minimum_size = Vector2(420, 32)
-	mv.value_changed.connect(func(x): GameData.settings.music_volume = x; Music.set_theme(Music.theme); _save_settings())
+	mv.value_changed.connect(func(x): GameData.settings.music_volume = x; Music.refresh_volume(); _save_settings())
 	v.add_child(_row("Music volume", mv))
 	v.set_meta("music", mv)
 	var sh := HSlider.new()

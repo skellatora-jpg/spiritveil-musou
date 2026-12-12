@@ -181,6 +181,8 @@ func _process(dt: float) -> void:
 			title.mode = "free"
 			title._open_select()
 			title._pick(args.get("pick", "rovan"))
+		if _frames == 2 and args.get("menu-page", "") == "music":
+			title._show("music")
 		if _frames == 2 and args.get("menu-page", "") == "camp":
 			title._open_camp()
 		if _frames == 2 and args.get("menu-page", "") == "run":

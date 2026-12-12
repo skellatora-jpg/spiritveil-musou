@@ -2,6 +2,9 @@
  "SCENES": {
   "m1_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -80,6 +83,9 @@
     "bgOff": true
    },
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -101,6 +107,9 @@
    },
    {
     "narrate": "The storm came down over the grave-hills without any thunder at all. Just light, and then the dead."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -198,6 +207,9 @@
   ],
   "m1_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -270,6 +282,9 @@
   ],
   "v1bell_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -294,6 +309,9 @@
    },
    {
     "narrate": "Somebody had already moved in. She smelled of smoke and she was stacking the dead like firewood."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -404,6 +422,9 @@
   ],
   "v1bell_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -463,6 +484,9 @@
   ],
   "m2_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -487,6 +511,9 @@
    },
    {
     "narrate": "Now the grave-iron of the Fanghold Cairns is being sold off by the cartload."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -597,6 +624,9 @@
   ],
   "m2_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -669,6 +699,9 @@
   ],
   "v1witness_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -693,6 +726,9 @@
    },
    {
     "narrate": "Old Harl the cooper sat in the mud all day and couldn't say why he'd ever made barrels."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -803,6 +839,9 @@
   ],
   "v1witness_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -862,6 +901,9 @@
   ],
   "m3_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -883,6 +925,9 @@
    },
    {
     "narrate": "Haven had built a toll on the Pilgrim Road. You could pay it in coin, or in memories. Most people had no coin."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -993,6 +1038,9 @@
   ],
   "m3_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -1052,6 +1100,9 @@
   ],
   "v1teeth_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1076,6 +1127,9 @@
    },
    {
     "narrate": "On the far bank, under a banner of a moth on a serrated blade, someone had set up a table made from an old door."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -1186,6 +1240,9 @@
   ],
   "v1teeth_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -1245,6 +1302,9 @@
   ],
   "v1arches_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1269,6 +1329,9 @@
    },
    {
     "narrate": "Under the Fourth Arch, behind a dye-works and a fake merchant house, Haven keeps names."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -1366,6 +1429,9 @@
   ],
   "v1arches_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -1425,6 +1491,9 @@
   ],
   "v1lantern_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1449,6 +1518,9 @@
    },
    {
     "narrate": "If you see the third, Maura Mournreed is taking visitors."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -1559,6 +1631,9 @@
   ],
   "v1lantern_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -1618,6 +1693,9 @@
   ],
   "m4_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1642,6 +1720,9 @@
    },
    {
     "narrate": "The Web-Court of Queen Nymra Vesper trades in Last Words. She has been watching the party since Sere."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -1726,6 +1807,9 @@
   ],
   "m4_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -1798,6 +1882,9 @@
   ],
   "v1ember_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1822,6 +1909,9 @@
    },
    {
     "narrate": "One night she took a village apart for Haven because they told her it was sick. It wasn't. She has been paying for it ever since. She calls it her Ember Debt."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -1892,6 +1982,9 @@
    }
   ],
   "v1ember_out": [
+   {
+    "music": "story"
+   },
    {
     "camOn": "player",
     "dist": 3.6,
@@ -1965,6 +2058,9 @@
   ],
   "m5_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -1989,6 +2085,9 @@
    },
    {
     "narrate": "Vilebloom, the Thorned Saint, was planting her garden. Bellfort of Sere was the first thing in her way."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -2086,6 +2185,9 @@
   ],
   "m5_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -2145,6 +2247,9 @@
   ],
   "v1roots_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -2169,6 +2274,9 @@
    },
    {
     "narrate": "Kaede put her hand on it and said the second law out loud, and it opened."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -2266,6 +2374,9 @@
   ],
   "v1roots_mother": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 2.6,
     "h": 1.5,
@@ -2360,6 +2471,9 @@
   ],
   "v1roots_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -2432,6 +2546,9 @@
   ],
   "v1road_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -2456,6 +2573,9 @@
    },
    {
     "narrate": "Somewhere in the storm, the dead had been waiting a long time for somebody to talk to."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -2566,6 +2686,9 @@
   ],
   "v1road_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -2636,6 +2759,9 @@
   ],
   "v2compact_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -2660,6 +2786,9 @@
    },
    {
     "narrate": "Kaede wasn't a ward-guard any more. She was something new, and nobody had a word for it yet."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -2757,6 +2886,9 @@
   ],
   "v2compact_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -2816,6 +2948,9 @@
   ],
   "m6_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -2840,6 +2975,9 @@
    },
    {
     "narrate": "Brom Gravenchant was a judge in Karthan once. He came home to find the mines were no longer digging ore. They were digging the Choir."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -2950,6 +3088,9 @@
   ],
   "m6_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3009,6 +3150,9 @@
   ],
   "m7_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3033,6 +3177,9 @@
    },
    {
     "narrate": "At the Fanghold Cairns, the clans were going to vote. Haven had brought bread. Rovan had brought witnesses."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -3130,6 +3277,9 @@
   ],
   "m7_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3202,6 +3352,9 @@
   ],
   "v2terms_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3226,6 +3379,9 @@
    },
    {
     "narrate": "Outside, a Synod procession was coming down the Exchange with cages on its carts."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -3323,6 +3479,9 @@
   ],
   "v2terms_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3395,6 +3554,9 @@
   ],
   "m8_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3419,6 +3581,9 @@
    },
    {
     "narrate": "The party crossed it on a stolen ferry, with a defrocked Saint sitting at the back."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -3529,6 +3694,9 @@
   ],
   "m8_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3588,6 +3756,9 @@
   ],
   "v2tide_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3612,6 +3783,9 @@
    },
    {
     "narrate": "Orphion IX, Sovereign of the Mirror Tide, Keeper of the Unspoken Currents, He Who Does Not Need to Blink, wanted a treaty. A very long one."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -3709,6 +3883,9 @@
   ],
   "v2tide_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3781,6 +3958,9 @@
   ],
   "m9_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3805,6 +3985,9 @@
    },
    {
     "narrate": "A man in an iridescent coat was already sitting on their crates."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -3915,6 +4098,9 @@
   ],
   "m9_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -3974,6 +4160,9 @@
   ],
   "v2doors_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -3998,6 +4187,9 @@
    },
    {
     "narrate": "Oakhaven had already signed. Nobody had fired a shot."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -4095,6 +4287,9 @@
   ],
   "v2doors_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -4154,6 +4349,9 @@
   ],
   "v2summit_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -4178,6 +4376,9 @@
    },
    {
     "narrate": "The pavilion stood between Bellfort's ruins and the grave-hills. Neutral ground, they called it."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -4275,6 +4476,9 @@
   ],
   "v2summit_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -4334,6 +4538,9 @@
   ],
   "m10_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -4358,6 +4565,9 @@
    },
    {
     "narrate": "It is the place where the two worlds breathe into each other. The old books called it the Reciprocal Breath."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -4455,6 +4665,9 @@
   ],
   "m10_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -4528,6 +4741,9 @@
   ],
   "v3forget_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -4552,6 +4768,9 @@
    },
    {
     "narrate": "First people forgot what they owed. Then the arguments. Then the people they loved. The names went last."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -4649,6 +4868,9 @@
   ],
   "v3forget_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -4708,6 +4930,9 @@
   ],
   "v3barricade_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -4729,6 +4954,9 @@
    },
    {
     "narrate": "The mud of the March had declared war on the Mothknife Company, and it was winning. Four hundred civilians. One bridge. Bog-onions for dinner again."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -4826,6 +5054,9 @@
   ],
   "v3barricade_gully": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.4,
     "h": 1.7,
@@ -4880,6 +5111,9 @@
    }
   ],
   "v3barricade_out": [
+   {
+    "music": "story"
+   },
    {
     "camOn": "player",
     "dist": 3.6,
@@ -4940,6 +5174,9 @@
   ],
   "v3eggs_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -4964,6 +5201,9 @@
    },
    {
     "narrate": "Queen Nymra rose out of the black water herself, which she had never done in front of anyone."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5061,6 +5301,9 @@
   ],
   "v3eggs_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -5133,6 +5376,9 @@
   ],
   "v3rekindle_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -5157,6 +5403,9 @@
    },
    {
     "narrate": "The Primary Forge had been beating wrong for three days. Ever since the Stillness reached the Deeps."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5267,6 +5516,9 @@
   ],
   "v3rekindle_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -5313,6 +5565,9 @@
   ],
   "v3pack_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -5337,6 +5592,9 @@
    },
    {
     "narrate": "The wolf-spirit in Rovan's bones was whimpering. It couldn't find a scent. The world was losing its smell."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5434,6 +5692,9 @@
   ],
   "v3pack_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -5493,6 +5754,9 @@
   ],
   "v3names_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -5517,6 +5781,9 @@
    },
    {
     "narrate": "Under the aurora, the ice hums. Gwynir calls it veilglass. Mossbit calls it shiny."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5640,6 +5907,9 @@
   ],
   "v3names_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -5699,6 +5969,9 @@
   ],
   "m11_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -5723,6 +5996,9 @@
    },
    {
     "narrate": "Behind Rovan came everyone. Direfen shield-packs, Sable silks, Karthan rail-tanks hissing steam, and a sea of violet slime that refused to be called a resource."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5820,6 +6096,9 @@
   ],
   "m11_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -5879,6 +6158,9 @@
   ],
   "v3purge_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -5903,6 +6185,9 @@
    },
    {
     "narrate": "In this world of the Great Stillness, anger was the only thing that still felt like oxygen."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -5987,6 +6272,9 @@
   ],
   "v3purge_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -6046,6 +6334,9 @@
   ],
   "v3ascent_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -6070,6 +6361,9 @@
    },
    {
     "narrate": "Kaede, Rhyza and Gwynir went up into the Archive. Rovan stayed on the road."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -6154,6 +6448,9 @@
   ],
   "v3ascent_out": [
    {
+    "music": "story"
+   },
+   {
     "camOn": "player",
     "dist": 3.6,
     "h": 1.8,
@@ -6200,6 +6497,9 @@
   ],
   "m12_in": [
    {
+    "music": "story"
+   },
+   {
     "fade": "in"
    },
    {
@@ -6224,6 +6524,9 @@
    },
    {
     "narrate": "Millions of souls drifted in the amber well like diamond teardrops, each one a little loop of a happy moment with the beginning and end cut off."
+   },
+   {
+    "music": "explore"
    },
    {
     "bgOff": true
@@ -6320,6 +6623,9 @@
    }
   ],
   "m12_out": [
+   {
+    "music": "story"
+   },
    {
     "camOn": "player",
     "dist": 3.6,
@@ -6436,9 +6742,92 @@
     "narrate": "The road did not end where the map said it should. It just went on."
    },
    {
+    "music": "menu"
+   },
+   {
+    "duck": 0.0
+   },
+   {
     "title": "THE ROAD REMAINS",
-    "sub": "Thank you for playing Spiritveil",
+    "sub": "",
     "dur": 6.0
+   },
+   {
+    "bg": "assets/art/cover_vol3.jpg",
+    "zoom": [
+     1.0,
+     1.15
+    ],
+    "pan": [
+     0.0,
+     0.0
+    ],
+    "dur": 200
+   },
+   {
+    "credits": [
+     "#Spiritveil",
+     "Musou of the Open Sky",
+     "",
+     "#From the novels",
+     "Petals at the Broken Gate",
+     "Crown of the Mirror Tide",
+     "The Last Open Sky",
+     "by Stephen M Marsh",
+     "",
+     "#The Waykeepers",
+     "Kaede Vale",
+     "Rovan Direfang",
+     "Gwynir Sablehorn and Mossbit",
+     "Rhyza Emberveil",
+     "Brom Gravenchant",
+     "Elias Mercer",
+     "Maura and Choirboy",
+     "",
+     "#The Mothknife Company",
+     "Tess Rooke",
+     "Pip",
+     "Edda",
+     "Brother Milt",
+     "Gully",
+     "",
+     "#Music",
+     "The Road Remains",
+     "Her Pink Ribbon",
+     "Before the Horns",
+     "Waykeepers",
+     "Saint of the Measured Hand",
+     "Names Counted",
+     "The Lantern Went Out",
+     "Grave-Hills at Dusk",
+     "Petals Against the Storm",
+     "The Fanghold Cairns",
+     "Direfang",
+     "Third Lantern",
+     "The Web-Court",
+     "Road Tax of Saints",
+     "The Great Stillness",
+     "Bellfort Under Bloom",
+     "The Thorned Saint",
+     "Gravenchant Underload",
+     "Crown-Reef Rising",
+     "The Choir Below",
+     "Nothing Crosses Unchanged",
+     "Songs made with Suno",
+     "",
+     "#Made with",
+     "Godot Engine",
+     "Character models made with Meshy",
+     "Universal Animation Library by Quaternius",
+     "",
+     "#For everyone who was counted",
+     "",
+     "The dead remember the living.",
+     "",
+     "",
+     "Thank you for playing."
+    ],
+    "dur": 150
    },
    {
     "bgOff": true

@@ -192,6 +192,9 @@ func _type_and_wait(l: Label, s: String) -> void:
 
 func play(cmds: Array) -> void:
 	_letterbox(true)
+	# scenes sit under the voices, and go back to whatever the battle was playing afterwards
+	var music_before: String = Music.state
+	Music.duck(0.55)
 	if B:
 		B.cine = true
 	for c in cmds:
@@ -213,6 +216,9 @@ func play(cmds: Array) -> void:
 	if B:
 		B.cine = false
 		B.cine_cam = {}
+	Music.duck(0.0)
+	if B and not B.over and music_before != "" and Music.state in ["story", "menu"]:
+		Music.set_state(music_before if music_before != "story" else "explore")
 	await get_tree().create_timer(0.45 if not auto else 0.01).timeout
 	done.emit()
 	queue_free()
@@ -283,6 +289,39 @@ func _run(c: Dictionary) -> void:
 	if c.has("wait"):
 		await _wait(float(c.wait))
 
+## A slow roll of centred lines over whatever is on screen. A line starting with # is a heading.
+func _credits(lines: Array, dur: float) -> void:
+	box.visible = false
+	narr.text = ""
+	var holder := VBoxContainer.new()
+	holder.alignment = BoxContainer.ALIGNMENT_BEGIN
+	holder.add_theme_constant_override("separation", 10)
+	holder.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	root.add_child(holder)
+	for ln in lines:
+		var t := str(ln)
+		var head := t.begins_with("#")
+		var l := _label(40 if head else 26, Color("#ffc8dc") if head else Color(0.95, 0.95, 0.98))
+		l.text = t.trim_prefix("#").strip_edges()
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(0, 70 if head else 0)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		holder.add_child(l)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var h: float = get_viewport().get_visible_rect().size.y
+	var total: float = holder.size.y + h
+	holder.position.y = h
+	var t0 := 0.0
+	if auto:
+		dur = 0.05
+	while t0 < dur and not _skip:
+		var dt := get_process_delta_time()
+		t0 += dt * (4.0 if Input.is_action_pressed("ui_accept") else 1.0)
+		holder.position.y = h - total * (t0 / dur)
+		await get_tree().process_frame
+	holder.queue_free()
+
 func _unit_for(tag: String):
 	if B == null:
 		return null
@@ -344,6 +383,10 @@ func _battle_cmd(c: Dictionary) -> void:
 		tw.tween_property(fader, "color:a", 0.0, 0.5)
 	if c.has("music"):
 		Music.set_state(str(c.music))
+	if c.has("duck"):
+		Music.duck(float(c.duck))
+	if c.has("credits"):
+		await _credits(c.credits, float(c.get("dur", 40.0)))
 	if c.has("sfx"):
 		B.sfx(str(c.sfx), 1.0, null)
 

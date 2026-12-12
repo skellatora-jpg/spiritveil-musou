@@ -737,3 +737,16 @@ for m in M:
     # these two are about Rhyza going in alone; her friends turn up part way through, in the script
     if m['id'] in ('v1ember', 'v3purge'):
         m['solo'] = True
+
+# which soundtrack each mission plays (files are assets/music/<theme>_<cue>.mp3; missing cues fall back to common)
+MUSIC = {'march': ['v1bell', 'v1road', 'v2compact', 'v3barricade'],
+         'highland': ['m2', 'v1teeth', 'm7', 'v3pack', 'v3names'],
+         'mire': ['v1witness', 'v1lantern', 'm4', 'v1ember', 'v3eggs'],
+         'haven': ['m3', 'v1arches', 'v2terms', 'v2doors'],
+         'still': ['v3forget', 'v3purge', 'm11', 'v3ascent'],
+         'rot': ['m5', 'v1roots', 'v2summit'], 'forge': ['m6', 'v3rekindle'], 'tide': ['m8', 'v2tide'],
+         'archive': ['m10', 'm12'], 'common': ['m9']}
+for m in M:
+    for th, ids in MUSIC.items():
+        if m['id'] in ids:
+            m['music'] = th

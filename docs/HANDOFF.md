@@ -205,3 +205,15 @@ cutscenes on a real GPU.
   (petals, flames and embers, ice shards, claw marks, forge sparks, gold motes and so on). Shapes are drawn in code.
 - **Also.** Esc now pauses properly and shows the controls. Enter after a story win goes to the next chapter.
   Allied troops wear rose so they can't be mistaken for Haven. KO counter and toasts no longer run off the screen.
+
+## Session 6: the soundtrack (12 Dec 2026)
+
+- 22 tracks made with Suno (v6) are in `godot/assets/music/<theme>_<cue>.mp3`, levelled to -16 LUFS with
+  `tools/master_music.py`-style ffmpeg passes. `data/soundtrack.json` names them.
+- Missions carry a `music` theme (`MUSIC` table at the end of `tools/campaign_more.py`). A missing cue falls back to
+  `common_*`; `ALIAS` in `music_director.gd` lets cues share a recording.
+- Scenes start on the story track and hand over to the field theme when the camera drops to the ground. Music ducks
+  under dialogue. The field theme resumes where it left off, and only returns after nine seconds of calm.
+- The final outro switches to the main theme and rolls credits (`credits` cutscene command).
+- Title screen: drifting art slideshow, "Now playing" line, Music Room page.
+- The old ACE-Step cue list (`data/music_cues.json`, `tools/make_music.py`) is no longer what the game uses.

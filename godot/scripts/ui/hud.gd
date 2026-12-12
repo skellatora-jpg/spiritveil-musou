@@ -37,8 +37,27 @@ func _init(battle) -> void:
 	B = battle
 	layer = 5
 
+var now_lbl: Label
+
+func _now_playing(title: String) -> void:
+	if now_lbl == null:
+		now_lbl = _label(18, Color(1, 0.9, 0.95, 0.95), 4)
+		now_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		now_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		now_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		now_lbl.position = Vector2(-330, -40)
+		now_lbl.custom_minimum_size = Vector2(300, 0)
+		root.add_child(now_lbl)
+	now_lbl.text = "Now playing: " + title
+	now_lbl.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(now_lbl, "modulate:a", 1.0, 0.6)
+	tw.tween_interval(5.0)
+	tw.tween_property(now_lbl, "modulate:a", 0.0, 1.5)
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Music.track_changed.connect(_now_playing)
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE

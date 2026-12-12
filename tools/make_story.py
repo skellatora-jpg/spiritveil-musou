@@ -54,9 +54,9 @@ OFF = {'bgOff': True}
 
 def intro(mid, art, head, sub, narration, lines, act=('talk', 'arms_folded', 'no', 'yes'), stride=6):
     """Painting and narration first, then down onto the field with the hero walking in and talking."""
-    sc = [{'fade': 'in'}, bg(art), title(head, sub)]
+    sc = [{'music': 'story'}, {'fade': 'in'}, bg(art), title(head, sub)]
     sc += [nar(n) for n in narration]
-    sc += [OFF, cam(dist=5.0, h=2.2, yaw=2.6, orbit=40, dur=16, lookH=1.2), walk(mid, stride), wait(1.2),
+    sc += [{'music': 'explore'}, OFF, cam(dist=5.0, h=2.2, yaw=2.6, orbit=40, dur=16, lookH=1.2), walk(mid, stride), wait(1.2),
            cam(dist=3.0, h=1.65, yaw=0.45, orbit=14, dur=14, lookH=1.35)]
     for i, (who, text, mood) in enumerate(lines):
         sc.append(anim(act[i % len(act)]))
@@ -66,7 +66,7 @@ def intro(mid, art, head, sub, narration, lines, act=('talk', 'arms_folded', 'no
     S[mid + '_in'] = sc
 
 def outro(mid, lines, art=None, narration=(), act=('yes', 'talk', 'arms_folded')):
-    sc = [cam(dist=3.6, h=1.8, yaw=0.9, orbit=30, dur=14, lookH=1.3), anim('call_out'), wait(1.0)]
+    sc = [{'music': 'story'}, cam(dist=3.6, h=1.8, yaw=0.9, orbit=30, dur=14, lookH=1.3), anim('call_out'), wait(1.0)]
     for i, (who, text, mood) in enumerate(lines):
         sc.append(anim(act[i % len(act)]))
         sc.append(say(who, text, mood))
@@ -79,6 +79,7 @@ def outro(mid, lines, art=None, narration=(), act=('yes', 'talk', 'arms_folded')
 
 # ================================================================ PROLOGUE (played before the first mission)
 PROLOGUE = [
+    {'music': 'story'},
     {'fade': 'in'},
     bg('map_nareth', dur=26, z=(1.25, 1.0), pan=(0.04, -0.03)),
     title('SPIRITVEIL', 'Volume I: Petals at the Broken Gate', 4.0),
@@ -235,6 +236,7 @@ intro('v1roots', 'vilebloom', 'The Saint in the Roots', 'Beneath the Chapel',
        ('kaede', "Then we shut it down.", 'calm')],
       act=('cast', 'talk', 'no'))
 S['v1roots_mother'] = [
+    {'music': 'story'},
     cam(dist=2.6, h=1.5, yaw=0.2, orbit=10, dur=16, lookH=1.2), anim('interact'),
     nar("On the courier's desk there is a ledger in handwriting Kaede knows from the back of her only photograph. Next to it, a brass box with glowing glass tubes, tied with a pink ribbon."),
     nar("The label says: For Kaede. When the gate finally breaks."),
@@ -410,6 +412,7 @@ intro('v3barricade', 'mothknives', 'The Quiet Barricade', 'The Thornward March',
        ('Gully', "It's a marsh-warbler, ma'am. Listen. That's a real one. The music up there's the lie.", 'calm'),
        ('tess', "The Stillness hates complexity. So we stay complicated. Move.", 'calm')])
 S['v3barricade_gully'] = [
+    {'music': 'story'},
     cam(dist=3.4, h=1.7, yaw=1.2, orbit=20, dur=14, lookH=1.2),
     say('pip', "Captain! They're herding the stragglers into the white!", 'worried'),
     say('Gully', "I've got the toolbox, Cap'n. And a spare bootlace.", 'calm'),
@@ -508,7 +511,25 @@ intro('m12', 'aureon', 'Aureon Unblinking', 'The Luminous Archive',
        ('gwynir', "Torin of the Fanghold. I knew Torin. He was the loudest man in the Fanghold. This summary doesn't even mention his voice.", 'angry'),
        ('kaede', "We're not here to optimise anything. We're here to bring back the noise.", 'calm'),
        ('rhyza', "And if anybody starts singing hymns they didn't learn in the seminary, Milt hits them with the ladle.", 'calm')])
+CREDITS = [
+    '#Spiritveil', 'Musou of the Open Sky', '',
+    '#From the novels', 'Petals at the Broken Gate', 'Crown of the Mirror Tide', 'The Last Open Sky', 'by Stephen M Marsh', '',
+    '#The Waykeepers', 'Kaede Vale', 'Rovan Direfang', 'Gwynir Sablehorn and Mossbit', 'Rhyza Emberveil',
+    'Brom Gravenchant', 'Elias Mercer', 'Maura and Choirboy', '',
+    '#The Mothknife Company', 'Tess Rooke', 'Pip', 'Edda', 'Brother Milt', 'Gully', '',
+    '#Music', 'The Road Remains', 'Her Pink Ribbon', 'Before the Horns', 'Waykeepers',
+    'Saint of the Measured Hand', 'Names Counted', 'The Lantern Went Out', 'Grave-Hills at Dusk',
+    'Petals Against the Storm', 'The Fanghold Cairns', 'Direfang', 'Third Lantern', 'The Web-Court',
+    'Road Tax of Saints', 'The Great Stillness', 'Bellfort Under Bloom', 'The Thorned Saint',
+    'Gravenchant Underload', 'Crown-Reef Rising', 'The Choir Below', 'Nothing Crosses Unchanged',
+    'Songs made with Suno', '',
+    '#Made with', 'Godot Engine', 'Character models made with Meshy',
+    'Universal Animation Library by Quaternius', '',
+    '#For everyone who was counted', '', 'The dead remember the living.', '', '', 'Thank you for playing.',
+]
+
 S['m12_out'] = [
+    {'music': 'story'},
     cam(dist=3.6, h=1.8, yaw=0.9, orbit=36, dur=20, lookH=1.3), anim('call_out'), wait(1.0),
     say('Aureon', "I was created to protect. I was the solution.", 'worried'),
     say('kaede', "Then you forgot the first law. Nothing crosses unchanged. Not even you.", 'calm'),
@@ -526,7 +547,10 @@ S['m12_out'] = [
     say('kaede', "A reminder. Even the best solutions come with a price.", 'calm'),
     say('rhyza', "As long as it's not cheese. A good cheese is hard to find these days.", 'calm'),
     nar("The road did not end where the map said it should. It just went on."),
-    title('THE ROAD REMAINS', 'Thank you for playing Spiritveil', 6.0),
+    {'music': 'menu'}, {'duck': 0.0},
+    title('THE ROAD REMAINS', '', 6.0),
+    bg('cover_vol3', dur=200, z=(1.0, 1.15)),
+    {'credits': CREDITS, 'dur': 150},
     OFF,
 ]
 
