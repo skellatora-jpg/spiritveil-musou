@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbfxpr1rd4iqu"
-path="res://.godot/imported/nymra_texture_0.png-83cfa77f128f8dcafa2efbc5b5fe1c74.ctex"
+path.s3tc="res://.godot/imported/nymra_texture_0.png-83cfa77f128f8dcafa2efbc5b5fe1c74.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "30178491c499c16afcbb1765f9de92aa"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/nymra/nymra_texture_0.png"
-dest_files=["res://.godot/imported/nymra_texture_0.png-83cfa77f128f8dcafa2efbc5b5fe1c74.ctex"]
+dest_files=["res://.godot/imported/nymra_texture_0.png-83cfa77f128f8dcafa2efbc5b5fe1c74.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

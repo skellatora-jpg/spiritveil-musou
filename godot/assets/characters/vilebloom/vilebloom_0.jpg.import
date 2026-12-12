@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctawfcw7rqfvh"
-path="res://.godot/imported/vilebloom_0.jpg-258e37d102f444a04e85a730084aaa2a.ctex"
+path.s3tc="res://.godot/imported/vilebloom_0.jpg-258e37d102f444a04e85a730084aaa2a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e4f1603a90fff4f9364dc91136435466"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/vilebloom/vilebloom_0.jpg"
-dest_files=["res://.godot/imported/vilebloom_0.jpg-258e37d102f444a04e85a730084aaa2a.ctex"]
+dest_files=["res://.godot/imported/vilebloom_0.jpg-258e37d102f444a04e85a730084aaa2a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

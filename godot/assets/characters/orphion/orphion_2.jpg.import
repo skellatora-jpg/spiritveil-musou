@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caoyvkx8evmre"
-path="res://.godot/imported/orphion_2.jpg-f1a4a92c01b897b18d5286a5aac112ac.ctex"
+path.s3tc="res://.godot/imported/orphion_2.jpg-f1a4a92c01b897b18d5286a5aac112ac.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "44742773e1df4e33db8a01b7327774a4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/orphion/orphion_2.jpg"
-dest_files=["res://.godot/imported/orphion_2.jpg-f1a4a92c01b897b18d5286a5aac112ac.ctex"]
+dest_files=["res://.godot/imported/orphion_2.jpg-f1a4a92c01b897b18d5286a5aac112ac.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

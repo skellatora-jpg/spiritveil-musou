@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e0xr0idhb367"
-path="res://.godot/imported/mossbit_0.jpg-c9df555f4e80480eed1a122eb234a96d.ctex"
+path.s3tc="res://.godot/imported/mossbit_0.jpg-c9df555f4e80480eed1a122eb234a96d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "087a05f90bff1c33fd6d7b02b1d58568"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/mossbit/mossbit_0.jpg"
-dest_files=["res://.godot/imported/mossbit_0.jpg-c9df555f4e80480eed1a122eb234a96d.ctex"]
+dest_files=["res://.godot/imported/mossbit_0.jpg-c9df555f4e80480eed1a122eb234a96d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
