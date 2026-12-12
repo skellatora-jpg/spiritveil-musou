@@ -229,7 +229,7 @@ func _attach_hero_model(u: Unit, cid: String, ally := false) -> void:
 	var wpn: Dictionary = look.get("weapon", {})
 	if not wpn.is_empty():
 		var w := Weapons.make(wpn.get("type", "sabre"), GameData.color(wpn.get("color", "#cccccc")), float(wpn.get("glow", 0.0)), float(wpn.get("len", 1.0)))
-		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, -PI * 0.5)), Vector3(0, 0.08, 0.02)))
 		_fit_weapon.call_deferred(m, w)
 
 func _fit_weapon(m: CharModel, w: Node3D) -> void:
@@ -237,6 +237,18 @@ func _fit_weapon(m: CharModel, w: Node3D) -> void:
 		return
 	var parent := w.get_parent() as Node3D
 	Weapons.fit_to_hand(w, parent.global_transform.basis.get_scale().x)
+	# then make it the length that weapon ought to be on a body this size, whatever the rig's units are
+	var want: float = {"sabre": 0.95, "greatsword": 1.7, "spear": 2.3, "hammer": 1.0, "bow": 1.35}.get(str(w.get_meta("wtype", "")), 0.0)
+	if want <= 0.0:
+		return
+	want *= float(w.get_meta("wlen", 1.0)) * m.body_height / 1.75
+	var longest := 0.0
+	for mi in w.find_children("*", "MeshInstance3D", true, false):
+		var gm := mi as MeshInstance3D
+		var sz: Vector3 = (gm.global_transform.basis * gm.get_aabb().size).abs()
+		longest = maxf(longest, maxf(sz.x, maxf(sz.y, sz.z)))
+	if longest > 0.01:
+		w.scale *= clampf(want / longest, 0.3, 6.0)
 
 func _spawn_player() -> void:
 	var s: Array = mission.get("start", [0, 0])
@@ -330,7 +342,7 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 	if wtype != "":
 		var col := Color("#d8e4f4") if faction == "veil" else Color("#b8b8c0")
 		var w := Weapons.make(wtype.trim_suffix("_short").replace("sabre", "blade"), col, 0.6 if faction == "veil" else 0.0, 0.7)
-		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+		m.attach_weapon(w, Transform3D(Basis.from_euler(Vector3(0, 0, -PI * 0.5)), Vector3(0, 0.08, 0.02)))
 		_fit_weapon.call_deferred(m, w)
 
 func count_soldiers() -> int:
@@ -448,7 +460,7 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		PropModel._matte(om, 0.0)
 		if str(cw.get("type", "")) in ["sabre", "spear", "greatsword", "hammer", "bow", "orb"]:
 			var ow := Weapons.make(cw.type, GameData.color(cw.get("color", "#cccccc")), float(cw.get("glow", 0.0)), float(cw.get("len", 1.0)))
-			om.attach_weapon(ow, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+			om.attach_weapon(ow, Transform3D(Basis.from_euler(Vector3(0, 0, -PI * 0.5)), Vector3(0, 0.08, 0.02)))
 			_fit_weapon.call_deferred(om, ow)
 	else:
 		var look: Dictionary = O.get("look", {})
@@ -1917,6 +1929,12 @@ func _photo_camera() -> bool:
 					cam.look_at(ou.pos3() + Vector3(0, 1.0, 0))
 					return true
 			return false
+		"hand":
+			var rt := Vector3(f.z, 0, -f.x)
+			cam.global_position = u.pos3() + f * 2.0 - rt * 1.6 + Vector3(0, 1.3, 0)
+			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
+			cam.fov = 50.0
+			hud.visible = false
 		"croc":
 			var cb: Unit = setpieces.choirboy
 			if cb == null:

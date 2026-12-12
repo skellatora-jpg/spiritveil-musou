@@ -27,7 +27,10 @@ const CLIP_FOR := {
 	"combo": "combo", "attack": "attack", "cast": "special",
 }
 
+var body_height := 1.75
+
 func setup(id: String, height: float, opts := {}) -> void:
+	body_height = height
 	model_id = id
 	var path := "res://assets/characters/%s/%s.glb" % [id, id]
 	var scene: PackedScene = load(path)

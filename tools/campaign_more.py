@@ -80,7 +80,8 @@ mk('v1bell', 1, 'The Bell That Remembers', 'Vol. I, Ch. 2', 'thornward', 'kaede'
     ev('win', {'all': ['officerDefeated:havenLieutenant', 'event:rung']},
        {'complete': 'halen'},
        say('Bellringer', "There. Hear that? Every name. Every one of them heard it.", 'calm'),
-       {'victory': 'The bell rang, and the dead of Sere lay down.'}, delay=2.5)])
+       {'victory': 'The bell rang, and the dead of Sere lay down.'}, delay=2.5)],
+   sets=[{'type': 'tower', 'x': 0, 'z': -69, 's': 0.9}, {'type': 'bell', 'x': 6, 'z': -63}])
 
 mk('v1witness', 1, 'Winter Witness', 'Vol. I, Ch. 4', 'mire', 'gwynir',
    "Oakhaven is still standing, but its people have had their reasons taken. The things that did it come back every night. Tonight a stranger walks out of a white rift.",
@@ -523,7 +524,8 @@ mk('v3forget', 3, 'Cities That Forget', 'Vol. III, Ch. 1 and 10', 'sable', 'orph
        {'complete': 'boats'},
        say('kaede', "A name is a vow you make to the world. Write theirs down. All of them.", 'calm'),
        {'victory': 'The boats leave the Exchange, loud and full.'}, delay=2.0)],
-   escortGoal=[0, -140, 24])
+   escortGoal=[0, -140, 24],
+   sets=[{'type': 'tower', 'x': -100, 'z': 69, 's': 0.9}, {'type': 'bell', 'x': -94, 'z': 63}, {'type': 'tower', 'x': 100, 'z': 69, 's': 0.9}, {'type': 'bell', 'x': 106, 'z': 63}])
 
 mk('v3barricade', 3, 'The Quiet Barricade', 'Vol. III, Ch. 2', 'thornward', 'mothknives',
    "Four hundred people, one bridge over Sunder-Creek, and the Saint's hunters herding stragglers into the white. The Mothknives don't leave anyone. That's the contract.",

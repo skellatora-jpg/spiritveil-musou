@@ -444,6 +444,7 @@ M.append({
            say('kaede', "Both anchors down. The gate's open. Everyone, to the Lens!", 'shout'),
            {'basePush': ['camp', 0, -40]}, obj('lens', 'Break the Earthfall Lens', [0, -150])),
         ev('prime', {'reach': [0, -130, 30]},
+           {'complete': 'lens'},
            boss('lensPrime', 0, -160, [{'troop': 'archiveWarden', 'n': 10, 'x': 0, 'z': -150, 'faction': 'haven'}], hpMul=0.3),
            obj('prime', 'Shatter the Lens Anchor', 'boss:lensPrime')),
         win('lensPrime', 'The Lens is dark.', say('elias', "Everyone breathe. You're all still you. I checked.", 'calm')),

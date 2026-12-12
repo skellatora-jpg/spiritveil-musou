@@ -110,6 +110,8 @@ static func _meshy(type: String, col: Color, glow: float, length_mul: float) -> 
 static func make(type: String, col: Color, glow: float, length_mul := 1.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Weapon"
+	root.set_meta("wtype", type)
+	root.set_meta("wlen", length_mul)
 	if MESHY.has(type):
 		var w := _meshy(type, col, glow, length_mul)
 		if w:

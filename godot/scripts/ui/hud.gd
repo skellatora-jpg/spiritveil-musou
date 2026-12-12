@@ -410,6 +410,11 @@ func combo(n: int) -> void:
 func refresh_objectives() -> void:
 	for c in obj_box.get_children():
 		c.queue_free()
+	var found_current := false
+	var head := _label(15, UIKit.GOLD, 4)
+	head.add_theme_font_override("font", UIKit.display(700))
+	head.text = "OBJECTIVES"
+	obj_box.add_child(head)
 	for o in B.objectives:
 		if o.get("done", false) and not o.get("main", false):
 			continue
@@ -418,10 +423,23 @@ func refresh_objectives() -> void:
 			var p: String = B.mission_script.progress(o.prog)
 			if p != "":
 				txt += "  (" + p + ")"
-		var mark := "[x] " if o.get("done", false) else ("[!] " if o.get("main", false) else "[ ] ")
-		var l := _label(19, Color("#9aa0a8") if o.get("done", false) else (Color("#ffe6a0") if o.get("main", false) else Color("#e0e0e0")), 5)
-		l.text = mark + txt
-		obj_box.add_child(l)
+		# the first main objective still open is the one the waypoint is pointing at: give it the lit diamond
+		var is_done: bool = o.get("done", false)
+		var is_main: bool = o.get("main", false)
+		var current: bool = is_main and not is_done and not found_current
+		if current:
+			found_current = true
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var icon := UIKit.image("ic_check" if is_done else ("node_on" if current else "node"), Vector2(22, 22), Color(1, 1, 1, 0.55) if is_done else Color.WHITE)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		var l := _label(21 if current else 18, Color("#9aa0a8") if is_done else (Color("#fff0c0") if current else (Color("#ffe6a0") if is_main else Color("#e0e0e0"))), 5)
+		if current:
+			l.add_theme_font_override("font", UIKit.body("bold"))
+		l.text = txt + ("" if is_main or is_done else "  (optional)")
+		row.add_child(l)
+		obj_box.add_child(row)
 
 var end_hint := "Enter to play again, Esc for the title screen"
 
@@ -464,6 +482,120 @@ func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	hintl.text = end_hint
 	hintl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hintl)
+
+## The waypoint: a gold diamond over wherever the current objective is, with the distance under it. When the
+## place is off screen it slides to the edge and an arrow points the way. A pillar of light marks the spot in
+## the world itself, so it can be seen over hills.
+var _way: Control
+var _way_arrow: Polygon2D
+var _way_dist: Label
+var _way_t := 0.0
+var _way_tgt = null
+var _beam: MeshInstance3D
+var _beam_ring: MeshInstance3D
+
+func _build_waypoint() -> void:
+	_way = Control.new()
+	_way.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_way.visible = false
+	root.add_child(_way)
+	var d := UIKit.image("node_on", Vector2(46, 46))
+	d.position = Vector2(-23, -23)
+	_way.add_child(d)
+	_way_arrow = Polygon2D.new()
+	_way_arrow.polygon = PackedVector2Array([Vector2(34, 0), Vector2(22, -9), Vector2(22, 9)])
+	_way_arrow.color = UIKit.GOLD_HI
+	_way.add_child(_way_arrow)
+	_way_dist = _label(17, UIKit.GOLD_HI, 5)
+	_way_dist.add_theme_font_override("font", UIKit.body("bold"))
+	_way_dist.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_way_dist.custom_minimum_size = Vector2(120, 0)
+	_way_dist.position = Vector2(-60, 24)
+	_way.add_child(_way_dist)
+	# the pillar of light
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(1.0, 0.86, 0.45, 0.22)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.no_depth_test = false
+	_beam = MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.25
+	cm.bottom_radius = 0.55
+	cm.height = 46.0
+	cm.radial_segments = 10
+	cm.rings = 1
+	_beam.mesh = cm
+	_beam.material_override = mat
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.visible = false
+	B.add_child(_beam)
+	_beam_ring = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 2.2
+	tm.outer_radius = 2.6
+	_beam_ring.mesh = tm
+	var rm: StandardMaterial3D = mat.duplicate()
+	rm.albedo_color = Color(1.0, 0.86, 0.45, 0.6)
+	_beam_ring.material_override = rm
+	_beam_ring.scale.y = 0.12
+	_beam_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam_ring.visible = false
+	B.add_child(_beam_ring)
+
+func _tick_waypoint(dt: float) -> void:
+	if _way == null:
+		_build_waypoint()
+	_way_t -= dt
+	if _way_t <= 0.0:
+		_way_t = 0.2
+		_way_tgt = B.objective_target() if not B.over else null
+	var p: Unit = B.player
+	if _way_tgt == null or p == null or B.photo != "":
+		_way.visible = false
+		_beam.visible = false
+		_beam_ring.visible = false
+		return
+	var tgt: Vector2 = _way_tgt
+	var dist := p.pos.distance_to(tgt)
+	var gy: float = B.world.height_at(tgt.x, tgt.y)
+	var close := dist < 9.0
+	_beam.visible = not close
+	_beam_ring.visible = not close
+	_beam.global_position = Vector3(tgt.x, gy + 23.0, tgt.y)
+	_beam_ring.global_position = Vector3(tgt.x, gy + 0.3, tgt.y)
+	var pulse := 1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.005)
+	_beam_ring.scale = Vector3(pulse, 0.12, pulse)
+	_way.visible = not close
+	if close:
+		return
+	var cam: Camera3D = B.cam
+	var world := Vector3(tgt.x, gy + 3.0, tgt.y)
+	var vp := root.get_viewport_rect().size
+	var sp: Vector2 = get_viewport().get_stretch_transform().affine_inverse() * cam.unproject_position(world)
+	var behind := cam.is_position_behind(world)
+	var centre := vp * 0.5
+	var margin := Vector2(90, 110)
+	var inside := not behind and sp.x > margin.x and sp.x < vp.x - margin.x and sp.y > margin.y and sp.y < vp.y - margin.y
+	if inside:
+		_way.position = sp
+		_way_arrow.visible = false
+	else:
+		var dir := sp - centre
+		if behind:
+			dir = -dir
+		if dir.length() < 1.0:
+			dir = Vector2(0, 1)
+		dir = dir.normalized()
+		# slide out to the edge of the screen along that direction
+		var half := centre - margin
+		var k := minf(half.x / maxf(0.001, absf(dir.x)), half.y / maxf(0.001, absf(dir.y)))
+		_way.position = centre + dir * k
+		_way_arrow.visible = true
+		_way_arrow.rotation = dir.angle()
+	_way_dist.text = "%d m" % int(dist)
 
 ## Mission gauges (engine pressure, a bell being rung) sit in a column under the boss bar.
 var _gauge_box: VBoxContainer
@@ -521,6 +653,7 @@ func _process(dt: float) -> void:
 	if B == null or B.player == null:
 		return
 	_tick_gauges()
+	_tick_waypoint(dt)
 	var p: Unit = B.player
 	hp_bar.value = p.hp_pct()
 	var hp_fill: StyleBoxFlat = hp_bar.get_theme_stylebox("fill")

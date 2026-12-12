@@ -30,6 +30,8 @@ var _acting: Array = []
 var root: Control
 var bars: Array = []
 var bg: TextureRect
+var bg_back: ColorRect
+var _bg_tw: Tween
 var fader: ColorRect
 var box: PanelContainer
 var portrait: TextureRect
@@ -49,6 +51,13 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
+	# solid black behind the painting, so the battlefield can never show round its edges
+	bg_back = ColorRect.new()
+	bg_back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg_back.color = Color(0, 0, 0, 1)
+	bg_back.modulate.a = 0.0
+	bg_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg_back)
 	bg = TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -206,9 +215,12 @@ func play(cmds: Array) -> void:
 	narr.text = ""
 	title_l.text = ""
 	sub_l.text = ""
-	if bg.modulate.a > 0.0:
-		var tw := create_tween()
+	if bg.modulate.a > 0.0 or bg_back.modulate.a > 0.0:
+		if _bg_tw:
+			_bg_tw.kill()
+		var tw := create_tween().set_parallel()
 		tw.tween_property(bg, "modulate:a", 0.0, 0.4)
+		tw.tween_property(bg_back, "modulate:a", 0.0, 0.4)
 	_letterbox(false)
 	fader.color.a = 0.0
 	for u in _acting:
@@ -232,17 +244,25 @@ func _run(c: Dictionary) -> void:
 		var z: Array = c.get("zoom", [1.0, 1.1])
 		var pan: Array = c.get("pan", [0.0, 0.0])
 		var vp := root.get_viewport_rect().size
+		# a pan slides the picture sideways, so it has to be zoomed in far enough to still cover the screen
+		var need := 1.0 + 2.0 * maxf(absf(float(pan[0])), absf(float(pan[1]))) + 0.02
+		z = [maxf(float(z[0]), need), maxf(float(z[1]), need)]
+		if _bg_tw:
+			_bg_tw.kill()
 		bg.pivot_offset = vp * 0.5
 		bg.scale = Vector2.ONE * float(z[0])
 		bg.position = Vector2.ZERO
 		var dur := float(c.get("dur", 8.0))
 		var tw := create_tween().set_parallel()
+		_bg_tw = tw
+		tw.tween_property(bg_back, "modulate:a", 1.0, 0.3)
 		tw.tween_property(bg, "modulate:a", 1.0, 0.6)
 		tw.tween_property(bg, "scale", Vector2.ONE * float(z[1]), dur).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(bg, "position", Vector2(float(pan[0]), float(pan[1])) * vp, dur).set_trans(Tween.TRANS_SINE)
 	if c.has("bgOff"):
-		var tw2 := create_tween()
+		var tw2 := create_tween().set_parallel()
 		tw2.tween_property(bg, "modulate:a", 0.0, 0.6)
+		tw2.tween_property(bg_back, "modulate:a", 0.0, 0.6)
 		await _wait(0.6)
 	if c.has("fade"):
 		var tw3 := create_tween()

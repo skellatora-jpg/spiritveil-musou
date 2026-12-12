@@ -74,7 +74,19 @@
     ]
    ],
    "walls": [],
-   "setpieces": [],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": 0,
+     "z": -69,
+     "s": 0.9
+    },
+    {
+     "type": "bell",
+     "x": 6,
+     "z": -63
+    }
+   ],
    "bases": [
     {
      "id": "pilgrim",
@@ -8142,6 +8154,9 @@
      },
      "do": [
       {
+       "complete": "lens"
+      },
+      {
        "spawnBoss": {
         "id": "lensPrime",
         "x": 0,
@@ -8259,7 +8274,30 @@
     ]
    ],
    "walls": [],
-   "setpieces": [],
+   "setpieces": [
+    {
+     "type": "tower",
+     "x": -100,
+     "z": 69,
+     "s": 0.9
+    },
+    {
+     "type": "bell",
+     "x": -94,
+     "z": 63
+    },
+    {
+     "type": "tower",
+     "x": 100,
+     "z": 69,
+     "s": 0.9
+    },
+    {
+     "type": "bell",
+     "x": 106,
+     "z": 63
+    }
+   ],
    "bases": [
     {
      "id": "docks",
