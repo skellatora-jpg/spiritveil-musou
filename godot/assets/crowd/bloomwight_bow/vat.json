@@ -1,0 +1,66 @@
+{
+ "verts": 9928,
+ "body_verts": 9800,
+ "frames": 269,
+ "clips": {
+  "run": [
+   0,
+   13,
+   20.0,
+   true
+  ],
+  "walk": [
+   13,
+   21,
+   20.0,
+   true
+  ],
+  "attack": [
+   34,
+   57,
+   20.0,
+   false
+  ],
+  "dead": [
+   91,
+   60,
+   20.0,
+   false
+  ],
+  "hit": [
+   151,
+   34,
+   20.0,
+   false
+  ],
+  "idle": [
+   185,
+   33,
+   20.0,
+   true
+  ],
+  "knockdown": [
+   218,
+   51,
+   20.0,
+   false
+  ]
+ },
+ "body_indices": 30000,
+ "weapon_indices": 576,
+ "weapon_kind": "bow",
+ "aabb": [
+  [
+   -1.21484375,
+   -0.548828125,
+   -2.822265625
+  ],
+  [
+   1.2080078125,
+   2.685546875,
+   1.21875
+  ]
+ ],
+ "source": "bloomwight.glb",
+ "fps": 20.0
+}

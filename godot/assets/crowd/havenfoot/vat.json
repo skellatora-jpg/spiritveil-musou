@@ -1,0 +1,66 @@
+{
+ "verts": 6967,
+ "body_verts": 6943,
+ "frames": 269,
+ "clips": {
+  "run": [
+   0,
+   13,
+   20.0,
+   true
+  ],
+  "walk": [
+   13,
+   21,
+   20.0,
+   true
+  ],
+  "attack": [
+   34,
+   57,
+   20.0,
+   false
+  ],
+  "dead": [
+   91,
+   60,
+   20.0,
+   false
+  ],
+  "hit": [
+   151,
+   34,
+   20.0,
+   false
+  ],
+  "idle": [
+   185,
+   33,
+   20.0,
+   true
+  ],
+  "knockdown": [
+   218,
+   51,
+   20.0,
+   false
+  ]
+ },
+ "body_indices": 30000,
+ "weapon_indices": 108,
+ "weapon_kind": "sword",
+ "aabb": [
+  [
+   -0.94091796875,
+   -0.42626953125,
+   -2.6015625
+  ],
+  [
+   1.1748046875,
+   2.259765625,
+   1.2119140625
+  ]
+ ],
+ "source": "havenfoot.glb",
+ "fps": 20.0
+}

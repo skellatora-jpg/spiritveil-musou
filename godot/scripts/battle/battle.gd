@@ -58,6 +58,7 @@ func next_mission() -> String:
 var autoplay := false
 var crowd_variants := {}
 var photo := ""
+var photo_who := "Orphion"
 var stats := {"kos": 0, "max_combo": 0, "officers": 0, "bases": 0, "civ_lost": 0, "dmg_taken": 0.0, "time": 0.0, "shards": 0.0, "relics": []}
 var run_boons: Array = []
 var cine := false            # a scripted scene is running: gameplay holds still
@@ -83,7 +84,7 @@ func _ready() -> void:
 	crowd = Crowd.new()
 	add_child(crowd)
 	crowd.setup(self)
-	for k in ["footman_bow", "footman_sack"]:
+	for k in ["footman_bow", "footman_sack", "havenfoot", "havenfoot_bow", "revenant", "revenant_bow", "bloomwight", "bloomwight_bow"]:
 		var c := Crowd.new()
 		add_child(c)
 		c.setup(self, k)
@@ -212,10 +213,18 @@ func _make_unit(kind: String, faction: String, p: Vector2) -> Unit:
 func _attach_hero_model(u: Unit, cid: String, ally := false) -> void:
 	var c: Dictionary = GameData.characters.get(cid, {})
 	var look: Dictionary = c.get("look", {})
-	var model_id: String = GameData.MODEL_FOR.get(cid, "footman")
+	var model_id: String = GameData.MODEL_FOR.get(cid, cid if ResourceLoader.exists("res://assets/characters/%s/%s.glb" % [cid, cid]) else "footman")
+	# a hero who is a slime, not a person: his own sculpt, moved as jelly
+	var jelly_path := "res://assets/characters/%s/%s.glb" % [cid, cid]
+	if look.get("kind", "") == "slime" and ResourceLoader.exists(jelly_path):
+		u.model = PropModel.jelly(jelly_path, 1.9 * float(look.get("scale", 1.0)))
+		u.add_child(u.model)
+		return
 	var m := CharModel.new()
 	u.add_child(m)
 	m.setup(model_id, float(look.get("height", 1.75)), {"hero": true})
+	if not GameData.MODEL_FOR.has(cid):
+		PropModel._matte(m, 0.0)
 	u.model = m
 	var wpn: Dictionary = look.get("weapon", {})
 	if not wpn.is_empty():
@@ -254,6 +263,9 @@ func _spawn_player() -> void:
 	cam_yaw = player.face
 	cam_pos = player.pos3() - Vector3(sin(cam_yaw), 0, cos(cam_yaw)) * cam_dist + Vector3(0, cam_h, 0)
 
+## Factions whose soldiers have a body of their own (assets/characters/<id> and assets/crowd/<id>, <id>_bow).
+## Everyone else is the old footman with a tint. Add a line here when a new troop model arrives.
+const OWN_BODY := {"haven": "havenfoot", "veil": "revenant", "rot": "bloomwight"}
 const TROOP_LOOK := {
 	# tint, tint strength, emission, scale, weapon
 	"veil": [Color("#dfe8f4"), 0.75, Color("#8ab0ff"), 1.0, "sabre_short"],
@@ -267,6 +279,13 @@ const TROOP_LOOK := {
 }
 
 func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, crowd_ok := true) -> void:
+	if T.get("role", "") == "beast" and ResourceLoader.exists("res://assets/characters/hound/hound.glb"):
+		# four legs and a skeleton of its own: walks and runs on its own clips, lunges to bite, tips over when it dies
+		var hm := PropModel.rigged("res://assets/characters/hound/hound.glb", 2.1 * scale_mul)
+		hm.beast = true
+		u.add_child(hm)
+		u.model = hm
+		return
 	var look: Array = TROOP_LOOK.get("civ" if u.kind == "civ" else faction, TROOP_LOOK.compact)
 	var tint: Color = look[0]
 	var lk: Dictionary = T.get("look", {})
@@ -280,6 +299,16 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 	if crowd_ok and crowd.ready_ok:
 		var cr: Crowd = crowd
 		var show_w := wtype != ""
+		# Haven's own soldiery wear their own body and their own colours, untinted
+		var body: String = OWN_BODY.get(faction, "")
+		var own: bool = body != "" and u.kind != "civ" and crowd_variants.get(body, crowd).ready_ok
+		if own:
+			cr = crowd_variants[body + "_bow"] if role == "archer" and crowd_variants.get(body + "_bow", crowd).ready_ok else crowd_variants[body]
+			# the dead keep a little of their ghost-light; everyone else wears their own colours as painted
+			var hm = cr.make_model(h, Color.WHITE.lerp(tint, 0.15) if faction == "veil" else Color.WHITE, 0.12 if faction == "veil" else 0.0, show_w)
+			u.add_child(hm)
+			u.model = hm
+			return
 		if role == "archer" and crowd_variants.get("footman_bow", crowd).ready_ok:
 			cr = crowd_variants.footman_bow
 		elif u.kind == "civ" and crowd_variants.get("footman_sack", crowd).ready_ok:
@@ -291,7 +320,12 @@ func _troop_model(u: Unit, T: Dictionary, faction: String, scale_mul := 1.0, cro
 		return
 	var m := CharModel.new()
 	u.add_child(m)
-	m.setup("footman", h, {"tint": tint, "tint_strength": look[1], "emission": look[2]})
+	var own_id: String = OWN_BODY.get(faction, "")
+	if own_id != "" and u.kind != "civ" and ResourceLoader.exists("res://assets/characters/%s/%s.glb" % [own_id, own_id]):
+		m.setup(own_id, h, {})
+		PropModel._matte(m, 0.0)
+	else:
+		m.setup("footman", h, {"tint": tint, "tint_strength": look[1], "emission": look[2]})
 	u.model = m
 	if wtype != "":
 		var col := Color("#d8e4f4") if faction == "veil" else Color("#b8b8c0")
@@ -400,6 +434,22 @@ func spawn_officer(id: String, p: Vector2, o := {}) -> Unit:
 		u.data["moveset"] = c.get("moves", {})
 		u.fx_col = GameData.color(c.get("fxCol", "#ffffff"))
 		_attach_hero_model(u, char_ref, true)
+	elif char_ref != "" and GameData.characters.get(char_ref, {}).get("look", {}).get("kind", "") == "slime" and ResourceLoader.exists("res://assets/characters/%s/%s.glb" % [char_ref, char_ref]):
+		# the Slime King has no skeleton to share with anyone
+		_attach_hero_model(u, char_ref, true)
+	elif char_ref != "" and ResourceLoader.exists("res://assets/characters/%s/%s.glb" % [char_ref, char_ref]):
+		# a named friend with a body of their own (Maura, Pip...) but no hero move set: officer moves, own model
+		var cl: Dictionary = GameData.characters.get(char_ref, {}).get("look", {})
+		var om := CharModel.new()
+		u.add_child(om)
+		om.setup(char_ref, float(cl.get("height", 1.7)), {"normalize": true})
+		u.model = om
+		var cw: Dictionary = cl.get("weapon", {})
+		PropModel._matte(om, 0.0)
+		if str(cw.get("type", "")) in ["sabre", "spear", "greatsword", "hammer", "bow", "orb"]:
+			var ow := Weapons.make(cw.type, GameData.color(cw.get("color", "#cccccc")), float(cw.get("glow", 0.0)), float(cw.get("len", 1.0)))
+			om.attach_weapon(ow, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0, 0.08, 0.02)))
+			_fit_weapon.call_deferred(om, ow)
 	else:
 		var look: Dictionary = O.get("look", {})
 		_troop_model(u, {"look": look, "role": "officer"}, faction, 1.15, false)
@@ -567,11 +617,11 @@ func _banner_tex(col: Color) -> Texture2D:
 	return t
 
 const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan",
-	"valerius": "brom", "paragon": "brom", "seraphTwin": "rovan", "nymra": "rhyza", "zephyrion": "elias", "aureon": "elias"}
-const BOSS_TINT := {"saintElian": Color("#fff2c8"), "vornen": Color("#4a4050"), "valerius": Color("#e8e4da"),
-	"paragon": Color("#f0d890"), "seraphTwin": Color("#f4f8ff"), "nymra": Color("#3a2050"), "zephyrion": Color("#9aa8d8"), "aureon": Color("#fffaf0")}
-const BOSS_WINGS := {"seraphTwin": Color("#f4f8ff"), "aureon": Color("#fff6dc")}
-const BOSS_HALO := {"aureon": Color("#ffe9a0"), "saintElian": Color("#ffe9a0"), "paragon": Color("#ffd35a")}
+	"valerius": "valerius", "paragon": "brom", "seraphTwin": "rovan", "nymra": "nymra", "zephyrion": "zephyrion", "aureon": "aureon"}
+const BOSS_TINT := {"saintElian": Color("#fff2c8"), "vornen": Color("#4a4050"),
+	"paragon": Color("#f0d890"), "seraphTwin": Color("#f4f8ff")}
+const BOSS_WINGS := {"seraphTwin": Color("#f4f8ff")}
+const BOSS_HALO := {"saintElian": Color("#ffe9a0"), "paragon": Color("#ffd35a")}
 
 ## Feathered wings (and a halo) bolted onto a borrowed hero rig, so the angels don't look like our own people.
 func _boss_trim(m: Node3D, id: String) -> void:
@@ -650,10 +700,15 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 		m = u.model
 		_boss_trim(m, id)
 	elif model_id != "":
-		m.setup(model_id, float(BOSS_MODEL_HEIGHT.get(id, 2.0)), {"normalize": true, "hero": true})
+		m.setup(model_id, float(BOSS_MODEL_HEIGHT.get(id, 2.0 * sc / 1.15)), {"normalize": true, "hero": true})
+		if model_id == id:
+			PropModel._matte(m, 0.0)
 	elif look.get("kind", "") in ["crystal", "plant"]:
 		m.queue_free()
-		if look.kind == "plant":
+		var own_path := "res://assets/characters/%s/%s.glb" % [id, id]
+		if ResourceLoader.exists(own_path):
+			m = PropModel.statue(own_path, 3.4 * sc / 2.2 if look.kind == "plant" else 2.0 * sc)
+		elif look.kind == "plant":
 			m = PropModel.bloom(GameData.color(look.get("body", "#7a1a3a")), GameData.color(look.get("body2", "#2a3a1a")),
 				GameData.color(look.get("petal", "#a0183a")), GameData.color(look.get("maw", "#c4ff4a")), sc / 2.2)
 		else:
@@ -678,6 +733,19 @@ func spawn_boss(id: String, p: Vector2, o := {}) -> Unit:
 	sfx("alert", 1.0, null)
 	return u
 
+## Mossbit, Gwynir's rune-eared rabbit. He hops along behind her and turns up the odd shard.
+func spawn_mossbit(p: Vector2) -> Unit:
+	var u := _make_unit("prop", "compact", p)
+	u.unit_name = "Mossbit"
+	u.max_hp = 9999.0
+	u.hp = u.max_hp
+	u.rooted = true
+	u.radius = 0.4
+	u.data["ghost"] = true
+	u.model = PropModel.jelly("res://assets/characters/mossbit/mossbit.glb", 0.75, true)
+	u.add_child(u.model)
+	return u
+
 ## Choirboy, Maura's crocodile. He can't be hurt, he follows whoever is in charge, and he eats censers.
 func spawn_choirboy(p: Vector2) -> Unit:
 	var u := _make_unit("prop", "compact", p)
@@ -688,7 +756,8 @@ func spawn_choirboy(p: Vector2) -> Unit:
 	u.rooted = true
 	u.radius = 1.1
 	u.data["ghost"] = true
-	u.model = PropModel.croc()
+	var cpath := "res://assets/characters/choirboy/choirboy.glb"
+	u.model = PropModel.rigged(cpath, 3.0) if ResourceLoader.exists(cpath) else PropModel.croc()
 	u.add_child(u.model)
 	setpieces.choirboy = u
 	return u
@@ -1830,8 +1899,8 @@ func _photo_camera() -> bool:
 			cam.global_position = u.pos3() + f * 3.2 + Vector3(0.8, 1.5, 0)
 			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
 		"crowd":
-			cam.global_position = u.pos3() - f * 7.0 + Vector3(0, 4.0, 0)
-			cam.look_at(u.pos3() + Vector3(0, 1.0, 0))
+			cam.global_position = u.pos3() - f * 4.5 + Vector3(0, 3.0, 0)
+			cam.look_at(u.pos3() + f * 3.0 + Vector3(0, 1.0, 0))
 		"boss":
 			cam.global_position = u.pos3() - f * 4.0 + Vector3(-3.5, 3.2, 0)
 			cam.look_at(u.pos3() + f * 7.0 + Vector3(0, 1.4, 0))
@@ -1840,6 +1909,14 @@ func _photo_camera() -> bool:
 			cam.look_at(u.pos3() + Vector3(0, 1.42, 0))
 			cam.fov = 34.0
 			hud.visible = false
+		"who":
+			for ou in units:
+				if ou.unit_name.begins_with(photo_who):
+					var of := Vector3(sin(ou.face), 0, cos(ou.face))
+					cam.global_position = ou.pos3() + of * 4.2 + Vector3(1.2, 1.8, 0)
+					cam.look_at(ou.pos3() + Vector3(0, 1.0, 0))
+					return true
+			return false
 		"croc":
 			var cb: Unit = setpieces.choirboy
 			if cb == null:

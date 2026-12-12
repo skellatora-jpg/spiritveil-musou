@@ -177,6 +177,253 @@ static func croc() -> PropModel:
 		p._legs.append(leg)
 	return p
 
+## A finished model from a GLB, standing still: a slow breath and a sway are all it does.
+static func statue(path: String, height: float) -> PropModel:
+	var p := PropModel.new()
+	p._spin = 0.0
+	var inst: Node3D = (load(path) as PackedScene).instantiate()
+	var holder := Node3D.new()
+	p.add_child(holder)
+	holder.add_child(inst)
+	var box := _bounds(inst)
+	var s := height / maxf(0.01, box.size.y)
+	inst.scale = Vector3.ONE * s
+	inst.position.y = -box.position.y * s
+	p._alive(inst, box)
+	p._breath = holder
+	return p
+
+## A rigged GLB that brings its own walk and run (the crocodile). Clips loop and the gait picks the speed.
+static func rigged(path: String, length: float, lift := 0.0) -> PropModel:
+	var p := PropModel.new()
+	p._spin = 0.0
+	var inst: Node3D = (load(path) as PackedScene).instantiate()
+	var holder := Node3D.new()
+	p.add_child(holder)
+	holder.add_child(inst)
+	var box := _bounds(inst)
+	var s := length / maxf(0.01, box.size.z)
+	inst.scale = Vector3.ONE * s
+	inst.position.y = (lift - box.position.y) * s
+	_matte(inst, 0.35)
+	p._body = holder
+	var aps := inst.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		p._anim = aps[0]
+		for n in p._anim.get_animation_list():
+			p._anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		p._walk = _find_clip(p._anim, "walk")
+		p._run = _find_clip(p._anim, "run")
+		if p._walk != "":
+			p._anim.play(p._walk)
+			p._anim.speed_scale = 0.0
+	return p
+
+## Meshy materials come fully metallic, which goes black under our sky. Make them matte and let the
+## painted colours carry a little of their own light so the model still reads at dusk.
+static func _matte(n: Node, glow := 0.3) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var base: Material = m.get_active_material(i)
+			if base is StandardMaterial3D:
+				var mat: StandardMaterial3D = base.duplicate()
+				mat.metallic = 0.0
+				mat.metallic_texture = null
+				mat.roughness = 0.85
+				mat.roughness_texture = null
+				mat.albedo_color = Color(1.0 + glow, 1.0 + glow, 1.0 + glow)
+				m.set_surface_override_material(i, mat)
+
+static func _find_clip(ap: AnimationPlayer, word: String) -> String:
+	for n in ap.get_animation_list():
+		if str(n).to_lower().contains(word):
+			return n
+	return ""
+
+static func _bounds(n: Node) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+## Bring a model with no skeleton to life in the vertex shader: whatever reaches out from the trunk
+## (arms, thorns, hanging roots) sways on its own rhythm, the chest breathes, and on an attack the
+## limbs whip forward. Hits flash it white.
+const ALIVE_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap;
+uniform bool use_normal = false;
+uniform float half_width = 0.9;
+uniform float height = 1.9;
+uniform float mid_x = 0.0;
+uniform float base_y = 0.0;
+uniform float strike = 0.0;
+uniform float flash = 0.0;
+uniform float sway = 1.0;
+void vertex() {
+	float x = (VERTEX.x - mid_x) / half_width;          // -1..1 across
+	float y = (VERTEX.y - base_y) / height;             // 0..1 up
+	float reach = smoothstep(0.14, 0.8, abs(x));        // how far out from the trunk
+	float roots = smoothstep(0.5, 0.05, y) * 0.7;       // the hanging lower half
+	float crown = smoothstep(0.8, 1.0, y) * 0.5;        // the petals round the head
+	float w = clamp(reach + roots + crown, 0.0, 1.4) * sway;
+	float t = TIME;
+	VERTEX.x += sin(t * 1.3 + y * 7.0 + x * 2.0) * 0.035 * w * height;
+	VERTEX.z += cos(t * 1.05 + x * 5.0 + y * 4.0) * 0.05 * w * height;
+	VERTEX.y += sin(t * 1.7 + x * 6.0) * 0.018 * reach * height;
+	// breathing in the trunk
+	float trunk = (1.0 - reach) * smoothstep(0.35, 0.6, y) * smoothstep(0.95, 0.7, y);
+	VERTEX.z += sin(t * 1.4) * 0.012 * trunk * height;
+	// an attack throws the limbs forward and in
+	VERTEX.z += strike * reach * 0.42 * height * (0.6 + 0.4 * y);
+	VERTEX.x -= strike * sign(x) * reach * 0.12 * height;
+}
+void fragment() {
+	vec3 c = texture(albedo_tex, UV).rgb;
+	ALBEDO = c;
+	if (use_normal) { NORMAL_MAP = texture(normal_tex, UV).rgb; }
+	ROUGHNESS = 0.8;
+	METALLIC = 0.0;
+	EMISSION = c * 0.55 + vec3(flash);
+}
+"""
+var _alive_mat: ShaderMaterial
+
+func _alive(inst: Node, box: AABB) -> void:
+	var sh := Shader.new()
+	sh.code = ALIVE_SHADER
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var base: Material = m.get_active_material(0)
+		var sm := ShaderMaterial.new()
+		sm.shader = sh
+		if base is BaseMaterial3D:
+			sm.set_shader_parameter("albedo_tex", (base as BaseMaterial3D).albedo_texture)
+			if (base as BaseMaterial3D).normal_texture != null:
+				sm.set_shader_parameter("normal_tex", (base as BaseMaterial3D).normal_texture)
+				sm.set_shader_parameter("use_normal", true)
+		sm.set_shader_parameter("half_width", maxf(0.01, box.size.x * 0.5))
+		sm.set_shader_parameter("height", maxf(0.01, box.size.y))
+		sm.set_shader_parameter("mid_x", box.position.x + box.size.x * 0.5)
+		sm.set_shader_parameter("base_y", box.position.y)
+		for i in m.mesh.get_surface_count():
+			m.set_surface_override_material(i, sm)
+		# the shader moves vertices well outside the resting bounds
+		m.extra_cull_margin = box.size.y
+		_alive_mat = sm
+
+## A jelly body from a GLB with no skeleton: it wobbles at rest, hops along when it moves, flattens
+## and springs forward to hit, and puddles when it goes down. All in the vertex shader.
+const JELLY_SHADER := """
+shader_type spatial;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+uniform float height = 1.9;
+uniform float base_y = 0.0;
+uniform float hop = 0.0;      // 0..1, how hard it is travelling
+uniform float strike = 0.0;   // 0..1 across one attack
+uniform float puddle = 0.0;     // 1 when knocked down
+uniform float flash = 0.0;
+uniform float gloss = 1.0;
+uniform float wobble = 1.0;
+void vertex() {
+	float y = (VERTEX.y - base_y) / height;
+	float t = TIME;
+	// idle wobble: the top lags behind the bottom
+	float wob = (sin(t * 2.6) * 0.035 + sin(t * 4.1 + 1.3) * 0.015) * wobble;
+	// travelling: squash on landing, stretch in the air, twice a second
+	float ph = fract(t * 2.2);
+	float air = sin(ph * 3.14159);
+	float sq = mix(wob, (air - 0.45) * 0.34, hop);
+	// an attack: crouch, then spring up and forward
+	float wind = smoothstep(0.0, 0.35, strike) * (1.0 - smoothstep(0.35, 0.6, strike));
+	float spring = smoothstep(0.35, 0.6, strike) * (1.0 - smoothstep(0.6, 1.0, strike));
+	sq += -0.3 * wind + 0.32 * spring;
+	sq = mix(sq, -0.62, puddle);
+	float wide = 1.0 / sqrt(max(0.25, 1.0 + sq));       // keep the volume
+	VERTEX.y = base_y + (VERTEX.y - base_y) * (1.0 + sq);
+	VERTEX.x *= wide;
+	VERTEX.z *= wide;
+	VERTEX.y += air * 0.28 * height * hop + spring * 0.25 * height;
+	VERTEX.z += spring * 0.5 * height * y;
+	// the crown end sways
+	VERTEX.x += sin(t * 3.1 + y * 3.0) * 0.03 * y * height * (1.0 - puddle) * wobble;
+	VERTEX.z += cos(t * 2.3 + y * 2.0) * 0.025 * y * height * (1.0 - puddle) * wobble;
+}
+void fragment() {
+	vec3 c = texture(albedo_tex, UV).rgb;
+	ALBEDO = c;
+	ROUGHNESS = mix(0.9, 0.18, gloss);
+	METALLIC = 0.0;
+	SPECULAR = mix(0.2, 0.7, gloss);
+	RIM = 0.6 * gloss;
+	RIM_TINT = 0.4;
+	EMISSION = c * mix(0.15, 0.3, gloss) + vec3(flash);
+}
+"""
+var _jelly: ShaderMaterial
+var _hop := 0.0
+var _hop_to := 0.0
+var _flat_to := 0.0
+var _flat := 0.0
+
+static func jelly(path: String, height: float, furry := false) -> PropModel:
+	var p := PropModel.new()
+	p._spin = 0.0
+	var inst: Node3D = (load(path) as PackedScene).instantiate()
+	p.add_child(inst)
+	var box := _bounds(inst)
+	var s := height / maxf(0.01, box.size.y)
+	inst.scale = Vector3.ONE * s
+	inst.position.y = -box.position.y * s
+	var sh := Shader.new()
+	sh.code = JELLY_SHADER
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var base: Material = m.get_active_material(0)
+		var sm := ShaderMaterial.new()
+		sm.shader = sh
+		if base is BaseMaterial3D:
+			sm.set_shader_parameter("albedo_tex", (base as BaseMaterial3D).albedo_texture)
+		sm.set_shader_parameter("height", maxf(0.01, box.size.y))
+		sm.set_shader_parameter("base_y", box.position.y)
+		if furry:
+			# a small animal, not a slime: matte, barely wobbles, but hops the same way
+			sm.set_shader_parameter("gloss", 0.0)
+			sm.set_shader_parameter("wobble", 0.25)
+		for i in m.mesh.get_surface_count():
+			m.set_surface_override_material(i, sm)
+		m.extra_cull_margin = box.size.y
+		p._jelly = sm
+	return p
+
+## The calls a hero model answers, so a jelly or a statue can stand in for one.
+func play_clip(_clip: String, dur: float, _lo := 0.75, _hi := 2.4) -> float:
+	_kick = 1.0
+	return dur
+
+func play_slice(_src: String, _idx: int, dur: float) -> float:
+	_kick = 1.0
+	return dur
+
+func set_tint(_c: Color, _strength := 0.6, _emission := Color.BLACK) -> void:
+	pass
+
+func attach_weapon(node: Node3D, _offset := Transform3D.IDENTITY) -> void:
+	node.queue_free()
+
+var _breath: Node3D
+var beast := false          # driven by play() like a soldier, not by gait from outside
+var _down := 0.0
+var _down_to := 0.0
+var _anim: AnimationPlayer
+var _walk := ""
+var _run := ""
 var gait := 0.0
 var _body: Node3D
 var _jaw: Node3D
@@ -368,9 +615,16 @@ static func bloom(body: Color, body2: Color, petal: Color, maw: Color, size: flo
 func play(n: String, _d := -1.0, _b := -1.0) -> void:
 	if n in ["attack", "special", "charge", "skill", "musou"]:
 		_kick = 1.0
+	if beast:
+		gait = 2.0 if n == "run" else (1.0 if n == "walk" else 0.0)
+		_down_to = 1.0 if n in ["dead", "down"] else 0.0
+		if n == "hit":
+			_kick = 0.4
+	_hop_to = 1.0 if n in ["run", "walk", "dodge"] else 0.0
+	_flat_to = 1.0 if n in ["dead", "down"] else 0.0
 
 func play_segment(_n: String, _s: int, _ss: int, _d: float) -> void:
-	pass
+	_kick = 1.0
 
 func has_clip(_n: String) -> bool:
 	return false
@@ -379,6 +633,10 @@ func set_speed_scale(_s: float) -> void:
 	pass
 
 func flash(on: bool) -> void:
+	if _jelly:
+		_jelly.set_shader_parameter("flash", 0.4 if on else 0.0)
+	if _alive_mat:
+		_alive_mat.set_shader_parameter("flash", 0.5 if on else 0.0)
 	if _mat:
 		_mat.emission_energy_multiplier = 4.0 if on else 1.6
 
@@ -386,6 +644,36 @@ func _process(dt: float) -> void:
 	_t += dt
 	_kick = maxf(0.0, _kick - dt * 1.5)
 	rotation.y += dt * _spin
+	if _jelly:
+		_hop = lerpf(_hop, _hop_to, minf(1.0, dt * 8.0))
+		_flat = lerpf(_flat, _flat_to, minf(1.0, dt * 6.0))
+		_jelly.set_shader_parameter("hop", _hop)
+		_jelly.set_shader_parameter("puddle", _flat)
+		_jelly.set_shader_parameter("strike", 1.0 - _kick if _kick > 0.0 else 0.0)
+		return
+	if _breath:
+		# she hangs a hand's breadth off the ground, turning slowly from side to side
+		_breath.position.y = 0.18 + sin(_t * 0.9) * 0.1
+		_breath.rotation.y = sin(_t * 0.5) * 0.12
+		_breath.rotation.x = -_kick * 0.16
+		if _alive_mat:
+			_alive_mat.set_shader_parameter("strike", sin(clampf(_kick, 0.0, 1.0) * PI) if _kick < 1.0 else 0.0)
+	if _anim:
+		# walk when ambling, run when hurrying, hold the pose when still; a bite is a short lunge
+		var want := _run if gait > 1.5 and _run != "" else _walk
+		if want != "" and _anim.current_animation != want:
+			_anim.play(want, 0.2)
+		_anim.speed_scale = lerpf(_anim.speed_scale, clampf(gait, 0.0, 1.2), minf(1.0, dt * 6.0))
+		_body.position.z = _kick * 0.5
+		_body.rotation.x = -_kick * 0.12
+		if beast:
+			# dying: over onto its side and still
+			_down = lerpf(_down, _down_to, minf(1.0, dt * 7.0))
+			_body.rotation.z = _down * 1.45
+			_body.position.y = -_down * 0.15
+			if _down > 0.5:
+				_anim.speed_scale = 0.0
+		return
 	if _jaw:
 		_jaw.rotation.x = -_kick * 0.7 - 0.03 * (1.0 + sin(_t * 1.1))
 		for i in _tail.size():

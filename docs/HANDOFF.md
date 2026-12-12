@@ -257,3 +257,25 @@ cutscenes on a real GPU.
 - **Fixes.** Camera lifts clear of banks and cliffs. Escorted civilians can't be hurt once they reach their goal
   (`Battle.civ_safe`). Choirboy has a rounded model. Commander back-banners are crested pennants.
   New photo modes: `--photo=croc`, `--photo=stilled`. `--menu-page=settings` added for menu shots.
+
+## Session 9: models from Meshy's site (12 Dec 2026)
+
+The user generates models with Meshy's own agent (the connector can't spend agent credits) and uploads the GLBs.
+
+- **Rigged humanoids** (`tools/adopt_rig.py <new.glb> godot/assets/characters/footman/footman.glb godot/assets/characters/<id>/<id>.glb`):
+  converts the centimetre armature to metres, renames Running/Walking to run_loop/walk_loop, copies attack, dead, hit,
+  idle and knockdown from the footman (same Mixamo bone names), shrinks textures to 1024. Then
+  `tools/retarget_ual.py` for the library clips.
+  - Troops: also bake crowds with `tools/bake_vat.py` (plain and `--weapon bow`) and add the faction to `OWN_BODY`
+    in `battle.gd`. Done for haven (`havenfoot`), veil (`revenant`), rot (`bloomwight`). The baker now merges split
+    vertices; a crowd mesh must stay under 16,300 vertices.
+  - Named allies (maura, pip, tess, nymra): `spawn_officer` uses `assets/characters/<charRef>/<charRef>.glb` if it
+    exists. They keep officer moves.
+  - Bosses: `BOSS_MODELS` maps nymra, zephyrion and aureon to their own models.
+- **Rigged quadruped** (Choirboy): `adopt_rig.py <in> - <out>` to tidy only; `PropModel.rigged()` plays its own
+  walk and run.
+- **Unrigged sculpts** (Vilebloom, Orphion): `tools/shrink_glb.py` cuts millions of triangles down and shrinks
+  textures. `PropModel.statue()` animates Vilebloom in a vertex shader (limbs sway, strike forward on attacks);
+  `PropModel.jelly()` does squash, stretch and hopping for the Slime King.
+- Meshy materials arrive fully metallic and go black in our lighting: `PropModel._matte()` fixes that on load.
+- Photo modes for checking: `--photo=who --who=<name start> [--boss=<id>]`, `--photo=crowd --troop=<id> --faction=<f>`.

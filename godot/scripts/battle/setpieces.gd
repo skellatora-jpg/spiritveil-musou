@@ -100,11 +100,55 @@ func update(dt: float) -> void:
 				var back := Vector2(-sin(p.face), -cos(p.face)) * 4.0
 				u.ai["post"] = p.pos + back
 	_choirboy(dt)
+	_mossbit(dt)
 	# the stilled stay exactly where they are
 	for u in B.tagged("__stilled"):
 		if is_instance_valid(u) and not u.dead and u.data.get("stilled", false):
 			u.inv = 1.0
 			u.vel = Vector2.ZERO
+
+var mossbit: Unit
+var _moss_owner: Unit
+var _moss_t := 35.0
+var _moss_look := 0.0
+
+## Mossbit turns up wherever Gwynir is, keeps to her left heel, and every so often comes back with a shard
+## that definitely belonged to somebody.
+func _mossbit(dt: float) -> void:
+	if mossbit == null:
+		_moss_look -= dt
+		if _moss_look > 0.0 or not ResourceLoader.exists("res://assets/characters/mossbit/mossbit.glb"):
+			return
+		_moss_look = 2.0
+		for u in B.units:
+			if not u.dead and u.char_id == "gwynir":
+				_moss_owner = u
+				mossbit = B.spawn_mossbit(u.pos + Vector2(1.5, 0))
+				break
+		return
+	var o := _moss_owner
+	if not is_instance_valid(o) or not is_instance_valid(mossbit):
+		return
+	var m := mossbit
+	m.inv = 1.0
+	m.hp = m.max_hp
+	var goal: Vector2 = o.pos + Vector2(-sin(o.face), -cos(o.face)) * 1.2 - Vector2(cos(o.face), -sin(o.face)) * 2.2
+	var d: Vector2 = goal - m.pos
+	var moving := d.length() > 0.8
+	if moving:
+		var spd := 9.0 if d.length() < 25.0 else 30.0
+		m.pos += d.normalized() * minf(spd * dt, d.length() - 0.7)
+		m.face = lerp_angle(m.face, atan2(d.x, d.y), minf(1.0, dt * 8.0))
+	else:
+		m.face = lerp_angle(m.face, o.face, minf(1.0, dt * 3.0))
+	m.y = B.world.height_at(m.pos.x, m.pos.y)
+	m.model.play("run" if moving else "idle")
+	_moss_t -= dt
+	if _moss_t <= 0.0 and o == B.player and not o.dead:
+		_moss_t = 40.0
+		B.stats.shards += 2
+		m.model.kick()
+		B.fx.text(m.pos3() + Vector3(0, 1.2, 0), "Mossbit found 2 shards", Color("#a8e0ff"), 34, 1.2, 1.6)
 
 ## Choirboy trails whoever is in charge. Near a Saint with a censer he stops following and starts eating.
 func _choirboy(dt: float) -> void:
@@ -128,7 +172,7 @@ func _choirboy(dt: float) -> void:
 		c.pos += d.normalized() * minf(spd * dt, d.length() - stop + 0.01)
 		c.face = lerp_angle(c.face, atan2(d.x, d.y), minf(1.0, dt * 6.0))
 	c.y = B.world.height_at(c.pos.x, c.pos.y)
-	c.model.gait = 1.0 if moving else 0.0
+	c.model.gait = (2.0 if d.length() > 14.0 else 1.0) if moving else 0.0
 	_chomp_cd -= dt
 	if boss and c.pos.distance_to(boss.pos) < 4.2:
 		_bite += dt

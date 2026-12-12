@@ -61,6 +61,7 @@ func _start_battle(mid: String, hero: String, run := false) -> void:
 		battle.enemy_hp_mul = 1.0 + 0.2 * float(Progress.run().get("stage", 0))
 	battle.autoplay = args.has("autoplay")
 	battle.photo = args.get("photo", "")
+	battle.photo_who = args.get("who", "Orphion")
 	battle.story_mode = _mode == "story" and not run
 	battle.skip_intro = args.has("no-intro")
 	add_child(battle)
@@ -105,14 +106,22 @@ func _start_battle(mid: String, hero: String, run := false) -> void:
 	if args.has("boss-test"):
 		var bt = battle.spawn_boss(args["boss-test"], battle.player.pos + Vector2(0, 10))
 		bt.data["test_patterns"] = true
-	if battle.photo == "boss":
+	if battle.photo == "boss" or (battle.photo == "who" and args.has("boss")):
 		var f := Vector2(sin(battle.player.face), cos(battle.player.face))
 		var b = battle.spawn_boss(args.get("boss", "revenantAlpha"), battle.player.pos + f * 9.0)
 		b.face = battle.player.face + PI
+	if battle.photo == "haven":
+		var pf := Vector2(sin(battle.player.face), cos(battle.player.face))
+		var pr := Vector2(pf.y, -pf.x)
+		for i in 10:
+			battle.spawn_troop("havenArcher" if i % 4 == 3 else "havenFootman", battle.player.pos + pf * (3.0 + (i / 5) * 2.2) + pr * ((i % 5) - 2.0) * 1.5, "haven", {"force": true})
+		for i in 3:
+			battle.spawn_troop("compactMilitia", battle.player.pos + pf * 1.2 + pr * (i - 1.0) * 1.6, "compact", {"force": true})
+		battle.photo = "crowd"
 	if battle.photo == "crowd":
 		for i in 60:
 			var a := float(i) / 60.0 * TAU * 3.0
-			battle.spawn_troop("revenant", battle.player.pos + Vector2(sin(a), cos(a)) * (3.5 + i * 0.25), "veil", {})
+			battle.spawn_troop(args.get("troop", "revenant"), battle.player.pos + Vector2(sin(a), cos(a)) * (3.5 + i * 0.25), args.get("faction", "veil"), {})
 
 var _frames := 0
 

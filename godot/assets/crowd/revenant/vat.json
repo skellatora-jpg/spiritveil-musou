@@ -1,0 +1,66 @@
+{
+ "verts": 9244,
+ "body_verts": 9220,
+ "frames": 269,
+ "clips": {
+  "run": [
+   0,
+   13,
+   20.0,
+   true
+  ],
+  "walk": [
+   13,
+   21,
+   20.0,
+   true
+  ],
+  "attack": [
+   34,
+   57,
+   20.0,
+   false
+  ],
+  "dead": [
+   91,
+   60,
+   20.0,
+   false
+  ],
+  "hit": [
+   151,
+   34,
+   20.0,
+   false
+  ],
+  "idle": [
+   185,
+   33,
+   20.0,
+   true
+  ],
+  "knockdown": [
+   218,
+   51,
+   20.0,
+   false
+  ]
+ },
+ "body_indices": 30000,
+ "weapon_indices": 108,
+ "weapon_kind": "sword",
+ "aabb": [
+  [
+   -0.951171875,
+   -0.436279296875,
+   -2.7109375
+  ],
+  [
+   1.2578125,
+   2.369140625,
+   1.2509765625
+  ]
+ ],
+ "source": "revenant.glb",
+ "fps": 20.0
+}

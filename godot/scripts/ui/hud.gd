@@ -311,9 +311,9 @@ func _build_center() -> void:
 
 func _build_bark() -> void:
 	bark_panel = PanelContainer.new()
-	bark_panel.add_theme_stylebox_override("panel", UIKit.box("frame", 22, 10))
+	bark_panel.add_theme_stylebox_override("panel", UIKit.box("frame", 22, 14))
 	bark_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	bark_panel.position = Vector2(28, -230)
+	bark_panel.position = Vector2(28, -290)
 	bark_panel.custom_minimum_size = Vector2(640, 120)
 	bark_panel.visible = false
 	root.add_child(bark_panel)

@@ -153,6 +153,18 @@ def main():
     W = acc(j, b, prim['attributes']['WEIGHTS_0']).astype(np.float64)
     W /= np.maximum(1e-8, W.sum(1, keepdims=True))
     IDX = acc(j, b, prim['indices']).astype(np.uint32).reshape(-1)
+    # Meshy splits vertices wherever the shading normal breaks. The animation texture is one column per
+    # vertex and a texture can be 16384 wide at most, so merge vertices that share a position and a UV.
+    key = np.concatenate([np.round(P * 1e5), np.round(UV * 1e5)], 1).astype(np.int64)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inv = inv.reshape(-1)
+    if len(first) < len(P):
+        Nsum = np.zeros((len(first), 3)); np.add.at(Nsum, inv, N)
+        Nsum /= np.maximum(1e-9, np.linalg.norm(Nsum, axis=1, keepdims=True))
+        print('merged', len(P), 'vertices down to', len(first))
+        P, UV, JN, W, N = P[first], UV[first], JN[first], W[first], Nsum
+        IDX = inv[IDX].astype(np.uint32)
+    assert len(P) < 16300, 'too many vertices for an animation texture: %d' % len(P)
     hips = next(i for i, n in enumerate(nodes) if n.get('name', '').endswith('Hips'))
     hand = next(i for i, n in enumerate(nodes) if n.get('name', '').endswith('RightHand'))
 
