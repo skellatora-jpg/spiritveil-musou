@@ -241,3 +241,19 @@ cutscenes on a real GPU.
 - **Face portraits.** `godot/assets/art/face_<id>.jpg` are small painted head-and-shoulders portraits. `GameData`
   sets `characters[id].face` to one if it exists, otherwise to the old `portrait`. The HUD, battle barks and
   dialogue boxes read `face`; the menus still use the full `portrait` art.
+
+## Session 8: menu restyle and fixes (12 Dec 2026)
+
+- **Look.** `scripts/ui/ui_kit.gd` (`UIKit`) holds the menu style: Cinzel for headings and buttons, Cinzel Decorative
+  for the logo, Alegreya Sans for reading text (all OFL, in `assets/fonts`), a gold, rose and plum palette, a Theme
+  (pointed plaque buttons, diamond sliders and toggles) and helpers for headers, section rules, framed panels and cards.
+  The art in `assets/ui` is drawn by `tools/make_ui.py` (needs cairocffi); re-run it to change frames or icons.
+- **Title screen.** Slanted band with gold edges, crest, logo, and the menu stepping down the band's edge with diamond
+  icons. The lit entry gets a rose bar and a one-line description along the bottom. Petals drift over every page. The
+  slideshow now uses the 16:9 painted panels and stays bright on the title; inner pages dim it.
+- **Other pages.** Campaign, hero select, Camp, Veilstorm Run, Settings and Music Room are built with `_page()` in
+  `title.gd` and the UIKit frames. The pause menu, result screen, battle banners, bark box and dialogue box use the
+  same fonts and frames. Alegreya Sans is the project default font (`gui/theme/custom_font`).
+- **Fixes.** Camera lifts clear of banks and cliffs. Escorted civilians can't be hurt once they reach their goal
+  (`Battle.civ_safe`). Choirboy has a rounded model. Commander back-banners are crested pennants.
+  New photo modes: `--photo=croc`, `--photo=stilled`. `--menu-page=settings` added for menu shots.

@@ -38,6 +38,7 @@ static func unlocked(id: String) -> bool:
 func _ready() -> void:
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = UIKit.theme()
 	add_child(root)
 	# two layers that take turns, so the paintings drift and dissolve along with the main theme
 	for i in 2:
@@ -49,10 +50,41 @@ func _ready() -> void:
 		root.add_child(bg)
 		_bgs.append(bg)
 	_bgs[0].texture = load("res://assets/art/" + SLIDES[0] + ".jpg")
-	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.03, 0.02, 0.06, 0.62)
-	root.add_child(shade)
+	# the painting stays bright on the title; inner pages lower the lights so the panels read
+	_shade = ColorRect.new()
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.color = Color(0.035, 0.02, 0.06, 0.0)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_shade)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.035, 0.02, 0.06, 0.9))
+	gr.set_color(1, Color(0.035, 0.02, 0.06, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0.62, 0)
+	var left := TextureRect.new()
+	left.texture = gt
+	left.set_anchors_preset(Control.PRESET_FULL_RECT)
+	left.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	left.stretch_mode = TextureRect.STRETCH_SCALE
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(left)
+	var gb := Gradient.new()
+	gb.set_color(0, Color(0.035, 0.02, 0.06, 0.0))
+	gb.set_color(1, Color(0.035, 0.02, 0.06, 0.8))
+	var gbt := GradientTexture2D.new()
+	gbt.gradient = gb
+	gbt.fill_from = Vector2(0, 0.72)
+	gbt.fill_to = Vector2(0, 1)
+	var low := TextureRect.new()
+	low.texture = gbt
+	low.set_anchors_preset(Control.PRESET_FULL_RECT)
+	low.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	low.stretch_mode = TextureRect.STRETCH_SCALE
+	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(low)
+	_petals()
 	pages["title"] = _title_page()
 	pages["select"] = _select_page()
 	pages["settings"] = _settings_page()
@@ -60,14 +92,14 @@ func _ready() -> void:
 	pages["camp"] = _camp_page()
 	pages["run"] = _run_page()
 	pages["music"] = _music_page()
-	_show("title")
-	_now = _label("", 18, Color(1, 0.9, 0.95, 0.9))
+	_now = UIKit.text("", 18, Color(1, 0.9, 0.95, 0.85), "italic")
 	_now.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_now.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_now.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_now.custom_minimum_size = Vector2(300, 0)
-	_now.position = Vector2(-340, -50)
+	_now.position = Vector2(-340, -46)
 	root.add_child(_now)
+	_show("title")
 	Music.track_changed.connect(func(t): _now.text = "Now playing: " + t)
 	Music.duck(0.0)
 	Music.set_theme("common")
@@ -76,7 +108,33 @@ func _ready() -> void:
 		_now.text = "Now playing: " + Music.title_of(Music.track_for("menu"))
 	_load_settings()
 
-const SLIDES := ["cover_vol1", "kaede", "rovan", "gwynir", "rhyza", "cover_vol2", "brom", "orphion", "nymra", "cover_vol3", "aureon", "map_nareth"]
+var _shade: ColorRect
+
+## Blossom petals drifting across every menu page.
+func _petals() -> void:
+	var ps := CPUParticles2D.new()
+	ps.texture = UIKit.tex("petal")
+	ps.amount = 26
+	ps.lifetime = 13.0
+	ps.preprocess = 13.0
+	ps.position = Vector2(1250, -40)
+	ps.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	ps.emission_rect_extents = Vector2(1000, 10)
+	ps.direction = Vector2(-0.45, 1)
+	ps.spread = 18.0
+	ps.gravity = Vector2(-10, 12)
+	ps.initial_velocity_min = 70.0
+	ps.initial_velocity_max = 130.0
+	ps.angular_velocity_min = -90.0
+	ps.angular_velocity_max = 90.0
+	ps.angle_min = 0.0
+	ps.angle_max = 360.0
+	ps.scale_amount_min = 0.3
+	ps.scale_amount_max = 0.75
+	ps.color = Color(1, 1, 1, 0.75)
+	root.add_child(ps)
+
+const SLIDES := ["p_storm", "cover_vol1", "p_bell", "p_road", "p_compact", "cover_vol2", "p_fanghold", "p_summit", "p_archive", "cover_vol3", "p_ascent", "p_dawn"]
 var _bgs: Array[TextureRect] = []
 var _slide := 0
 var _slide_t := 0.0
@@ -100,22 +158,67 @@ func _slideshow(dt: float) -> void:
 		tw.tween_property(nxt, "modulate:a", 1.0, 2.5)
 		tw.tween_property(front, "modulate:a", 0.0, 2.5)
 
-# ---------------------------------------------------------------- music room
-func _music_page() -> Control:
+# ---------------------------------------------------------------- shared page furniture
+## An inner page: heading top left with its rule, Back plaque bottom left.
+func _page(head_text: String, back: Callable) -> Control:
 	var page := Control.new()
 	page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	page.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(page)
-	var head := _label("Music Room", 46, Color("#fff0f6"))
-	head.position = Vector2(110, 50)
+	var head := UIKit.header(head_text)
+	head.position = Vector2(110, 40)
 	page.add_child(head)
+	page.set_meta("head", head.get_meta("label"))
+	var bk := UIKit.button("Back", back, Vector2(220, 56))
+	bk.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bk.position = Vector2(110, -96)
+	page.add_child(bk)
+	page.set_meta("back", bk)
+	return page
+
+func _label(text: String, size: int, col := Color.WHITE) -> Label:
+	return UIKit.text(text, size, col)
+
+func _button(text: String, cb: Callable) -> Button:
+	return UIKit.button(text, cb)
+
+var _page_tw: Tween
+
+func _show(page: String) -> void:
+	for k in pages:
+		if pages[k] is CanvasItem:
+			pages[k].visible = k == page
+	# lower the lights behind inner pages, and let the page settle in
+	if _page_tw:
+		_page_tw.kill()
+	_page_tw = create_tween()
+	_page_tw.set_parallel(true)
+	_page_tw.tween_property(_shade, "color:a", 0.0 if page == "title" else 0.6, 0.35)
+	var pg: CanvasItem = pages[page]
+	pg.modulate.a = 0.0
+	_page_tw.tween_property(pg, "modulate:a", 1.0, 0.28)
+	var first = pages[page].find_children("*", "Button", true, false)
+	if page == "title" and _entries.size() > 0:
+		(_entries[_entry_at] as Button).grab_focus.call_deferred()
+	else:
+		for b in first:
+			if not (b as Button).disabled and (b as Button).focus_mode != Control.FOCUS_NONE and b != pages[page].get_meta("back", null):
+				(b as Button).grab_focus.call_deferred()
+				break
+
+# ---------------------------------------------------------------- music room
+func _music_page() -> Control:
+	var page := _page("Music Room", func():
+		Music.state = ""
+		Music.set_state("menu")
+		_show("title"))
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(110, 120)
-	scroll.size = Vector2(1100, 820)
+	scroll.position = Vector2(110, 150)
+	scroll.size = Vector2(1180, 770)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 6)
 	scroll.add_child(box)
 	var order: Array = []
 	if FileAccess.file_exists("res://data/soundtrack.json"):
@@ -126,121 +229,194 @@ func _music_page() -> Control:
 			continue
 		n += 1
 		var info: Dictionary = Music.tracks.get(f, {})
-		var b := Button.new()
-		b.text = "%02d   %s      %s" % [n, info.get("title", f), info.get("where", "")]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(1060, 46)
-		b.add_theme_font_size_override("font_size", 20)
 		var file: String = f
-		b.pressed.connect(func(): Music.play_file(file))
+		var b := UIKit.button("", func(): Music.play_file(file), Vector2(1140, 50))
+		var row := HBoxContainer.new()
+		row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 50
+		row.offset_right = -50
+		row.add_theme_constant_override("separation", 22)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		var num := UIKit.title("%02d" % n, 20, UIKit.GOLD, 600)
+		num.custom_minimum_size = Vector2(44, 0)
+		row.add_child(num)
+		var tl := UIKit.title(str(info.get("title", f)), 20, UIKit.CREAM, 600)
+		tl.custom_minimum_size = Vector2(430, 0)
+		row.add_child(tl)
+		row.add_child(UIKit.text(str(info.get("where", "")), 19, Color(1, 0.88, 0.94, 0.8), "italic"))
+		for ch in row.get_children():
+			(ch as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(ch as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			(ch as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 		box.add_child(b)
 	if n == 0:
 		box.add_child(_label("No music has been added to this build yet.", 22, Color(1, 1, 1, 0.7)))
-	var back := _button("Back", func():
-		Music.state = ""
-		Music.set_state("menu")
-		_show("title"))
-	back.custom_minimum_size = Vector2(200, 54)
-	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	back.position = Vector2(110, -90)
-	page.add_child(back)
 	return page
 
-func _label(text: String, size: int, col := Color.WHITE) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_constant_override("outline_size", maxi(4, size / 6))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	return l
-
-func _button(text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(420, 58)
-	b.add_theme_font_size_override("font_size", 26)
-	var n := StyleBoxFlat.new()
-	n.bg_color = Color(0.08, 0.06, 0.12, 0.75)
-	n.border_color = Color(1, 0.85, 0.9, 0.25)
-	n.set_border_width_all(1)
-	n.set_corner_radius_all(6)
-	var h: StyleBoxFlat = n.duplicate()
-	h.bg_color = Color(0.45, 0.18, 0.32, 0.9)
-	h.border_color = Color(1, 0.75, 0.85, 0.8)
-	b.add_theme_stylebox_override("normal", n)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("focus", h)
-	b.add_theme_stylebox_override("pressed", h)
-	b.pressed.connect(cb)
-	return b
-
-func _show(page: String) -> void:
-	for k in pages:
-		if pages[k] is CanvasItem:
-			pages[k].visible = k == page or (k == "foot" and page == "title")
-	var first = pages[page].find_children("*", "Button", true, false)
-	if first.size() > 0:
-		(first[0] as Button).grab_focus.call_deferred()
-
 # ---------------------------------------------------------------- title
-func _title_page() -> Control:
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	v.position = Vector2(110, -330)
-	v.add_theme_constant_override("separation", 14)
-	root.add_child(v)
-	v.add_child(_label("Spiritveil", 96, Color("#fff0f6")))
-	v.add_child(_label("Musou of the Open Sky", 34, Color("#ffc8dc")))
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 40)
-	v.add_child(gap)
-	v.add_child(_button("Campaign", func():
-		mode = "story"
-		_open_campaign()))
-	v.add_child(_button("Free Battle", func():
-		mode = "free"
-		_open_campaign()))
-	v.add_child(_button("Veilstorm Run", func(): open_run()))
-	v.add_child(_button("Camp", func(): _open_camp()))
-	v.add_child(_button("Music Room", func(): _show("music")))
-	v.add_child(_button("Settings", func(): _show("settings")))
-	v.add_child(_button("Quit", func(): get_tree().quit()))
-	var foot := _label("Based on the Spiritveil novels by Stephen M Marsh", 18, Color(1, 1, 1, 0.6))
-	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	foot.position = Vector2(110, -60)
-	root.add_child(foot)
-	pages["foot"] = foot
-	return v
+const MENU := [
+	["Campaign", "campaign", "Follow Kaede and her pack through all three books, battle by battle."],
+	["Free Battle", "free", "Go back to any battlefield you have cleared, with any hero you like."],
+	["Veilstorm Run", "run", "Four battles back to back. Pick a boon after each win. Lose once and it ends."],
+	["Camp", "camp", "Spend veil shards to train your people, and choose which relics to wear."],
+	["Music Room", "music", "Listen to the soundtrack."],
+	["Settings", "settings", "Graphics, sound, voices and screen shake."],
+	["Quit", "quit", "Close the game."],
+]
+var _entries: Array = []
+var _entry_at := 0
+var _menu_desc: Label
 
-# ---------------------------------------------------------------- campaign
-func _campaign_page() -> Control:
+## Where the right edge of the slanted band sits at a given height.
+func _band_x(y: float) -> float:
+	return 560.0 - y * 0.26
+
+func _title_page() -> Control:
 	var page := Control.new()
 	page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	page.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(page)
-	var head := _label("Campaign", 46, Color("#fff0f6"))
-	head.position = Vector2(110, 50)
-	page.add_child(head)
-	page.set_meta("head", head)
+	# the veil: a dark slanted band with gold edges that the menu hangs from
+	var band := Polygon2D.new()
+	var w := 250.0
+	band.polygon = PackedVector2Array([Vector2(_band_x(-20) - w, -20), Vector2(_band_x(-20), -20), Vector2(_band_x(1100), 1100), Vector2(_band_x(1100) - w, 1100)])
+	band.color = Color(0.07, 0.04, 0.11, 0.84)
+	page.add_child(band)
+	for e in [[0.0, 2.5, UIKit.GOLD, 1.0], [-9.0, 1.0, UIKit.GOLD, 0.45], [-w, 2.5, UIKit.GOLD, 1.0], [-w + 9.0, 1.0, UIKit.GOLD, 0.45], [6.0, 1.5, UIKit.ROSE, 0.55]]:
+		var ln := Line2D.new()
+		ln.points = PackedVector2Array([Vector2(_band_x(-20) + e[0], -20), Vector2(_band_x(1100) + e[0], 1100)])
+		ln.width = e[1]
+		ln.default_color = Color(e[2].r, e[2].g, e[2].b, e[3])
+		ln.antialiased = true
+		page.add_child(ln)
+	# small diamonds stitched down the middle of the band
+	for k in 14:
+		var y := 30.0 + k * 80.0
+		var dm := UIKit.image("grab", Vector2(14, 14), Color(1, 1, 1, 0.35))
+		dm.position = Vector2(_band_x(y) - w * 0.5 - 7, y)
+		page.add_child(dm)
+	# crest and name
+	var crest := UIKit.image("crest", Vector2(190, 190))
+	crest.position = Vector2(_band_x(140) - w * 0.5 - 95, 45)
+	page.add_child(crest)
+	var name_l := UIKit.title("Spiritveil", 104, UIKit.CREAM)
+	name_l.add_theme_font_override("font", UIKit.logo())
+	name_l.add_theme_color_override("font_outline_color", Color(0.45, 0.12, 0.3, 0.9))
+	name_l.position = Vector2(590, 52)
+	page.add_child(name_l)
+	var sub := UIKit.title("Musou of the Open Sky", 28, UIKit.GOLD_HI, 500)
+	sub.position = Vector2(596, 176)
+	page.add_child(sub)
+	var orn := UIKit.divider(640)
+	orn.position = Vector2(560, 214)
+	page.add_child(orn)
+	# the menu itself, stepping down the edge of the band
+	_entries.clear()
+	for i in MENU.size():
+		var y := 330.0 + i * 84.0
+		var b := Button.new()
+		b.flat = true
+		for st in ["normal", "hover", "focus", "pressed", "disabled"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		b.size = Vector2(640, 78)
+		b.position = Vector2(_band_x(y) - 39.0, y - 39.0)
+		var bar := TextureRect.new()
+		bar.texture = UIKit.tex("selbar")
+		bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bar.stretch_mode = TextureRect.STRETCH_SCALE
+		bar.position = Vector2(40, 7)
+		bar.size = Vector2(600, 64)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.visible = false
+		b.add_child(bar)
+		var node := UIKit.image("node", Vector2(78, 78))
+		b.add_child(node)
+		var ic := UIKit.image("ic_" + MENU[i][1], Vector2(34, 34), UIKit.GOLD_HI)
+		ic.position = Vector2(22, 22)
+		b.add_child(ic)
+		var l := UIKit.title(MENU[i][0], 36, UIKit.MIST, 600)
+		l.position = Vector2(100, 14)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(l)
+		b.set_meta("bar", bar)
+		b.set_meta("node", node)
+		b.set_meta("icon", ic)
+		b.set_meta("label", l)
+		var idx := i
+		b.focus_entered.connect(func(): _hilite(idx))
+		b.mouse_entered.connect(func(): b.grab_focus())
+		b.pressed.connect(func(): _menu_go(MENU[idx][1]))
+		page.add_child(b)
+		_entries.append(b)
+	for i in _entries.size():
+		var b: Button = _entries[i]
+		b.focus_neighbor_top = b.get_path_to(_entries[posmod(i - 1, _entries.size())])
+		b.focus_neighbor_bottom = b.get_path_to(_entries[posmod(i + 1, _entries.size())])
+	# what the lit entry does, along the bottom
+	var rule := UIKit.image("rule", Vector2(900, 20))
+	rule.stretch_mode = TextureRect.STRETCH_SCALE
+	rule.position = Vector2(330, 962)
+	page.add_child(rule)
+	_menu_desc = UIKit.text("", 24, UIKit.CREAM, "italic")
+	_menu_desc.position = Vector2(366, 984)
+	page.add_child(_menu_desc)
+	var foot := UIKit.text("Based on the Spiritveil novels by Stephen M Marsh", 17, Color(1, 1, 1, 0.6))
+	foot.position = Vector2(366, 1026)
+	page.add_child(foot)
+	_hilite(0)
+	return page
+
+func _hilite(i: int) -> void:
+	_entry_at = i
+	for k in _entries.size():
+		var b: Button = _entries[k]
+		var on := k == i
+		(b.get_meta("bar") as CanvasItem).visible = on
+		(b.get_meta("node") as TextureRect).texture = UIKit.tex("node_on" if on else "node")
+		(b.get_meta("icon") as CanvasItem).modulate = Color.WHITE if on else UIKit.GOLD_HI
+		var l: Label = b.get_meta("label")
+		l.add_theme_color_override("font_color", Color.WHITE if on else UIKit.MIST)
+		var tw := l.create_tween()
+		tw.tween_property(l, "position:x", 116.0 if on else 100.0, 0.14).set_trans(Tween.TRANS_SINE)
+	if _menu_desc:
+		_menu_desc.text = MENU[i][2]
+
+func _menu_go(what: String) -> void:
+	match what:
+		"campaign":
+			mode = "story"
+			_open_campaign()
+		"free":
+			mode = "free"
+			_open_campaign()
+		"run":
+			open_run()
+		"camp":
+			_open_camp()
+		"music":
+			_show("music")
+		"settings":
+			_show("settings")
+		"quit":
+			get_tree().quit()
+
+# ---------------------------------------------------------------- campaign
+func _campaign_page() -> Control:
+	var page := _page("Campaign", func(): _show("title"))
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(110, 130)
-	scroll.size = Vector2(1700, 820)
+	scroll.position = Vector2(110, 150)
+	scroll.size = Vector2(1720, 780)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
 	_campaign_grid = VBoxContainer.new()
 	_campaign_grid.add_theme_constant_override("separation", 14)
 	scroll.add_child(_campaign_grid)
-	var back := _button("Back", func(): _show("title"))
-	back.custom_minimum_size = Vector2(200, 54)
-	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	back.position = Vector2(110, -90)
-	page.add_child(back)
 	return page
 
 func _open_campaign() -> void:
 	var head: Label = pages.campaign.get_meta("head")
-	head.text = "Campaign" if mode == "story" else "Free Battle: pick a battlefield"
+	head.text = "Campaign" if mode == "story" else "Free Battle"
 	for c in _campaign_grid.get_children():
 		c.queue_free()
 	var done := cleared()
@@ -254,49 +430,59 @@ func _open_campaign() -> void:
 			var vt := "Volume %s" % names[clampi(cur_vol - 1, 0, 3)]
 			if cur_vol - 1 < GameData.volumes.size():
 				vt += ": " + str(GameData.volumes[cur_vol - 1])
-			var vh := _label(vt, 30, Color("#ffc0dc"))
-			_campaign_grid.add_child(vh)
+			_campaign_grid.add_child(UIKit.section(vt))
 			grid = GridContainer.new()
 			grid.columns = 4
-			grid.add_theme_constant_override("h_separation", 16)
-			grid.add_theme_constant_override("v_separation", 16)
+			grid.add_theme_constant_override("h_separation", 14)
+			grid.add_theme_constant_override("v_separation", 14)
 			_campaign_grid.add_child(grid)
 		var open := unlocked(id) if mode == "story" else (unlocked(id) or id in done)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(400, 190)
+		b.custom_minimum_size = Vector2(412, 204)
 		b.disabled = not open
 		b.clip_text = true
-		var n := StyleBoxFlat.new()
-		n.bg_color = Color(0.06, 0.05, 0.1, 0.82)
-		n.border_color = Color(1, 1, 1, 0.15)
-		n.set_border_width_all(2)
-		n.set_corner_radius_all(8)
-		var h: StyleBoxFlat = n.duplicate()
-		h.border_color = Color("#ff8ac4")
-		h.set_border_width_all(3)
-		b.add_theme_stylebox_override("normal", n)
-		b.add_theme_stylebox_override("disabled", n)
-		b.add_theme_stylebox_override("hover", h)
-		b.add_theme_stylebox_override("focus", h)
-		b.add_theme_stylebox_override("pressed", h)
+		UIKit.card(b)
+		b.mouse_entered.connect(func():
+			if not b.disabled:
+				b.grab_focus())
 		var v := VBoxContainer.new()
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
-		v.offset_left = 14
-		v.offset_top = 10
-		v.offset_right = -14
+		v.offset_left = 22
+		v.offset_top = 16
+		v.offset_right = -22
+		v.offset_bottom = -14
+		v.add_theme_constant_override("separation", 2)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(v)
-		var num := _label("%d. %s%s" % [int(m.num), m.title, "  (cleared)" if id in done else ""], 22, Color.WHITE if open else Color(1, 1, 1, 0.35))
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 10)
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(top)
+		var num := UIKit.title("%d" % int(m.num), 30, UIKit.GOLD if open else Color(1, 1, 1, 0.3), 500)
 		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(num)
-		var ch := _label(str(m.get("chapter", "")), 15, Color(1, 0.8, 0.9, 0.8 if open else 0.3))
+		top.add_child(num)
+		var tt := UIKit.title(str(m.title), 18, UIKit.CREAM if open else Color(1, 1, 1, 0.5), 700)
+		tt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tt.custom_minimum_size = Vector2(290, 0)
+		tt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_child(tt)
+		var ch := UIKit.text(str(m.get("chapter", "")), 15, Color(1, 0.82, 0.9, 0.85 if open else 0.3), "italic")
 		ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(ch)
-		var d := _label(str(m.get("desc", "")) if open else "Locked. Clear the mission before this one.", 16, Color(0.9, 0.9, 0.95, 0.9 if open else 0.35))
+		var d := UIKit.text(str(m.get("desc", "")) if open else "Locked. Clear the mission before this one.", 16, Color(0.92, 0.9, 0.95, 0.92 if open else 0.4))
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(370, 0)
+		d.custom_minimum_size = Vector2(360, 0)
+		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		d.clip_text = true
+		d.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(d)
+		if not open or id in done:
+			var mark := UIKit.image("ic_lock" if not open else "ic_check", Vector2(28, 28), Color(1, 1, 1, 0.4) if not open else UIKit.GOLD_HI)
+			mark.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			mark.position = Vector2(-46, 16)
+			b.add_child(mark)
 		b.pressed.connect(func():
 			mission_id = id
 			_open_select())
@@ -312,14 +498,8 @@ var _locked := ""
 var _detail_stats: Label
 
 func _select_page() -> Control:
-	var page := Control.new()
-	page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	page.mouse_filter = Control.MOUSE_FILTER_PASS
-	root.add_child(page)
-	var head := _label("Pick your fighter", 46, Color("#fff0f6"))
-	head.position = Vector2(110, 50)
-	page.add_child(head)
-	page.set_meta("head", head)
+	var page := _page("Pick your fighter", func(): _back_from_select())
+	(page.get_meta("back") as Control).visible = false
 	_wheel_box = Control.new()
 	_wheel_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wheel_box.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -332,29 +512,30 @@ func _select_page() -> Control:
 		card.size = Vector2(300, 400)
 		card.pivot_offset = Vector2(150, 200)
 		card.focus_mode = Control.FOCUS_NONE
-		var n := StyleBoxFlat.new()
-		n.bg_color = Color(0.06, 0.05, 0.1, 0.9)
-		n.border_color = GameData.color(c.get("color", "#ff8ac4"), Color("#ff8ac4"))
-		n.set_border_width_all(3)
-		n.set_corner_radius_all(10)
-		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-			card.add_theme_stylebox_override(st, n)
+		UIKit.card(card, "frame", "frame_sel", "frame")
 		var v := VBoxContainer.new()
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
-		v.offset_left = 10
-		v.offset_right = -10
-		v.offset_top = 10
-		v.offset_bottom = -10
+		v.offset_left = 16
+		v.offset_right = -16
+		v.offset_top = 16
+		v.offset_bottom = -12
+		v.add_theme_constant_override("separation", 3)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(v)
-		var art := _portrait(c, Vector2(280, 300))
+		var art := _portrait(c, Vector2(268, 292))
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(art)
-		var nm := _label(c.get("name", id), 24)
+		# a line of the hero's own colour under the painting
+		var strip := ColorRect.new()
+		strip.color = GameData.color(c.get("color", "#ff8ac4"), Color("#ff8ac4"))
+		strip.custom_minimum_size = Vector2(0, 3)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(strip)
+		var nm := UIKit.title(c.get("name", id), 21, UIKit.CREAM, 700)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(nm)
-		var lv := _label("", 16, Color(1, 0.85, 0.6))
+		var lv := UIKit.text("", 16, UIKit.GOLD_HI, "italic")
 		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(lv)
@@ -368,43 +549,48 @@ func _select_page() -> Control:
 		_wheel_cards.append(card)
 	for d in [-1, 1]:
 		var arrow := _button("<" if d < 0 else ">", func(): _spin(d))
-		arrow.custom_minimum_size = Vector2(70, 90)
+		arrow.custom_minimum_size = Vector2(96, 64)
 		arrow.focus_mode = Control.FOCUS_NONE
-		arrow.add_theme_font_size_override("font_size", 40)
+		arrow.add_theme_font_size_override("font_size", 30)
 		arrow.set_anchors_preset(Control.PRESET_CENTER)
-		arrow.position = Vector2(-560 if d < 0 else 490, -300)
+		arrow.position = Vector2(-720 if d < 0 else 624, -190)
 		page.add_child(arrow)
 	# detail panel under the wheel
+	var dframe := UIKit.panel("frame_soft", 30)
+	dframe.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dframe.position = Vector2(-600, -420)
+	dframe.custom_minimum_size = Vector2(1200, 0)
+	page.add_child(dframe)
 	var dpanel := VBoxContainer.new()
-	dpanel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	dpanel.position = Vector2(-560, -390)
-	dpanel.custom_minimum_size = Vector2(1120, 0)
-	dpanel.add_theme_constant_override("separation", 6)
-	page.add_child(dpanel)
+	dpanel.add_theme_constant_override("separation", 8)
+	dframe.add_child(dpanel)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 20)
 	dpanel.add_child(top)
-	_detail_name = _label("", 40)
+	_detail_name = UIKit.title("", 40)
 	top.add_child(_detail_name)
-	_detail_title = _label("", 22, Color("#ffc8dc"))
+	_detail_title = UIKit.text("", 24, UIKit.GOLD_HI, "italic")
 	_detail_title.size_flags_vertical = Control.SIZE_SHRINK_END
 	top.add_child(_detail_title)
 	_detail_bio = _label("", 20, Color(0.92, 0.92, 0.96))
 	_detail_bio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_bio.custom_minimum_size = Vector2(1120, 0)
 	dpanel.add_child(_detail_bio)
-	_detail_stats = _label("", 18, Color(1, 0.85, 0.6))
+	_detail_stats = UIKit.text("", 19, UIKit.GOLD_HI, "bold")
 	dpanel.add_child(_detail_stats)
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0, 6)
+	dpanel.add_child(gap2)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	dpanel.add_child(row)
 	_start_btn = _button("Into battle", func(): _go())
-	_start_btn.custom_minimum_size = Vector2(290, 58)
+	_start_btn.custom_minimum_size = Vector2(320, 60)
 	row.add_child(_start_btn)
 	var back := _button("Back", func(): _back_from_select())
-	back.custom_minimum_size = Vector2(160, 58)
+	back.custom_minimum_size = Vector2(200, 60)
 	row.add_child(back)
-	var tip := _label("Left and right to turn the wheel", 16, Color(1, 1, 1, 0.55))
+	var tip := UIKit.text("Left and right to turn the wheel", 17, Color(1, 1, 1, 0.6), "italic")
 	tip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(tip)
 	_detail_art = TextureRect.new()   # kept for older callers, not shown
@@ -503,7 +689,7 @@ func _open_select() -> void:
 	var head: Label = pages.select.get_meta("head")
 	_locked = ""
 	if mode == "run":
-		head.text = "Veilstorm Run: who's going in?"
+		head.text = "Who's going in?"
 	else:
 		var m: Dictionary = GameData.mission(mission_id)
 		var req: Array = m.get("party", {}).get("required", [])
@@ -548,58 +734,67 @@ func _go() -> void:
 var _camp_box: VBoxContainer
 
 func _camp_page() -> Control:
-	var page := Control.new()
-	page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	page.mouse_filter = Control.MOUSE_FILTER_PASS
-	root.add_child(page)
-	var head := _label("Camp", 46, Color("#fff0f6"))
-	head.position = Vector2(110, 50)
-	page.add_child(head)
+	var page := _page("Camp", func(): _show("title"))
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(110, 120)
-	scroll.size = Vector2(1700, 820)
+	scroll.position = Vector2(110, 150)
+	scroll.size = Vector2(1720, 780)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
 	_camp_box = VBoxContainer.new()
 	_camp_box.add_theme_constant_override("separation", 12)
 	scroll.add_child(_camp_box)
-	var back := _button("Back", func(): _show("title"))
-	back.custom_minimum_size = Vector2(200, 54)
-	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	back.position = Vector2(110, -90)
-	page.add_child(back)
 	return page
 
 func _open_camp() -> void:
 	for c in _camp_box.get_children():
 		c.queue_free()
-	_camp_box.add_child(_label("Veil shards: %d" % Progress.shards(), 30, Color("#a8e0ff")))
-	_camp_box.add_child(_label("Train your people. Each level adds health, attack and defence.", 18, Color(1, 1, 1, 0.7)))
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 12)
+	var gem := UIKit.image("grab", Vector2(26, 26), Color("#a8e0ff"))
+	gem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	purse.add_child(gem)
+	purse.add_child(UIKit.title("%d veil shards" % Progress.shards(), 30, Color("#c4ecff"), 600))
+	_camp_box.add_child(purse)
+	_camp_box.add_child(UIKit.section("Training"))
+	_camp_box.add_child(UIKit.text("Train your people. Each level adds health, attack and defence.", 19, Color(1, 1, 1, 0.75), "italic"))
+	var tframe := UIKit.panel("frame_soft", 26)
+	_camp_box.add_child(tframe)
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 30)
-	grid.add_theme_constant_override("v_separation", 8)
-	_camp_box.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 44)
+	grid.add_theme_constant_override("v_separation", 12)
+	tframe.add_child(grid)
 	for id in ROSTER:
 		var c: Dictionary = GameData.characters.get(id, {})
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 12)
-		var l := _label("%s  Lv %d" % [c.get("name", id), Progress.level(id)], 22)
-		l.custom_minimum_size = Vector2(300, 0)
-		h.add_child(l)
+		var face := TextureRect.new()
+		face.texture = load("res://" + str(c.get("face"))) if c.get("face") != null and ResourceLoader.exists("res://" + str(c.get("face"))) else null
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		face.custom_minimum_size = Vector2(56, 56)
+		h.add_child(face)
+		var nv := VBoxContainer.new()
+		nv.add_theme_constant_override("separation", -2)
+		nv.custom_minimum_size = Vector2(240, 0)
+		nv.add_child(UIKit.title(c.get("name", id), 19, UIKit.CREAM, 700))
+		nv.add_child(UIKit.text("Level %d" % Progress.level(id), 18, UIKit.GOLD_HI, "italic"))
+		h.add_child(nv)
 		var maxed := Progress.level(id) >= Progress.MAX_LEVEL
 		var b := _button("Maxed" if maxed else "Train (%d)" % Progress.level_cost(id), func():
 			if Progress.level_up(id):
 				_open_camp())
-		b.custom_minimum_size = Vector2(180, 44)
-		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(200, 48)
+		b.add_theme_font_size_override("font_size", 18)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.disabled = maxed or Progress.shards() < Progress.level_cost(id)
 		h.add_child(b)
 		grid.add_child(h)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 16)
 	_camp_box.add_child(gap)
-	_camp_box.add_child(_label("Relics (%d of %d found, wear up to %d)" % [Progress.owned().size(), Progress.relics().size(), Progress.MAX_EQUIP], 30, Color("#ffd38a")))
+	_camp_box.add_child(UIKit.section("Relics"))
+	_camp_box.add_child(UIKit.text("%d of %d found. Wear up to %d at a time." % [Progress.owned().size(), Progress.relics().size(), Progress.MAX_EQUIP], 19, Color(1, 1, 1, 0.75), "italic"))
 	var rg := GridContainer.new()
 	rg.columns = 4
 	rg.add_theme_constant_override("h_separation", 14)
@@ -609,23 +804,17 @@ func _open_camp() -> void:
 		var have: bool = r.id in Progress.owned()
 		var worn: bool = r.id in Progress.equipped()
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(400, 120)
+		b.custom_minimum_size = Vector2(412, 132)
 		b.disabled = not have
-		var n := StyleBoxFlat.new()
-		n.bg_color = Color(0.2, 0.14, 0.05, 0.9) if worn else Color(0.06, 0.05, 0.1, 0.82)
-		n.border_color = Color("#ffd38a") if worn else Color(1, 1, 1, 0.15)
-		n.set_border_width_all(3 if worn else 2)
-		n.set_corner_radius_all(8)
-		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-			b.add_theme_stylebox_override(st, n)
+		UIKit.card(b, "frame_worn" if worn else "frame", "frame_sel", "frame_dim")
 		var v := VBoxContainer.new()
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
-		v.offset_left = 12
-		v.offset_top = 8
-		v.offset_right = -12
+		v.offset_left = 22
+		v.offset_top = 16
+		v.offset_right = -22
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(v)
-		var nm := _label((r.name + ("  (worn)" if worn else "")) if have else "???", 20, Color("#ffe6b0") if have else Color(1, 1, 1, 0.3))
+		var nm := UIKit.title((r.name + ("  (worn)" if worn else "")) if have else "? ? ?", 18, UIKit.GOLD_HI if have else Color(1, 1, 1, 0.3), 700)
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(nm)
 		var d := _label(r.desc if have else "Not found yet. Bosses drop most of them.", 15, Color(0.9, 0.9, 0.95, 0.9 if have else 0.35))
@@ -643,20 +832,22 @@ func _open_camp() -> void:
 var _run_box: VBoxContainer
 
 func _run_page() -> Control:
+	var page := _page("Veilstorm Run", func(): _show("title"))
+	var fr := UIKit.panel("frame_soft", 34)
+	fr.position = Vector2(110, 170)
+	fr.custom_minimum_size = Vector2(1000, 0)
+	page.add_child(fr)
 	_run_box = VBoxContainer.new()
-	_run_box.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	_run_box.position = Vector2(110, -330)
 	_run_box.add_theme_constant_override("separation", 14)
-	root.add_child(_run_box)
-	return _run_box
+	fr.add_child(_run_box)
+	return page
 
 func open_run() -> void:
 	mode = "run"
 	for c in _run_box.get_children():
 		c.queue_free()
 	var r := Progress.run()
-	_run_box.add_child(_label("Veilstorm Run", 64, Color("#fff0f6")))
-	var info := _label("", 22, Color(0.92, 0.92, 0.96))
+	var info := _label("", 23, Color(0.94, 0.92, 0.97))
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size = Vector2(900, 0)
 	_run_box.add_child(info)
@@ -674,7 +865,7 @@ func open_run() -> void:
 		info.text = "%s, stage %d of %d.\nBoons so far: %s" % [GameData.characters.get(hero, {}).get("name", hero), int(r.stage) + 1, Progress.RUN_STAGES, ", ".join(bl) if bl.size() > 0 else "none yet"]
 		var offer: Array = r.get("offer", [])
 		if offer.size() > 0:
-			_run_box.add_child(_label("Pick a boon", 30, Color("#ffd38a")))
+			_run_box.add_child(UIKit.section("Pick a boon"))
 			for bid in offer:
 				var b := Progress.relic(bid)
 				var btn := _button("%s: %s" % [b.get("name", bid), b.get("desc", "")], func():
@@ -682,8 +873,10 @@ func open_run() -> void:
 					r.offer = []
 					Progress.set_run(r)
 					_next_stage(r))
-				btn.custom_minimum_size = Vector2(900, 58)
-				btn.add_theme_font_size_override("font_size", 22)
+				btn.custom_minimum_size = Vector2(930, 58)
+				btn.add_theme_font_override("font", UIKit.body("bold"))
+				btn.add_theme_font_size_override("font_size", 21)
+				btn.clip_text = true
 				_run_box.add_child(btn)
 		else:
 			_run_box.add_child(_button("Next battle", func(): _next_stage(r)))
@@ -691,7 +884,6 @@ func open_run() -> void:
 			Progress.set_v("last_run", {"result": "gave up", "stage": int(r.stage)})
 			Progress.set_run({})
 			open_run()))
-	_run_box.add_child(_button("Back", func(): _show("title")))
 	_show("run")
 
 func _next_stage(r: Dictionary) -> void:
@@ -701,17 +893,17 @@ func _next_stage(r: Dictionary) -> void:
 
 # ---------------------------------------------------------------- settings
 func _settings_page() -> Control:
+	var page := _page("Settings", func(): _show("title"))
+	var fr := UIKit.panel("frame_soft", 34)
+	fr.position = Vector2(110, 170)
+	page.add_child(fr)
 	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	v.position = Vector2(110, -300)
-	v.add_theme_constant_override("separation", 16)
-	root.add_child(v)
-	v.add_child(_label("Settings", 56, Color("#fff0f6")))
+	v.add_theme_constant_override("separation", 18)
+	fr.add_child(v)
 	var q := OptionButton.new()
 	for item in ["Low", "High", "Ultra"]:
 		q.add_item(item)
-	q.add_theme_font_size_override("font_size", 22)
-	q.custom_minimum_size = Vector2(420, 48)
+	q.custom_minimum_size = Vector2(420, 52)
 	q.item_selected.connect(func(i): GameData.settings.quality = ["low", "high", "ultra"][i]; _save_settings())
 	v.add_child(_row("Graphics", q))
 	v.set_meta("quality", q)
@@ -759,14 +951,15 @@ func _settings_page() -> Control:
 	ua.toggled.connect(func(on): GameData.settings["unlock_all"] = on; _save_settings())
 	v.add_child(_row("Unlock all missions (for testing)", ua))
 	v.set_meta("unlock", ua)
-	v.add_child(_button("Back", func(): _show("title")))
-	return v
+	for k in ["quality", "music", "voice_vol", "shake", "dmg", "voice", "autotext", "unlock"]:
+		page.set_meta(k, v.get_meta(k))
+	return page
 
 func _row(text: String, ctl: Control) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 24)
-	var l := _label(text, 24)
-	l.custom_minimum_size = Vector2(460, 0)
+	var l := UIKit.text(text, 25, UIKit.CREAM)
+	l.custom_minimum_size = Vector2(480, 0)
 	h.add_child(l)
 	h.add_child(ctl)
 	return h

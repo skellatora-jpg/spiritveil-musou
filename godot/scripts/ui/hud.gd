@@ -113,7 +113,8 @@ func _build_player_panel() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	box.add_child(v)
-	name_lbl = _label(26)
+	name_lbl = _label(24)
+	name_lbl.add_theme_font_override("font", UIKit.display(700))
 	v.add_child(name_lbl)
 	hp_bar = _bar(Color("#4ad07a"), 18)
 	v.add_child(hp_bar)
@@ -146,7 +147,8 @@ func set_paused(on: bool) -> void:
 	if not on:
 		return
 	pause_panel = PanelContainer.new()
-	pause_panel.add_theme_stylebox_override("panel", _style(Color(0.04, 0.03, 0.07, 0.92), 14, Color(1, 1, 1, 0.2)))
+	pause_panel.add_theme_stylebox_override("panel", UIKit.box("frame", 22, 8))
+	pause_panel.theme = UIKit.theme()
 	pause_panel.set_anchors_preset(Control.PRESET_CENTER)
 	pause_panel.position = Vector2(-360, -290)
 	pause_panel.custom_minimum_size = Vector2(720, 580)
@@ -158,9 +160,8 @@ func set_paused(on: bool) -> void:
 		mg.add_theme_constant_override("margin_" + side, 28)
 	pause_panel.add_child(mg)
 	mg.add_child(v)
-	var t := _label(40, Color("#fff0f6"))
-	t.text = "Paused"
-	v.add_child(t)
+	var hd := UIKit.header("Paused", 640)
+	v.add_child(hd)
 	var normal: Array = B.cdef.get("moves", {}).get("normal", [])
 	var lines := [
 		["Left click, tapped", "Light attacks. %d in a row." % normal.size()],
@@ -172,7 +173,8 @@ func set_paused(on: bool) -> void:
 	for ln in lines:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 16)
-		var k := _label(18, Color("#ffc0dc"), 4)
+		var k := _label(18, UIKit.GOLD_HI, 4)
+		k.add_theme_font_override("font", UIKit.body("bold"))
 		k.text = ln[0]
 		k.custom_minimum_size = Vector2(190, 0)
 		h.add_child(k)
@@ -185,11 +187,15 @@ func set_paused(on: bool) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	v.add_child(row)
-	for def in [["Back to the fight", 0], ["Start this battle again", 1], ["Leave for the title screen", 2]]:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	v.add_child(gap)
+	v.move_child(gap, v.get_child_count() - 2)
+	for def in [["Resume", 0], ["Restart", 1], ["Leave", 2]]:
 		var b := Button.new()
 		b.text = def[0]
-		b.custom_minimum_size = Vector2(210, 48)
-		b.add_theme_font_size_override("font_size", 18)
+		b.custom_minimum_size = Vector2(210, 54)
+		b.add_theme_font_size_override("font_size", 20)
 		var what: int = def[1]
 		b.pressed.connect(func():
 			set_paused(false)
@@ -289,6 +295,7 @@ func _build_center() -> void:
 	banner_panel.modulate.a = 0.0
 	root.add_child(banner_panel)
 	banner_title = _label(64, Color("#fff0d8"), 12)
+	banner_title.add_theme_font_override("font", UIKit.display(700))
 	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_panel.add_child(banner_title)
 	banner_sub = _label(26, Color("#d8c8e8"), 6)
@@ -304,7 +311,7 @@ func _build_center() -> void:
 
 func _build_bark() -> void:
 	bark_panel = PanelContainer.new()
-	bark_panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.04, 0.08, 0.78), 10, Color(1, 1, 1, 0.15)))
+	bark_panel.add_theme_stylebox_override("panel", UIKit.box("frame", 22, 10))
 	bark_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	bark_panel.position = Vector2(28, -230)
 	bark_panel.custom_minimum_size = Vector2(640, 120)
@@ -335,7 +342,8 @@ func _build_boss() -> void:
 	boss_panel.custom_minimum_size = Vector2(900, 0)
 	boss_panel.visible = false
 	root.add_child(boss_panel)
-	boss_name = _label(24, Color("#ffe0e0"))
+	boss_name = _label(23, Color("#ffe0e0"))
+	boss_name.add_theme_font_override("font", UIKit.display(700))
 	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	boss_panel.add_child(boss_name)
 	boss_bar = _bar(Color("#d83a4a"), 18)
@@ -419,7 +427,7 @@ var end_hint := "Enter to play again, Esc for the title screen"
 
 func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	end_panel = PanelContainer.new()
-	end_panel.add_theme_stylebox_override("panel", _style(Color(0.04, 0.03, 0.07, 0.88), 14, Color(1, 1, 1, 0.2)))
+	end_panel.add_theme_stylebox_override("panel", UIKit.box("frame_sel" if victory else "frame", 22, 34))
 	end_panel.set_anchors_preset(Control.PRESET_CENTER)
 	end_panel.position = Vector2(-330, -200)
 	end_panel.custom_minimum_size = Vector2(660, 400)
@@ -430,8 +438,12 @@ func show_end(victory: bool, reason: String, stats: Dictionary) -> void:
 	end_panel.add_child(v)
 	var t := _label(56, Color("#ffe6a0") if victory else Color("#ff9a9a"), 10)
 	t.text = "Victory" if victory else "Defeat"
+	t.add_theme_font_override("font", UIKit.logo())
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	var orn := UIKit.divider(560)
+	orn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(orn)
 	var r := _label(22)
 	r.text = reason
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

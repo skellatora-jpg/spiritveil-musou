@@ -525,13 +525,46 @@ func _banner_pole(u: Unit, col: Color) -> void:
 	flag.mesh = qm
 	flag.position = Vector3(0.23, 1.93, 0)
 	var fm := StandardMaterial3D.new()
-	fm.albedo_color = col
+	fm.albedo_texture = _banner_tex(col)
 	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fm.emission_enabled = true
-	fm.emission = col
-	fm.emission_energy_multiplier = 0.35
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	fm.alpha_scissor_threshold = 0.5
+	fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	fm.roughness = 0.9
 	flag.material_override = fm
 	root.add_child(flag)
+
+## A back-banner cloth: deep field, pale trim, a diamond crest and a swallow-tail cut out of the bottom.
+var _banner_cache := {}
+func _banner_tex(col: Color) -> Texture2D:
+	var key := col.to_html()
+	if _banner_cache.has(key):
+		return _banner_cache[key]
+	var w := 48
+	var h := 80
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var field := col.darkened(0.45)
+	var trim := col.lightened(0.55)
+	for y in h:
+		for x in w:
+			var c := field
+			# swallow-tail: a notch rising from the bottom edge
+			var notch := (y - (h - 22)) * 1.1
+			if y > h - 22 and absf(x - w * 0.5) < notch:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			if x < 3 or x >= w - 3 or y < 3:
+				c = trim
+			elif y > 8 and y < 12:
+				c = trim.darkened(0.15)
+			else:
+				var d := absf(x - w * 0.5) / 11.0 + absf(y - 34.0) / 15.0
+				if d < 1.0:
+					c = trim if d > 0.72 else col
+			img.set_pixel(x, y, c)
+	var t := ImageTexture.create_from_image(img)
+	_banner_cache[key] = t
+	return t
 
 const BOSS_MODELS := {"revenantAlpha": "alpha", "saintElian": "elias", "vornen": "rovan",
 	"valerius": "brom", "paragon": "brom", "seraphTwin": "rovan", "nymra": "rhyza", "zephyrion": "elias", "aureon": "elias"}
@@ -720,6 +753,13 @@ func base_by_id(id: String):
 	return null
 
 # ---------------------------------------------------------------- queries
+## People who have reached the place they were being walked to can't be cut down on the doorstep.
+func civ_safe(t: Unit) -> bool:
+	if t.kind != "civ":
+		return false
+	var eg: Array = mission.get("escortGoal", [])
+	return eg.size() == 3 and t.pos.distance_to(Vector2(eg[0], eg[1])) < float(eg[2])
+
 func hostile(a: Unit, b: Unit) -> bool:
 	if b.data.get("ghost", false) or a.data.get("ghost", false):
 		return false
@@ -1800,6 +1840,20 @@ func _photo_camera() -> bool:
 			cam.look_at(u.pos3() + Vector3(0, 1.42, 0))
 			cam.fov = 34.0
 			hud.visible = false
+		"croc":
+			var cb: Unit = setpieces.choirboy
+			if cb == null:
+				return false
+			var cf := Vector3(sin(cb.face), 0, cos(cb.face))
+			cam.global_position = cb.pos3() + cf * 2.6 + Vector3(cf.z, 0, -cf.x) * 2.6 + Vector3(0, 1.5, 0)
+			cam.look_at(cb.pos3() + Vector3(0, 0.4, 0))
+		"stilled":
+			var st: Array = tagged("__stilled")
+			if st.is_empty():
+				return false
+			var sp: Vector3 = st[st.size() - 1].pos3()
+			cam.global_position = sp + Vector3(5.0, 3.0, -7.0)
+			cam.look_at(sp + Vector3(0, 1.0, 0))
 		"wide":
 			cam.global_position = u.pos3() + Vector3(30, 28, -40)
 			cam.look_at(u.pos3() + Vector3(0, 0, -40))
@@ -1827,6 +1881,15 @@ func _camera(dt: float) -> void:
 	var gy := maxf(world.height_at(target.x, target.z) + 1.5, u.y + h)
 	target.y = gy
 	cam_pos = cam_pos.lerp(target, minf(1.0, dt * 6.0))
+	# never let a bank or a cliff get between the camera and the hero: stay above the ground where the
+	# camera is, and lift until the line of sight clears the slope in between
+	cam_pos.y = maxf(cam_pos.y, world.height_at(cam_pos.x, cam_pos.z) + 1.4)
+	var eye := u.pos3() + Vector3(0, 1.5, 0)
+	for k in [0.2, 0.4, 0.6, 0.8]:
+		var mid: Vector3 = cam_pos.lerp(eye, k)
+		var need: float = world.height_at(mid.x, mid.z) + 0.7
+		if mid.y < need:
+			cam_pos.y += (need - mid.y) / (1.0 - k)
 	shake_a = maxf(0.0, shake_a - dt * 2.2)
 	var s := shake_a * shake_a * 0.8
 	var off := Vector3(randf_range(-0.5, 0.5) * s, randf_range(-0.5, 0.5) * s, 0)

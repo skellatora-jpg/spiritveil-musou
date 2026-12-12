@@ -71,27 +71,23 @@ func _ready() -> void:
 	narr.position = Vector2(-600, -60)
 	root.add_child(narr)
 	title_l = _label(84, Color("#fff0f6"))
+	title_l.add_theme_font_override("font", UIKit.logo())
 	title_l.set_anchors_preset(Control.PRESET_CENTER)
 	title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_l.custom_minimum_size = Vector2(1600, 0)
 	title_l.position = Vector2(-800, -110)
 	root.add_child(title_l)
-	sub_l = _label(30, Color("#ffc8dc"))
+	sub_l = _label(30, Color("#ffe0b0"))
+	sub_l.add_theme_font_override("font", UIKit.display(500))
 	sub_l.set_anchors_preset(Control.PRESET_CENTER)
 	sub_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_l.custom_minimum_size = Vector2(1600, 0)
 	sub_l.position = Vector2(-800, 10)
 	root.add_child(sub_l)
 	box = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.02, 0.06, 0.86)
-	sb.border_color = Color(1, 0.8, 0.9, 0.35)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 22
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 14
+	var sb := UIKit.box("frame", 22, 16)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 26
 	box.add_theme_stylebox_override("panel", sb)
 	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	box.custom_minimum_size = Vector2(1300, 170)
@@ -108,7 +104,8 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	who = _label(28, Color("#ffd6e8"))
+	who = _label(25, Color("#ffd6e8"))
+	who.add_theme_font_override("font", UIKit.display(700))
 	v.add_child(who)
 	text = _label(26, Color.WHITE)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

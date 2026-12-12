@@ -180,7 +180,9 @@ func _process(dt: float) -> void:
 		if _frames == 2 and args.get("menu-page", "") == "select":
 			title.mode = "free"
 			title._open_select()
-			title._pick(args.get("pick", "rovan"))
+			title._spin_to(TitleScreen.ROSTER.find(args.get("pick", "rovan")))
+		if _frames == 2 and args.get("menu-page", "") == "settings":
+			title._show("settings")
 		if _frames == 2 and args.get("menu-page", "") == "music":
 			title._show("music")
 		if _frames == 2 and args.get("menu-page", "") == "camp":
@@ -190,7 +192,7 @@ func _process(dt: float) -> void:
 		if _frames == 2 and args.get("menu-page", "") == "campaign":
 			title.mode = "story"
 			title._open_campaign()
-		if _frames == 6:
+		if _frames == 14:
 			get_viewport().get_texture().get_image().save_jpg(args["menu-shot"], 0.9)
 			get_tree().quit()
 	if battle == null:

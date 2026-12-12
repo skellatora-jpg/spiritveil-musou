@@ -140,6 +140,8 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 	if t.kind == "player":
 		dmg *= maxf(0.3, 1.0 + B.pbonus("dmg_taken"))
 	dmg = maxf(1.0, round(dmg))
+	if B.civ_safe(t):
+		dmg = 0.0
 	t.hp -= dmg
 	t.flash_t = 0.09
 	if B.setpieces.any_stilled:
@@ -215,7 +217,7 @@ static func apply_hit(B, att, t: Unit, m: Dictionary, mult := 1.0) -> bool:
 	return true
 
 static func damage_raw(B, t: Unit, dmg: float, att = null) -> void:
-	if t.dead or t.inv > 0.0:
+	if t.dead or t.inv > 0.0 or B.civ_safe(t):
 		return
 	dmg = maxf(1.0, round(dmg * 60.0 / (60.0 + t.def)))
 	t.hp -= dmg

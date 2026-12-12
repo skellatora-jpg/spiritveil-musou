@@ -47,66 +47,134 @@ static func crystal(col: Color) -> PropModel:
 static func croc() -> PropModel:
 	var p := PropModel.new()
 	p._spin = 0.0
-	p._mat = _make_mat(Color("#34492a"), 0.0, 1.0, 0.0, 0.9)
-	var belly := _make_mat(Color("#8f8a5c"), 0.0, 1.0, 0.0, 0.9)
-	var dark := _make_mat(Color("#1f2e1a"), 0.0, 1.0, 0.0, 0.9)
+	p._mat = _make_mat(Color("#3a4f2c"), 0.0, 1.0, 0.0, 0.85)
+	var belly := _make_mat(Color("#9a9466"), 0.0, 1.0, 0.0, 0.9)
+	var dark := _make_mat(Color("#232f1c"), 0.0, 1.0, 0.0, 0.9)
+	var tooth := _make_mat(Color("#efe9d2"), 0.35, 1.0, 0.0, 0.6)
 	var root := Node3D.new()
 	p.add_child(root)
 	p._body = root
-	var box := func(size: Vector3, pos: Vector3, mat: Material, parent: Node3D) -> MeshInstance3D:
+	# a mesh lying along +Z: capsules and cones are built upright, so tip them over
+	var lay := func(mesh: Mesh, pos: Vector3, scl: Vector3, mat: Material, parent: Node3D) -> MeshInstance3D:
 		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = size
-		mi.mesh = bm
+		mi.mesh = mesh
+		mi.rotation.x = PI * 0.5
 		mi.position = pos
+		mi.scale = scl      # x = width, y = length, z = height once tipped over
 		mi.material_override = mat
 		parent.add_child(mi)
 		return mi
-	box.call(Vector3(0.9, 0.42, 2.2), Vector3(0, 0.46, 0), p._mat, root)
-	box.call(Vector3(1.05, 0.3, 1.5), Vector3(0, 0.42, 0), p._mat, root)
-	box.call(Vector3(0.86, 0.12, 2.0), Vector3(0, 0.24, 0), belly, root)
-	for i in 5:
-		box.call(Vector3(0.16, 0.14, 0.2), Vector3(0, 0.8, -0.8 + i * 0.4), dark, root)
-	# head, with a top jaw that opens
+	var cone := func(r0: float, r1: float, h: float) -> CylinderMesh:
+		var cm := CylinderMesh.new()
+		cm.bottom_radius = r0
+		cm.top_radius = r1
+		cm.height = h
+		cm.radial_segments = 10
+		cm.rings = 1
+		return cm
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.46
+	cap.height = 2.3
+	cap.radial_segments = 12
+	cap.rings = 4
+	lay.call(cap, Vector3(0, 0.46, 0), Vector3(1.2, 1.0, 0.62), p._mat, root)
+	lay.call(cap, Vector3(0, 0.34, 0), Vector3(1.05, 0.92, 0.42), belly, root)
+	# two rows of ridges down the back
+	for i in 7:
+		for sx in [-0.17, 0.17]:
+			var r := MeshInstance3D.new()
+			var pm := PrismMesh.new()
+			pm.size = Vector3(0.14, 0.13, 0.2)
+			r.mesh = pm
+			r.position = Vector3(sx, 0.76 - absf(i - 3.0) * 0.012, -0.84 + i * 0.28)
+			r.material_override = dark
+			root.add_child(r)
+	# head: a fixed lower jaw and an upper one that opens
 	var head := Node3D.new()
-	head.position = Vector3(0, 0.5, 1.1)
+	head.position = Vector3(0, 0.46, 1.0)
 	root.add_child(head)
-	box.call(Vector3(0.7, 0.2, 1.1), Vector3(0, -0.12, 0.55), belly, head)
+	lay.call(cone.call(0.36, 0.15, 1.15), Vector3(0, -0.1, 0.55), Vector3(1.0, 1.0, 0.3), belly, head)
 	var jaw := Node3D.new()
+	jaw.position = Vector3(0, 0.02, 0.05)
 	head.add_child(jaw)
 	p._jaw = jaw
-	box.call(Vector3(0.74, 0.22, 0.6), Vector3(0, 0.1, 0.3), p._mat, jaw)
-	box.call(Vector3(0.52, 0.18, 0.6), Vector3(0, 0.08, 0.88), p._mat, jaw)
+	lay.call(cone.call(0.4, 0.17, 1.2), Vector3(0, 0.08, 0.55), Vector3(1.0, 1.0, 0.36), p._mat, jaw)
+	# nostril bump and brow bumps with the eyes on them
+	lay.call(cone.call(0.12, 0.1, 0.2), Vector3(0, 0.13, 1.08), Vector3(1.2, 1.0, 0.5), dark, jaw)
 	for sx in [-1.0, 1.0]:
+		var brow := MeshInstance3D.new()
+		var bs := SphereMesh.new()
+		bs.radius = 0.13
+		bs.height = 0.22
+		brow.mesh = bs
+		brow.position = Vector3(sx * 0.2, 0.2, 0.12)
+		brow.material_override = p._mat
+		jaw.add_child(brow)
 		var eye := MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = 0.07
-		sm.height = 0.14
+		sm.radius = 0.06
+		sm.height = 0.12
 		eye.mesh = sm
-		eye.position = Vector3(sx * 0.26, 0.28, 0.18)
-		eye.material_override = _make_mat(Color("#d8b040"), 0.5)
+		eye.position = Vector3(sx * 0.27, 0.24, 0.17)
+		eye.material_override = _make_mat(Color("#d8b040"), 0.6)
 		jaw.add_child(eye)
-		for i in 4:
-			box.call(Vector3(0.05, 0.1, 0.05), Vector3(sx * 0.3, -0.04, 0.3 + i * 0.22), _make_mat(Color("#f4f0dc"), 0.0), jaw)
-	# tail in three pieces so it can swing
+		for i in 5:
+			var t := MeshInstance3D.new()
+			var tm := CylinderMesh.new()
+			tm.top_radius = 0.0
+			tm.bottom_radius = 0.028
+			tm.height = 0.1
+			tm.radial_segments = 5
+			t.mesh = tm
+			t.rotation.x = PI
+			t.position = Vector3(sx * (0.3 - i * 0.03), -0.03, 0.28 + i * 0.19)
+			t.material_override = tooth
+			jaw.add_child(t)
+	# tail in three tapering pieces so it can swing, taller than it is wide
 	var prev: Node3D = root
-	var at := Vector3(0, 0.5, -1.1)
+	var at := Vector3(0, 0.44, -1.05)
+	var radii := [0.36, 0.26, 0.16, 0.03]
 	for i in 3:
 		var seg := Node3D.new()
 		seg.position = at
 		prev.add_child(seg)
-		var w := 0.7 - i * 0.2
-		box.call(Vector3(w, 0.36 - i * 0.08, 0.8), Vector3(0, 0, -0.4), p._mat, seg)
+		var tmesh: CylinderMesh = cone.call(radii[i + 1], radii[i], 0.85)
+		lay.call(tmesh, Vector3(0, 0, -0.4), Vector3(0.75, 1.0, 0.95), p._mat, seg)
+		var fin := MeshInstance3D.new()
+		var fm := PrismMesh.new()
+		fm.size = Vector3(0.06, 0.16, 0.5)
+		fin.mesh = fm
+		fin.position = Vector3(0, radii[i] * 0.8 + 0.03, -0.4)
+		fin.material_override = dark
+		seg.add_child(fin)
 		p._tail.append(seg)
 		prev = seg
 		at = Vector3(0, 0, -0.8)
+	# short legs, splayed out
 	for i in 4:
+		var sx := -1.0 if i % 2 == 0 else 1.0
 		var leg := Node3D.new()
-		leg.position = Vector3(-0.55 if i % 2 == 0 else 0.55, 0.4, 0.7 if i < 2 else -0.7)
+		leg.position = Vector3(sx * 0.5, 0.36, 0.62 if i < 2 else -0.62)
 		root.add_child(leg)
-		box.call(Vector3(0.26, 0.4, 0.3), Vector3(0, -0.2, 0), dark, leg)
+		var lm := MeshInstance3D.new()
+		var lc := CapsuleMesh.new()
+		lc.radius = 0.12
+		lc.height = 0.5
+		lm.mesh = lc
+		lm.rotation.z = sx * 0.9
+		lm.position = Vector3(sx * 0.16, -0.14, 0)
+		lm.material_override = p._mat
+		leg.add_child(lm)
+		var foot := MeshInstance3D.new()
+		var fb := SphereMesh.new()
+		fb.radius = 0.15
+		fb.height = 0.14
+		foot.mesh = fb
+		foot.position = Vector3(sx * 0.34, -0.31, 0.06)
+		foot.scale = Vector3(1.0, 1.0, 1.4)
+		foot.material_override = dark
+		leg.add_child(foot)
 		p._legs.append(leg)
-	p.scale = Vector3.ONE * 0.95
 	return p
 
 var gait := 0.0
